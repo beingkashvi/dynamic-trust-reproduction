@@ -1,0 +1,78 @@
+Compiled 2 Solidity files successfully (evm target: paris).
+
+
+  Fixed-point arithmetic (C-08, C-09, Listings 1-3)
+    ✔ _expNeg is within 64 wei (6.4e-17) of an 80-digit reference over [0, 45) (114ms)
+    ✔ _expNeg is monotonically non-increasing and returns 1e18 at 0 and 0 at the cutoff (179ms)
+    1) _sqrt is the exact integer floor square root (Newton's method)
+    ✔ _calculateVolatility equals floor(sqrt(sum((x - floor(mean))^2) / n)) and is 0 for identical reports
+    ✔ _calculateAdaptiveAlpha follows Listing 1 and gives alphaBase at sigma 0
+    ✔ _updateEdgeWeight follows Listing 2 and stays between the old weight and the new difference
+    ✔ _median matches the sorted middle (mean of the two middle values, floored, for even counts) (85ms)
+
+  Consensus extraction (Sec. 4.3): greedy minimum degree, ties by lowest index
+    ✔ matches an independent greedy implementation on 400 random graphs (N 1-32, density 0-100%) (476ms)
+    ✔ breaks ties by the lowest index: an edgeless graph returns everyone; a single edge drops its higher endpoint
+    ✔ a complete graph returns node 0 only (all degrees tie)
+    ✔ Proposition 1: with honest nodes edge-free and every attacker adjacent to every honest node, the result is exactly the honest set (129ms)
+    ✔ is deterministic: repeated calls on the same graph give the same set
+
+  Access control and registration (C-04, C-05)
+    ✔ rejects registration by an unauthorized address
+    ✔ rejects duplicate registration and keeps identities unique
+    ✔ enforces the minimum stake (default 1 ETH, Sec. 6.2)
+    ✔ only the owner may authorize, complete rounds or change sigma_normal
+    ✔ closes registration once round 0 receives its first report
+    ✔ refuses the 33rd oracle (MAX_ORACLES = 32) (51ms)
+    ✔ validates constructor parameters (65ms)
+
+  Report submission and round lifecycle
+    ✔ rejects reports from unregistered addresses
+    ✔ rejects duplicate submissions in the same round
+    ✔ rejects reports for past or future rounds
+    ✔ rejects zero and out-of-range prices
+    ✔ refuses completeRound below quorum and resets round state after completion
+    2) refuses a sigma_normal change while a round has reports (C-03) and allows it between rounds
+    ✔ missing oracles keep their weights and trust score (C-07)
+
+  Stake accounting, slashing and reentrancy (C-10, C-11, C-12)
+    ✔ keeps contract balance = active stakes + slashed funds through repeated slashing, and stake never goes negative (669ms)
+    ✔ a penalty never exceeds the available stake, even at extreme average weight
+    ✔ trust recovery does not restore previously slashed stake (522ms)
+    ✔ blocks reentrancy into withdrawStake and submitReport; the attacker receives its stake exactly once
+    ✔ refuses withdrawal while the oracle's report for the open round is pending
+
+  Consensus manipulation and resource limits
+    ✔ an attacker cannot report for another oracle, finalize rounds or alter parameters
+    ✔ a separated attacker minority is excluded from the consensus set and the consensus price (Proposition 1 regime) (50ms)
+    ✔ completeRound at N = 32 fits within the 30M block gas limit in the first (cold-storage) round (124ms)
+    ✔ completeRound with too little gas reverts atomically and leaves the round open (65ms)
+
+
+  33 passing (4s)
+  2 failing
+
+  1) Fixed-point arithmetic (C-08, C-09, Listings 1-3)
+       _sqrt is the exact integer floor square root (Newton's method):
+
+      AssertionError [ERR_ASSERTION]: sqrt mismatch at 2
+      + expected - actual
+
+      -2n
+      +1n
+      
+      at Context.<anonymous> (test/math.test.ts:74:14)
+
+  2) Report submission and round lifecycle
+       refuses a sigma_normal change while a round has reports (C-03) and allows it between rounds:
+     Error: VM Exception while processing transaction: reverted with custom error 'QuorumNotReached()'
+    at DynamicTrustDecay.completeRound (contracts/DynamicTrustDecay.sol:227)
+    at EdrProviderWrapper.request (node_modules/hardhat/src/internal/hardhat-network/provider/provider.ts:453:41)
+    at async HardhatEthersSigner.sendTransaction (node_modules/@nomicfoundation/hardhat-ethers/src/signers.ts:185:18)
+    at async send (node_modules/ethers/src.ts/contract/contract.ts:313:20)
+    at async Proxy.completeRound (node_modules/ethers/src.ts/contract/contract.ts:352:16)
+    at async Context.<anonymous> (test/security.test.ts:140:12)
+  
+
+
+

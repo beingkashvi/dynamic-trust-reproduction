@@ -1,0 +1,16 @@
+{
+  "fixed_before_testing": true,
+  "continuous_abs_tolerance": {
+    "sigma": 1e-9,
+    "alpha": 1e-9,
+    "weights": 1e-9,
+    "averages": 1e-9,
+    "trust": 1e-9,
+    "penalty_eth": 1e-9,
+    "stake_eth": 1e-9,
+    "consensus_price": 1e-9
+  },
+  "discrete_exact": ["edges", "consensus_set", "flagged", "reporters"],
+  "boundary_indeterminate_band": 1e-9,
+  "boundary_fixture_min_margin": 1e-8
+}

@@ -1,0 +1,2 @@
+expNeg cases 321, max abs error 3 wei at x = 250000000000000000
+sqrt: 1794 values exact (floor)

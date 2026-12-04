@@ -1,0 +1,6 @@
+Clean-clone reproduction of commit 0c8a8b704025891ddcbf047545f5da1a68713420
+clone: git clone --no-hardlinks --branch solidity-extension /Users/kashvi/Desktop/dtd <scratch>/clean
+steps: npm ci; npx hardhat test; npx hardhat run scripts/run_fixtures.ts; python -I harness/compare.py; npx hardhat run scripts/gas_benchmark.ts
+exit codes: npm 0, test 0, fixtures 0, compare 0, gas 0
+37 passing (8s)
+git status --porcelain in the clone after all steps: 0 lines (regenerated solidity_outputs, comparison, gas and math bounds byte-identical to the commit)

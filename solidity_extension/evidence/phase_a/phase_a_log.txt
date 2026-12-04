@@ -1,0 +1,92 @@
+Phase A preservation log
+date 2026-12-04T12:01:51Z
+---- 1. branch, commits, clean tree
+branch published-reproduction
+published-reproduction -> b073cc1e9e2e17d7539baf91de336a780e499cb5
+package commit 6379196b085af170ec39b5b45fa629586df232b0 is an ancestor of b073cc1e9e2e17d7539baf91de336a780e499cb5
+working tree clean (porcelain lines 0)
+approved tree 029fc39aea7a8c7fe70615eca734c6aab9f2f6a3
+git fsck exit 0
+---- 2. tracked-file manifest at the approved commit
+commit b073cc1e9e2e17d7539baf91de336a780e499cb5 tracked files 1706 manifest /Users/kashvi/Desktop/dtd_preservation_20261204/git/TRACKED_FILES_SHA256_at_b073cc1.csv
+---- 3. git bundle of all refs
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+080b5c68d643cd7b7a02bd542fff91b628c05bc5 refs/heads/legacy-prejournal-snapshot
+ff20166efc277885b5651ff3d3949bb73fa347ce refs/heads/main
+b073cc1e9e2e17d7539baf91de336a780e499cb5 refs/heads/published-reproduction
+6838f69e3acdc9f340038e94e83202286bbeea92 refs/tags/baseline-v1
+b073cc1e9e2e17d7539baf91de336a780e499cb5 HEAD
+---- 4. untracked research artifacts
+copied: two PDFs, data/raw as tar, all of /Users/kashvi/Desktop/dtd_snapshots
+results/published/journal_R2*, journal_R2_phase4, journal_R2_phase5 are covered by the three snapshot tars; working folders are compared to them below
+journal_R2 working files 52834 archive files 52834 equal 52834 differ 0 only in working 0 only in archive 0
+journal_R2_phase4 working files 28042 archive files 28042 equal 28042 differ 0 only in working 0 only in archive 0
+journal_R2_phase5 working files 9064 archive files 9064 equal 9064 differ 0 only in working 0 only in archive 0
+---- 5. expected hashes
+PDF copy equals pinned 7d9b05be...7de
+archive original and copy equal recorded hash: phase3_journal_R2_20261105/journal_R2.tar 812064c9f5f93e552a31e4beff158d3fd74460938fbf30577e78a56d4b04fb07
+archive original and copy equal recorded hash: phase4_journal_R2_phase4_20261105/journal_R2_phase4.tar 2bb8ba18c18355058a8aa64df486dcaddd969a725a5459643c2233ffc19ed508
+archive original and copy equal recorded hash: phase5_journal_R2_phase5_20261105/journal_R2_phase5.tar 0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe
+phase3_journal_R2_20261105: ./configs/ANALYSIS_BASELINE.json: OK
+phase3_journal_R2_20261105: ./configs/APPROVALS.json: OK
+phase3_journal_R2_20261105: ./configs/ASSUMPTION_REGISTER.md: OK
+phase3_journal_R2_20261105: ./configs/DATA_PROVENANCE.json: OK
+phase3_journal_R2_20261105: ./configs/DECISIONS.md: OK
+phase3_journal_R2_20261105: ./configs/EXPERIMENT_REGISTRY.json: OK
+phase3_journal_R2_20261105: ./configs/FREEZE_LOG.md: OK
+phase3_journal_R2_20261105: ./configs/GIT_HEAD.txt: OK
+phase3_journal_R2_20261105: ./configs/JOURNAL_CONFIG_MANIFEST.json: OK
+phase3_journal_R2_20261105: ./configs/PHASE2_PROTOCOL.md: OK
+phase3_journal_R2_20261105: ./configs/PRE_REGISTERED_EXPERIMENTS.yaml: OK
+phase3_journal_R2_20261105: ./configs/PUBLISHED_PAPER_MANIFEST.json: OK
+phase3_journal_R2_20261105: ./configs/assumptions.yaml: OK
+phase3_journal_R2_20261105: ./journal_R2.tar: OK
+phase4_journal_R2_phase4_20261105: ./configs/ANALYSIS_BASELINE.json: OK
+phase4_journal_R2_phase4_20261105: ./configs/APPROVALS.json: OK
+phase4_journal_R2_phase4_20261105: ./configs/ASSUMPTION_REGISTER.md: OK
+phase4_journal_R2_phase4_20261105: ./configs/DATA_PROVENANCE.json: OK
+phase4_journal_R2_phase4_20261105: ./configs/DECISIONS.md: OK
+phase4_journal_R2_phase4_20261105: ./configs/EXPERIMENT_REGISTRY.json: OK
+phase4_journal_R2_phase4_20261105: ./configs/FREEZE_LOG.md: OK
+phase4_journal_R2_phase4_20261105: ./configs/GIT_HEAD.txt: OK
+phase4_journal_R2_phase4_20261105: ./configs/JOURNAL_CONFIG_MANIFEST.json: OK
+phase4_journal_R2_phase4_20261105: ./configs/PHASE2_PROTOCOL.md: OK
+phase4_journal_R2_phase4_20261105: ./configs/PRE_REGISTERED_EXPERIMENTS.yaml: OK
+phase4_journal_R2_phase4_20261105: ./configs/PUBLISHED_PAPER_MANIFEST.json: OK
+phase4_journal_R2_phase4_20261105: ./configs/assumptions.yaml: OK
+phase4_journal_R2_phase4_20261105: ./configs/frozen_config_hashes.txt: OK
+phase4_journal_R2_phase4_20261105: ./journal_R2_phase4.tar: OK
+phase5_journal_R2_phase5_20261105: ./configs/ANALYSIS_BASELINE.json: OK
+phase5_journal_R2_phase5_20261105: ./configs/APPROVALS.json: OK
+phase5_journal_R2_phase5_20261105: ./configs/ASSUMPTION_REGISTER.md: OK
+phase5_journal_R2_phase5_20261105: ./configs/DATA_PROVENANCE.json: OK
+phase5_journal_R2_phase5_20261105: ./configs/DECISIONS.md: OK
+phase5_journal_R2_phase5_20261105: ./configs/EXPERIMENT_REGISTRY.json: OK
+phase5_journal_R2_phase5_20261105: ./configs/FREEZE_LOG.md: OK
+phase5_journal_R2_phase5_20261105: ./configs/GIT_HEAD.txt: OK
+phase5_journal_R2_phase5_20261105: ./configs/JOURNAL_CONFIG_MANIFEST.json: OK
+phase5_journal_R2_phase5_20261105: ./configs/PHASE2_PROTOCOL.md: OK
+phase5_journal_R2_phase5_20261105: ./configs/PRE_REGISTERED_EXPERIMENTS.yaml: OK
+phase5_journal_R2_phase5_20261105: ./configs/PUBLISHED_PAPER_MANIFEST.json: OK
+phase5_journal_R2_phase5_20261105: ./configs/assumptions.yaml: OK
+phase5_journal_R2_phase5_20261105: ./configs/frozen_config_hashes.txt: OK
+phase5_journal_R2_phase5_20261105: ./journal_R2_phase5.tar: OK
+---- 6. backup checksum list
+files failing verification above (none listed = all OK); files listed 54
+---- 7. recovery demonstration
+recovered HEAD b073cc1e9e2e17d7539baf91de336a780e499cb5
+recovered tree 029fc39aea7a8c7fe70615eca734c6aab9f2f6a3
+commit b073cc1e9e2e17d7539baf91de336a780e499cb5 tracked files 1706 manifest /private/tmp/claude-501/-Users-kashvi-Desktop-dtd/87fdcfb7-eed8-48a3-816d-5d8f01a04080/scratchpad/sol/recover_manifest.csv
+recovered checkout: every tracked file hash equals the original manifest
+working files equal to manifest 1706 different 0
+---- 8. write-protect the backup
+dr-xr-xr-x@ 6 kashvi  staff  uchg 192 Dec  4 17:32 /Users/kashvi/Desktop/dtd_preservation_20261204
+backup location /Users/kashvi/Desktop/dtd_preservation_20261204 (same disk as the repository; not an off-device copy)
+PHASE A PASSED
+working files equal to manifest 1706 different 0
+Preparing worktree (checking out 'solidity-extension')
+Updating files:  62% (1058/1706)Updating files:  63% (1075/1706)Updating files:  64% (1092/1706)Updating files:  65% (1109/1706)Updating files:  66% (1126/1706)Updating files:  67% (1144/1706)Updating files:  68% (1161/1706)Updating files:  69% (1178/1706)Updating files:  70% (1195/1706)Updating files:  71% (1212/1706)Updating files:  72% (1229/1706)Updating files:  73% (1246/1706)Updating files:  74% (1263/1706)Updating files:  75% (1280/1706)Updating files:  76% (1297/1706)Updating files:  77% (1314/1706)Updating files:  78% (1331/1706)Updating files:  79% (1348/1706)Updating files:  80% (1365/1706)Updating files:  81% (1382/1706)Updating files:  82% (1399/1706)Updating files:  83% (1416/1706)Updating files:  84% (1434/1706)Updating files:  85% (1451/1706)Updating files:  86% (1468/1706)Updating files:  87% (1485/1706)Updating files:  88% (1502/1706)Updating files:  89% (1519/1706)Updating files:  90% (1536/1706)Updating files:  91% (1553/1706)Updating files:  92% (1570/1706)Updating files:  93% (1587/1706)Updating files:  94% (1604/1706)Updating files:  95% (1621/1706)Updating files:  96% (1638/1706)Updating files:  97% (1655/1706)Updating files:  98% (1672/1706)Updating files:  99% (1689/1706)Updating files: 100% (1706/1706)Updating files: 100% (1706/1706), done.
+HEAD is now at b073cc1 Phase 8: closure response and post-commit evidence for the package commit
+/Users/kashvi/Desktop/dtd                     b073cc1 [published-reproduction]
+/Users/kashvi/Desktop/dtd-solidity-extension  b073cc1 [solidity-extension]

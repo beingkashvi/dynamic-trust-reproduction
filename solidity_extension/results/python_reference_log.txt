@@ -1,0 +1,28 @@
+raw: theta 0.1742574504243236, sigma_normal 0.05027744969074446, K 1.19, tau 0.4, beta_mode raw, calibration report hash dfcd450e7e6c5424b05f2a4028aa2a64e4355b3911cee5136b2907c011e0c563
+s01_all_agree__raw: N 20, T 15, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s02_small_noise__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s03_one_malicious__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s04_three_coordinated__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s05_whitewashing__raw: N 20, T 40, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s06_flash_crash__raw: N 20, T 40, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s07_missing_submissions__raw: N 20, T 30, complete False; journal engine rejects missing reports; reference model used
+s09_zero_and_near_zero_volatility__raw: N 20, T 20, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s10_max_network_32__raw: N 32, T 15, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s08a_trust_just_above_tau__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final S of oracle 19 0.40000010000007447 vs tau 0.4
+s08b_trust_just_below_tau__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final S of oracle 19 0.399999900000126 vs tau 0.4
+s08c_weight_just_below_theta__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final w(0,19) 0.17425735042411358 vs theta 0.1742574504243236
+s08d_weight_just_above_theta__raw: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final w(0,19) 0.1742575504240449 vs theta 0.1742574504243236
+normalized: theta 0.1742574504243236, sigma_normal 0.05027744969074446, K 1.19, tau 0.4, beta_mode normalized, calibration report hash dfcd450e7e6c5424b05f2a4028aa2a64e4355b3911cee5136b2907c011e0c563
+s01_all_agree__normalized: N 20, T 15, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s02_small_noise__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s03_one_malicious__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s04_three_coordinated__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s05_whitewashing__normalized: N 20, T 40, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s06_flash_crash__normalized: N 20, T 40, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s07_missing_submissions__normalized: N 20, T 30, complete False; journal engine rejects missing reports; reference model used
+s09_zero_and_near_zero_volatility__normalized: N 20, T 20, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s10_max_network_32__normalized: N 32, T 15, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True
+s08a_trust_just_above_tau__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final S of oracle 19 0.40000010000006936 vs tau 0.4
+s08b_trust_just_below_tau__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final S of oracle 19 0.3999998999999474 vs tau 0.4
+s08c_weight_just_below_theta__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final w(0,19) 0.17425735042397883 vs theta 0.1742574504243236
+s08d_weight_just_above_theta__normalized: N 20, T 30, complete True; extension reference model vs run_journal: max abs difference 0.0, identical sets True, final w(0,19) 0.17425755042410945 vs theta 0.1742574504243236

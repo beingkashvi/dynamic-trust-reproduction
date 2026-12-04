@@ -1,0 +1,27 @@
+s01_all_agree__normalized rounds 15 balance invariant true
+s01_all_agree__raw rounds 15 balance invariant true
+s02_small_noise__normalized rounds 30 balance invariant true
+s02_small_noise__raw rounds 30 balance invariant true
+s03_one_malicious__normalized rounds 30 balance invariant true
+s03_one_malicious__raw rounds 30 balance invariant true
+s04_three_coordinated__normalized rounds 30 balance invariant true
+s04_three_coordinated__raw rounds 30 balance invariant true
+s05_whitewashing__normalized rounds 40 balance invariant true
+s05_whitewashing__raw rounds 40 balance invariant true
+s06_flash_crash__normalized rounds 40 balance invariant true
+s06_flash_crash__raw rounds 40 balance invariant true
+s07_missing_submissions__normalized rounds 30 balance invariant true
+s07_missing_submissions__raw rounds 30 balance invariant true
+s08a_trust_just_above_tau__normalized rounds 30 balance invariant true
+s08a_trust_just_above_tau__raw rounds 30 balance invariant true
+s08b_trust_just_below_tau__normalized rounds 30 balance invariant true
+s08b_trust_just_below_tau__raw rounds 30 balance invariant true
+s08c_weight_just_below_theta__normalized rounds 30 balance invariant true
+s08c_weight_just_below_theta__raw rounds 30 balance invariant true
+s08d_weight_just_above_theta__normalized rounds 30 balance invariant true
+s08d_weight_just_above_theta__raw rounds 30 balance invariant true
+s09_zero_and_near_zero_volatility__normalized rounds 20 balance invariant true
+s09_zero_and_near_zero_volatility__raw rounds 20 balance invariant true
+s10_max_network_32__normalized rounds 15 balance invariant true
+s10_max_network_32__raw rounds 15 balance invariant true
+exit 0

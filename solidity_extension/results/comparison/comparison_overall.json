@@ -1,0 +1,27 @@
+{
+ "fixtures": 26,
+ "continuous_checks": 212640,
+ "discrete_checks": 3700,
+ "failures": 0,
+ "boundary_indeterminate": 0,
+ "max_abs_difference": {
+  "sigma": 6.821210263296962e-13,
+  "alpha": 1.0853717924419471e-11,
+  "weights": 2.16799163670841e-13,
+  "averages": 1.1221268211031105e-13,
+  "trust": 7.970151863117009e-14,
+  "penalty_eth": 2.0683884184332245e-14,
+  "stake_eth": 2.0683884184332245e-14,
+  "consensus_price": 2.0625884644687177e-13
+ },
+ "tolerances": {
+  "sigma": 1e-09,
+  "alpha": 1e-09,
+  "weights": 1e-09,
+  "averages": 1e-09,
+  "trust": 1e-09,
+  "penalty_eth": 1e-09,
+  "stake_eth": 1e-09,
+  "consensus_price": 1e-09
+ }
+}

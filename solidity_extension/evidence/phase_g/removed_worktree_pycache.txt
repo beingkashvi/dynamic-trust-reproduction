@@ -1,0 +1,16 @@
+Removed stray interpreter cache from the extension worktree (not the main checkout) on 2026-12-04T12:51:42Z
+total 88
+drwxr-xr-x@  8 kashvi  staff    256 Dec  4 17:56:52 2026 .
+drwxr-xr-x@ 15 kashvi  staff    480 Dec  4 17:56:51 2026 ..
+-rw-r--r--@  1 kashvi  staff    157 Dec  4 17:56:51 2026 __init__.cpython-313.pyc
+-rw-r--r--@  1 kashvi  staff   3642 Dec  4 17:56:52 2026 config.cpython-313.pyc
+-rw-r--r--@  1 kashvi  staff  10291 Dec  4 17:56:52 2026 core.cpython-313.pyc
+-rw-r--r--@  1 kashvi  staff   3150 Dec  4 17:56:51 2026 journal_calibration.cpython-313.pyc
+-rw-r--r--@  1 kashvi  staff  12241 Dec  4 17:56:51 2026 journal_config.cpython-313.pyc
+-rw-r--r--@  1 kashvi  staff   6860 Dec  4 17:56:52 2026 journal_reports.cpython-313.pyc
+33d7667d09d8458538bd8cc89af2504b4583f23a685644683e79f8c395b683c7  /Users/kashvi/Desktop/dtd-solidity-extension/dtd/__pycache__/__init__.cpython-313.pyc
+b14addde9566acf570265b285588bee15884e9a483af31f7a8b2c44fa4413e61  /Users/kashvi/Desktop/dtd-solidity-extension/dtd/__pycache__/config.cpython-313.pyc
+9c3e43a42b12771fd1ad174d396d364475992f3d9ed021f754b5e950d32aee7c  /Users/kashvi/Desktop/dtd-solidity-extension/dtd/__pycache__/core.cpython-313.pyc
+86aca2d2e84795775ed560c43bc73fc5003415286db21db40284ffa22fb01445  /Users/kashvi/Desktop/dtd-solidity-extension/dtd/__pycache__/journal_calibration.cpython-313.pyc
+d2e47c0410d7d960e22bcd218dc9206bd2c30350694e061ba715acc7aba17696  /Users/kashvi/Desktop/dtd-solidity-extension/dtd/__pycache__/journal_config.cpython-313.pyc
+ee7b2d052f0779cab6a508a43df16a50c6ba18f3f1ed5db821745a15312b4e50  /Users/kashvi/Desktop/dtd-solidity-extension/dtd/__pycache__/journal_reports.cpython-313.pyc

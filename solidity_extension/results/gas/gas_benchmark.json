@@ -1,0 +1,418 @@
+{
+ "info": {
+  "solc": "0.8.19",
+  "optimizer_runs": 200,
+  "evm_version": "paris",
+  "hardfork": "shanghai",
+  "block_gas_limit": 30000000,
+  "N": 20,
+  "scenario": "s03_one_malicious__raw",
+  "rounds": 30,
+  "note": "Local Hardhat in-process network, simulated ETH only. Numbers are not tuned toward the paper."
+ },
+ "measured": {
+  "registerOracle": {
+   "method": "transaction receipt gasUsed (includes 21,000 intrinsic and calldata)",
+   "count": 20,
+   "min": 155628,
+   "median": 155628,
+   "max": 189828,
+   "mean": 157338,
+   "first": 189828
+  },
+  "authorizeOracle": {
+   "method": "transaction receipt gasUsed (owner step, C-04; not in Table 2)",
+   "count": 20,
+   "min": 45184,
+   "median": 45196,
+   "max": 45196,
+   "mean": 45194.8
+  },
+  "submitReport_round0": {
+   "method": "transaction receipt gasUsed, round 0 (first report also closes registration)",
+   "count": 20,
+   "min": 66957,
+   "median": 66957,
+   "max": 121281,
+   "mean": 69673.2,
+   "first": 121281
+  },
+  "submitReport": {
+   "method": "transaction receipt gasUsed, rounds 1..T-1",
+   "count": 580,
+   "min": 66957,
+   "median": 66969,
+   "max": 101169,
+   "mean": 68678.1724137931
+  },
+  "_calculateVolatility": {
+   "method": "probe tx minus array no-op tx with the same 20-element calldata (net execution)",
+   "count": 10,
+   "min": 31162,
+   "median": 31162,
+   "max": 31162,
+   "mean": 31162,
+   "raw_probe_tx": {
+    "count": 10,
+    "min": 64551,
+    "median": 64551,
+    "max": 64551,
+    "mean": 64551
+   },
+   "baseline_tx": {
+    "count": 10,
+    "min": 33389,
+    "median": 33389,
+    "max": 33389,
+    "mean": 33389
+   }
+  },
+  "_calculateAdaptiveAlpha": {
+   "method": "probe tx minus scalar no-op tx (net execution)",
+   "count": 10,
+   "min": 585,
+   "median": 585,
+   "max": 597,
+   "mean": 586.2,
+   "raw_probe_tx": {
+    "count": 10,
+    "min": 27123,
+    "median": 27123,
+    "max": 27123,
+    "mean": 27123
+   },
+   "baseline_tx": {
+    "count": 10,
+    "min": 26526,
+    "median": 26538,
+    "max": 26538,
+    "mean": 26536.8
+   }
+  },
+  "_updateEdgeWeight": {
+   "method": "probe tx minus scalar no-op tx; steady state = existing non-zero weight (cold SLOAD + non-zero SSTORE)",
+   "count": 190,
+   "min": 6459,
+   "median": 6471,
+   "max": 6483,
+   "mean": 6475.421052631579,
+   "raw_probe_tx": {
+    "count": 190,
+    "min": 32997,
+    "median": 33009,
+    "max": 33021,
+    "mean": 33013.42105263158
+   },
+   "baseline_tx": {
+    "count": 190,
+    "min": 26538,
+    "median": 26538,
+    "max": 26538,
+    "mean": 26538
+   }
+  },
+  "_updateEdgeWeight_firstWrite": {
+   "method": "same, writing a zero slot (zero to non-zero SSTORE)",
+   "count": 190,
+   "min": 23559,
+   "median": 23583,
+   "max": 23583,
+   "mean": 23576.621052631577,
+   "raw_probe_tx": {
+    "count": 190,
+    "min": 50097,
+    "median": 50121,
+    "max": 50121,
+    "mean": 50114.62105263158
+   },
+   "baseline_tx": {
+    "count": 190,
+    "min": 26538,
+    "median": 26538,
+    "max": 26538,
+    "mean": 26538
+   }
+  },
+  "_calculateTrustScore": {
+   "method": "probe tx minus scalar no-op tx; includes reading avgWeight and storing trustScore",
+   "count": 20,
+   "min": 11108,
+   "median": 11565,
+   "max": 15304,
+   "mean": 11751.35,
+   "raw_probe_tx": {
+    "count": 20,
+    "min": 37646,
+    "median": 38103,
+    "max": 41842,
+    "mean": 38289.35
+   },
+   "baseline_tx": {
+    "count": 20,
+    "min": 26538,
+    "median": 26538,
+    "max": 26538,
+    "mean": 26538
+   }
+  },
+  "_slashOracle": {
+   "method": "probe tx minus scalar no-op tx; includes stake/penalty/count/total updates and the event",
+   "count": 10,
+   "min": 31541,
+   "median": 31541,
+   "max": 73190,
+   "mean": 38685.5,
+   "raw_probe_tx": {
+    "count": 10,
+    "min": 58079,
+    "median": 58079,
+    "max": 99728,
+    "mean": 65223.5
+   },
+   "baseline_tx": {
+    "count": 10,
+    "min": 26538,
+    "median": 26538,
+    "max": 26538,
+    "mean": 26538
+   }
+  },
+  "completeRound_round0": {
+   "method": "transaction receipt gasUsed, s03_one_malicious raw, round 0 (cold weights)",
+   "gas": 5878323
+  },
+  "completeRound": {
+   "method": "transaction receipt gasUsed, s03_one_malicious raw, rounds 5..29 (steady state)",
+   "count": 25,
+   "min": 2170591,
+   "median": 2218697,
+   "max": 2306997,
+   "mean": 2216903.2
+  },
+  "extractMIS": {
+   "method": "probe tx minus array no-op tx; greedy MIS on a supplied 20-node adjacency (no storage reads)",
+   "count": 5,
+   "min": 103756,
+   "median": 103756,
+   "max": 103756,
+   "mean": 103756,
+   "raw_probe_tx": {
+    "count": 5,
+    "min": 135537,
+    "median": 135537,
+    "max": 135537,
+    "mean": 135537
+   },
+   "baseline_tx": {
+    "count": 5,
+    "min": 31781,
+    "median": 31781,
+    "max": 31781,
+    "mean": 31781
+   }
+  },
+  "extractMIS_withGraphLoad": {
+   "method": "probe tx minus scalar no-op; loads 190 weights from storage, thresholds at theta, then MIS",
+   "count": 5,
+   "min": 748691,
+   "median": 748691,
+   "max": 748691,
+   "mean": 748691,
+   "raw_probe_tx": {
+    "count": 5,
+    "min": 775229,
+    "median": 775229,
+    "max": 775229,
+    "mean": 775229
+   },
+   "baseline_tx": {
+    "count": 5,
+    "min": 26538,
+    "median": 26538,
+    "max": 26538,
+    "mean": 26538
+   }
+  },
+  "probeNoop_baseline": {
+   "method": "scalar no-op tx itself (intrinsic + calldata + one SSTORE)",
+   "count": 5,
+   "min": 26538,
+   "median": 26538,
+   "max": 26538,
+   "mean": 26538
+  }
+ },
+ "comparison": [
+  {
+   "operation": "registerOracle",
+   "paper_gas": 112450,
+   "measured_median_gas": 155628,
+   "ratio_measured_over_paper": 1.384
+  },
+  {
+   "operation": "submitReport",
+   "paper_gas": 64830,
+   "measured_median_gas": 66969,
+   "ratio_measured_over_paper": 1.033
+  },
+  {
+   "operation": "_calculateVolatility",
+   "paper_gas": 48200,
+   "measured_median_gas": 31162,
+   "ratio_measured_over_paper": 0.647
+  },
+  {
+   "operation": "_calculateAdaptiveAlpha",
+   "paper_gas": 5120,
+   "measured_median_gas": 585,
+   "ratio_measured_over_paper": 0.114
+  },
+  {
+   "operation": "_updateEdgeWeight",
+   "paper_gas": 12350,
+   "measured_median_gas": 6471,
+   "ratio_measured_over_paper": 0.524
+  },
+  {
+   "operation": "_calculateTrustScore",
+   "paper_gas": 8740,
+   "measured_median_gas": 11565,
+   "ratio_measured_over_paper": 1.323
+  },
+  {
+   "operation": "_slashOracle",
+   "paper_gas": 21600,
+   "measured_median_gas": 31541,
+   "ratio_measured_over_paper": 1.46
+  },
+  {
+   "operation": "completeRound",
+   "paper_gas": 2847000,
+   "measured_median_gas": 2218697,
+   "ratio_measured_over_paper": 0.779
+  },
+  {
+   "operation": "extractMIS",
+   "paper_gas": 186500,
+   "measured_median_gas": 103756,
+   "ratio_measured_over_paper": 0.556
+  }
+ ],
+ "scaling": [
+  {
+   "N": 4,
+   "pairs": 6,
+   "first_round": 611401,
+   "steady_round_5": 251379
+  },
+  {
+   "N": 8,
+   "pairs": 28,
+   "first_round": 1326936,
+   "steady_round_5": 522108
+  },
+  {
+   "N": 12,
+   "pairs": 66,
+   "first_round": 2454998,
+   "steady_round_5": 930348
+  },
+  {
+   "N": 16,
+   "pairs": 120,
+   "first_round": 3990801,
+   "steady_round_5": 1478007
+  },
+  {
+   "N": 20,
+   "pairs": 190,
+   "first_round": 5936680,
+   "steady_round_5": 2161685
+  },
+  {
+   "N": 24,
+   "pairs": 276,
+   "first_round": 8297263,
+   "steady_round_5": 2981440
+  },
+  {
+   "N": 28,
+   "pairs": 378,
+   "first_round": 11068053,
+   "steady_round_5": 3931030
+  },
+  {
+   "N": 32,
+   "pairs": 496,
+   "first_round": 14252790,
+   "steady_round_5": 5029316
+  }
+ ],
+ "completeRound_all_rounds": [
+  5878323,
+  2220269,
+  2186027,
+  2176516,
+  2188904,
+  2183100,
+  2170591,
+  2181513,
+  2192036,
+  2210965,
+  2306997,
+  2233428,
+  2227742,
+  2223035,
+  2219732,
+  2207527,
+  2225200,
+  2210883,
+  2228340,
+  2222497,
+  2232770,
+  2209732,
+  2226379,
+  2210202,
+  2216248,
+  2229947,
+  2218697,
+  2225008,
+  2204194,
+  2205817
+ ],
+ "completeRound_probe_all_rounds": [
+  5878411,
+  2220357,
+  2186115,
+  2176604,
+  2188992,
+  2183188,
+  2170679,
+  2181601,
+  2192124,
+  2211053,
+  2307085,
+  2233516,
+  2227830,
+  2223123,
+  2219820,
+  2207615,
+  2225288,
+  2210971,
+  2228428,
+  2222585,
+  2232858,
+  2209820,
+  2226467,
+  2210290,
+  2216336,
+  2230035,
+  2218785,
+  2225096,
+  2204282,
+  2205905
+ ],
+ "sigma_last": "654382194729920428",
+ "alpha_last": "483564198495620784",
+ "last_edges": 19
+}

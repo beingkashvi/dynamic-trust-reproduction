@@ -1,0 +1,10 @@
+operation,paper_gas,measured_median_gas,ratio_measured_over_paper
+registerOracle,112450,155628,1.384
+submitReport,64830,66969,1.033
+_calculateVolatility,48200,31162,0.647
+_calculateAdaptiveAlpha,5120,585,0.114
+_updateEdgeWeight,12350,6471,0.524
+_calculateTrustScore,8740,11565,1.323
+_slashOracle,21600,31541,1.46
+completeRound,2847000,2218697,0.779
+extractMIS,186500,103756,0.556

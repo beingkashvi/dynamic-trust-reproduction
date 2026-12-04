@@ -1,0 +1,108 @@
+{
+ "comparison": [
+  {
+   "operation": "registerOracle",
+   "paper_gas": 112450,
+   "measured_median_gas": 155628,
+   "ratio_measured_over_paper": 1.384
+  },
+  {
+   "operation": "submitReport",
+   "paper_gas": 64830,
+   "measured_median_gas": 66969,
+   "ratio_measured_over_paper": 1.033
+  },
+  {
+   "operation": "_calculateVolatility",
+   "paper_gas": 48200,
+   "measured_median_gas": 31162,
+   "ratio_measured_over_paper": 0.647
+  },
+  {
+   "operation": "_calculateAdaptiveAlpha",
+   "paper_gas": 5120,
+   "measured_median_gas": 585,
+   "ratio_measured_over_paper": 0.114
+  },
+  {
+   "operation": "_updateEdgeWeight",
+   "paper_gas": 12350,
+   "measured_median_gas": 6471,
+   "ratio_measured_over_paper": 0.524
+  },
+  {
+   "operation": "_calculateTrustScore",
+   "paper_gas": 8740,
+   "measured_median_gas": 11565,
+   "ratio_measured_over_paper": 1.323
+  },
+  {
+   "operation": "_slashOracle",
+   "paper_gas": 21600,
+   "measured_median_gas": 31541,
+   "ratio_measured_over_paper": 1.46
+  },
+  {
+   "operation": "completeRound",
+   "paper_gas": 2847000,
+   "measured_median_gas": 2218697,
+   "ratio_measured_over_paper": 0.779
+  },
+  {
+   "operation": "extractMIS",
+   "paper_gas": 186500,
+   "measured_median_gas": 103756,
+   "ratio_measured_over_paper": 0.556
+  }
+ ],
+ "scaling": [
+  {
+   "N": 4,
+   "pairs": 6,
+   "first_round": 611401,
+   "steady_round_5": 251379
+  },
+  {
+   "N": 8,
+   "pairs": 28,
+   "first_round": 1326936,
+   "steady_round_5": 522108
+  },
+  {
+   "N": 12,
+   "pairs": 66,
+   "first_round": 2454998,
+   "steady_round_5": 930348
+  },
+  {
+   "N": 16,
+   "pairs": 120,
+   "first_round": 3990801,
+   "steady_round_5": 1478007
+  },
+  {
+   "N": 20,
+   "pairs": 190,
+   "first_round": 5936680,
+   "steady_round_5": 2161685
+  },
+  {
+   "N": 24,
+   "pairs": 276,
+   "first_round": 8297263,
+   "steady_round_5": 2981440
+  },
+  {
+   "N": 28,
+   "pairs": 378,
+   "first_round": 11068053,
+   "steady_round_5": 3931030
+  },
+  {
+   "N": 32,
+   "pairs": 496,
+   "first_round": 14252790,
+   "steady_round_5": 5029316
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+Phase G integrity log (precommit)
+date 2026-12-04T12:51:42Z
+---- 1. approved branch and commits
+published-reproduction -> b073cc1e9e2e17d7539baf91de336a780e499cb5
+main checkout is on published-reproduction
+package commit 6379196b085af170ec39b5b45fa629586df232b0 present and an ancestor of the approved commit
+approved tree 029fc39aea7a8c7fe70615eca734c6aab9f2f6a3 (as recorded in Phase A)
+published-reproduction reflog:
+b073cc1 published-reproduction@{2026-11-07 21:43:33 +0530}: commit: Phase 8: closure response and post-commit evidence for the package commit
+6379196 published-reproduction@{2026-11-07 21:32:03 +0530}: commit: Phase 8: commit final reproduction package for independent provenance review
+57215dd published-reproduction@{2026-11-07 18:35:19 +0530}: commit: Record Phase 7 as out of scope; approve phase8 only with a final-stage gate
+branches containing solidity-extension commits (must not include published-reproduction or main):
++ solidity-extension
+solidity-extension descends from the approved commit (no rewrite)
+---- 2. main checkout: clean and byte-identical
+git status --porcelain: 0 lines
+commit b073cc1e9e2e17d7539baf91de336a780e499cb5 tracked files 1706 manifest /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmp.RBnlxHuwh6/manifest_now.csv
+tracked-file manifest at b073cc1e9e2e17d7539baf91de336a780e499cb5 equals the Phase A manifest (1706 files)
+working files equal to manifest 1706 different 0
+files in the main checkout (outside .git, ignoring .DS_Store) modified after Phase A: 0
+---- 3. extension worktree touches only solidity_extension/
+committed paths outside solidity_extension/ changed since b073cc1e9e2e17d7539baf91de336a780e499cb5: 0
+uncommitted, untracked or ignored paths outside solidity_extension/ in the worktree: 0
+working files equal to manifest 1706 different 0
+extension commits on solidity-extension:
+5900371 Solidity extension: implementation plan, pinned toolchain and pre-declared tolerances
+---- 4. PDFs, raw data, raw archives, backup
+dynamic_trust_final_paper.pdf equals the write-protected backup copy (7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de)
+Dynamic_Trust_Decay_Adaptive_Profiling_Mechanism_f.pdf equals the write-protected backup copy (5201dc1187cdeedc49cdec8035da90a715214406416417fe50fcb3205446c08e)
+journal PDF equals pinned hash 7d9b05be...7de
+data/raw content equals the backup tar (2 files)
+raw archive equals FINAL_STAGE_GATE hash: phase3_journal_R2_20261105/journal_R2.tar
+raw archive equals FINAL_STAGE_GATE hash: phase4_journal_R2_phase4_20261105/journal_R2_phase4.tar
+raw archive equals FINAL_STAGE_GATE hash: phase5_journal_R2_phase5_20261105/journal_R2_phase5.tar
+journal_R2 working files 52834 archive files 52834 equal 52834 differ 0 only in working 0 only in archive 0
+journal_R2_phase4 working files 28042 archive files 28042 equal 28042 differ 0 only in working 0 only in archive 0
+journal_R2_phase5 working files 9064 archive files 9064 equal 9064 differ 0 only in working 0 only in archive 0
+backup files verified 54; failures listed above (none = all OK)
+backup still write-protected (uchg)
+---- 5. frozen source, registry, official tables, approvals, Phase 7 and Phase 8 records
+key files checked 181 different or missing 0
+(per-file hashes in key_files_precommit.txt)
+Phase 7 scope-exclusion marker present and record unchanged
+Phase 6 approval equals FINAL_STAGE_GATE hash
+theorem verdict matrix equals FINAL_STAGE_GATE hash
+stated conclusion present unchanged in PHASE8_FINAL_CLOSURE_RESPONSE.md
+original reports/dtd/experiments/tests files mentioning the extension: 0 (must be 0: no Solidity result was folded into E1-E6 or Phase 8)
+---- result
+PHASE G PASSED (precommit)

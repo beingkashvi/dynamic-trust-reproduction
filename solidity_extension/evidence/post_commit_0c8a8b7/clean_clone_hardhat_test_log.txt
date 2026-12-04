@@ -1,0 +1,57 @@
+Compiled 3 Solidity files successfully (evm target: paris).
+
+
+  Fixed-point arithmetic (C-08, C-09, Listings 1-3)
+    ✔ _expNeg is within 64 wei (6.4e-17) of an 80-digit reference over [0, 45) (100ms)
+    ✔ _expNeg is monotonically non-increasing and returns 1e18 at 0 and 0 at the cutoff (170ms)
+    ✔ _sqrt is the exact integer floor square root (Newton's method) (378ms)
+    ✔ _calculateVolatility equals floor(sqrt(sum((x - floor(mean))^2) / n)) and is 0 for identical reports
+    ✔ _calculateAdaptiveAlpha follows Listing 1 and gives alphaBase at sigma 0
+    ✔ _updateEdgeWeight follows Listing 2 and stays between the old weight and the new difference
+    ✔ _median matches the sorted middle (mean of the two middle values, floored, for even counts) (71ms)
+
+  Consensus extraction (Sec. 4.3): greedy minimum degree, ties by lowest index
+    ✔ matches an independent greedy implementation on 400 random graphs (N 1-32, density 0-100%) (458ms)
+    ✔ breaks ties by the lowest index: an edgeless graph returns everyone; a single edge drops its higher endpoint
+    ✔ a complete graph returns node 0 only (all degrees tie)
+    ✔ Proposition 1: with honest nodes edge-free and every attacker adjacent to every honest node, the result is exactly the honest set (135ms)
+    ✔ is deterministic: repeated calls on the same graph give the same set
+
+  In-suite parity with the frozen Python reference (s03_one_malicious, both beta modes)
+    ✔ matches consensus set, flagged set, trust, stake and consensus price every round (raw) (902ms)
+    ✔ matches consensus set, flagged set, trust, stake and consensus price every round (normalized) (830ms)
+
+  Access control and registration (C-04, C-05)
+    ✔ rejects registration by an unauthorized address
+    ✔ rejects duplicate registration and keeps identities unique
+    ✔ enforces the minimum stake (default 1 ETH, Sec. 6.2)
+    ✔ only the owner may authorize, complete rounds or change sigma_normal
+    ✔ closes registration once round 0 receives its first report
+    ✔ refuses the 33rd oracle (MAX_ORACLES = 32) (59ms)
+    ✔ validates constructor parameters (71ms)
+
+  Report submission and round lifecycle
+    ✔ rejects reports from unregistered addresses
+    ✔ rejects duplicate submissions in the same round
+    ✔ rejects reports for past or future rounds
+    ✔ rejects zero and out-of-range prices
+    ✔ refuses completeRound below quorum and resets round state after completion
+    ✔ refuses a sigma_normal change while a round has reports (C-03) and allows it between rounds
+    ✔ missing oracles keep their weights and trust score (C-07)
+
+  Stake accounting, slashing and reentrancy (C-10, C-11, C-12)
+    ✔ keeps contract balance = active stakes + slashed funds through repeated slashing, and stake never goes negative (613ms)
+    ✔ a penalty never exceeds the available stake, even at extreme average weight
+    ✔ trust recovery does not restore previously slashed stake (411ms)
+    ✔ blocks reentrancy into withdrawStake and submitReport; the attacker receives its stake exactly once
+    ✔ refuses withdrawal while the oracle's report for the open round is pending
+
+  Consensus manipulation and resource limits
+    ✔ an attacker cannot report for another oracle, finalize rounds or alter parameters
+    ✔ a separated attacker minority is excluded from the consensus set and the consensus price (Proposition 1 regime) (51ms)
+    ✔ completeRound at N = 32 fits within the 30M block gas limit in the first (cold-storage) round (109ms)
+    ✔ completeRound with too little gas reverts atomically and leaves the round open (64ms)
+
+
+  37 passing (8s)
+
