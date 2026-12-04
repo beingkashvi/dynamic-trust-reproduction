@@ -1,0 +1,12 @@
+paper_prose_gamma K: 0.208866 theta: 0.066019 lambda: 4.787749
+profile: paper_prose_gamma - paper_literal except gamma multiplies the standard deviation, as the prose of Sec. 7.1 says (the only element where the paper itself gives two readings)
+config hash: 62b6659055de47ab
+paper_prose_gamma e1 : 300 runs, 0 already done
+paper_prose_gamma e1 finished: 300 new runs in 21.5 s
+paper_prose_gamma e2 : 1500 runs, 0 already done
+paper_prose_gamma e2 finished: 1500 new runs in 95.6 s
+paper_prose_gamma e3 : 90 runs, 0 already done
+paper_prose_gamma e3 finished: 90 new runs in 9.3 s
+paper_prose_gamma e6 : 900 runs, 0 already done
+paper_prose_gamma e6 finished: 900 new runs in 53.2 s
+run_v2 total time (s): 181.4

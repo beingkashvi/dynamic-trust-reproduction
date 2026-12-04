@@ -1,0 +1,187 @@
+R5 cross-check. Project-generated; this is the project checking its own copies, not independent verification.
+
+== Sec. 2 integrity ==
+OK   E5 CSV hashes, manifest = run folder = evidence copy | review: 5 | project data: 5
+OK   E6 CSV hashes, manifest = run folder = evidence copy | review: 5 | project data: 5
+OK   E5 registered cells | review: 120 | project data: 120
+OK   E5 records | review: 6000 | project data: 6000
+OK   E6 registered cells | review: 27 | project data: 27
+OK   E6 records | review: 2700 | project data: 2700
+OK   E5 one code, analysis, PDF and registry identity | review: 1 | project data: 1
+OK   E5 source hash | review: 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 | project data: 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+OK   E5 analysis hash | review: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254 | project data: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+OK   E5 all cells official validated | review: ['OFFICIAL — VALIDATED COMPLETE'] | project data: ['OFFICIAL — VALIDATED COMPLETE']
+OK   E6 one code, analysis, PDF and registry identity | review: 1 | project data: 1
+OK   E6 source hash | review: 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 | project data: 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+OK   E6 analysis hash | review: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254 | project data: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+OK   E6 all cells official validated | review: ['OFFICIAL — VALIDATED COMPLETE'] | project data: ['OFFICIAL — VALIDATED COMPLETE']
+OK   E5 t-interval recomputations disagreeing | review: [] | project data: []
+OK   E6 t-interval recomputations disagreeing | review: [] | project data: []
+INFO t-intervals recomputed here across every interval column with n = 50 or 100 | 2586; R5's 1,419 has its own scope, and its script is not in this repository
+OK   Report appendix contains every cell | review: 147 | project data: 147
+OK   Paper-target comparison rows | review: 41 | project data: 41
+OK   E5 cells with more than one primary scoring row | review: 0 | project data: 0
+INFO E5 scoring roles | {'SCORING-WINDOW-SENSITIVITY': 456, 'PRIMARY': 120}; cells with a primary row 120
+OK   E6 cells with more than one primary scoring row | review: 0 | project data: 0
+INFO E6 scoring roles | {'SCORING-WINDOW-SENSITIVITY': 81, 'PRIMARY': 27}; cells with a primary row 27
+OK   Final regression log says 462 passed | review: True | project data: True
+OK   Verify log covers E5 and E6 | review: 2 | project data: 2
+OK   Rerun log reports identical for E5 and E6 | review: 2 | project data: 2
+
+== Sec. 2 raw records (every one read here; the review could not) ==
+OK   Raw records read | review: 8700 | project data: 8700
+OK   Records with wrong commit, dirty flag or source hash | review: [] | project data: []
+OK   Cells whose raw honest flags differ from the official numerator | review: [] | project data: []
+
+== Sec. 2 E5 TtD and FPR tables ==
+OK   E5 attackers at N=10 | review: 2 | project data: 2
+OK   E5 raw TtD N=10 | review: 1.0 | project data: 1.0
+OK   E5 normalized TtD N=10 | review: 14.65 | project data: 14.65
+OK   E5 static TtD N=10 | review: 8.05 | project data: 8.05
+OK   E5 attackers at N=20 | review: 3 | project data: 3
+OK   E5 raw TtD N=20 | review: 1.0 | project data: 1.0
+OK   E5 normalized TtD N=20 | review: 12.03 | project data: 12.03
+OK   E5 static TtD N=20 | review: 8.02 | project data: 8.02
+OK   E5 attackers at N=50 | review: 8 | project data: 8
+OK   E5 raw TtD N=50 | review: 1.0 | project data: 1.0
+OK   E5 normalized TtD N=50 | review: 12.0 | project data: 12.0
+OK   E5 static TtD N=50 | review: 8.01 | project data: 8.01
+OK   E5 attackers at N=100 | review: 15 | project data: 15
+OK   E5 raw TtD N=100 | review: 1.0 | project data: 1.0
+OK   E5 normalized TtD N=100 | review: 12.0 | project data: 12.0
+DIFF E5 static TtD N=100 | review: 8.02 | project data: 8.014666666666665 | official mean rounds to 8.01
+OK   E5 raw SD FPR N=10 | review: 264/400 | project data: 264/400
+OK   E5 normalized SD FPR N=10 | review: 256/400 | project data: 256/400
+OK   E5 static SD FPR flags N=10 | review: 0 | project data: 0
+OK   E5 raw SD FPR N=20 | review: 17/850 | project data: 17/850
+OK   E5 normalized SD FPR N=20 | review: 646/850 | project data: 646/850
+OK   E5 static SD FPR flags N=20 | review: 0 | project data: 0
+OK   E5 raw SD FPR N=50 | review: 0/2100 | project data: 0/2100
+OK   E5 normalized SD FPR N=50 | review: 2016/2100 | project data: 2016/2100
+OK   E5 static SD FPR flags N=50 | review: 0 | project data: 0
+OK   E5 raw SD FPR N=100 | review: 0/4250 | project data: 0/4250
+OK   E5 normalized SD FPR N=100 | review: 4165/4250 | project data: 4165/4250
+OK   E5 static SD FPR flags N=100 | review: 0 | project data: 0
+OK   E5 primary 5× variance cells, total honest flags | review: 0 | project data: 0
+INFO E5 primary 5× variance cells | 12
+OK   Attacker share at N=10 % | review: 20.0 | project data: 20.0
+OK   Attacker share at N=50 % | review: 16.0 | project data: 16.0
+OK   E5 paired FPR rows | review: 320 | project data: 320
+OK   E5 paired FPR statuses | review: {'UNDEFINED_ZERO_COMPARATOR': 320} | project data: {'UNDEFINED_ZERO_COMPARATOR': 320}
+OK   E5 paired FPR rows carrying a numeric improvement | review: 0 | project data: 0
+OK   Exact 95% upper limit for 0/50 % | review: 7.11 | project data: 7.11
+OK   Exact 95% upper limit for 1/50 % | review: [0.05, 10.65] | project data: [0.05, 10.65]
+OK   E5 paired TtD statuses | review: {'COMPLETE_COMPARABLE': 96} | project data: {'COMPLETE_COMPARABLE': 96}
+
+== Sec. 2, 3.1 interval precision: five versus six ==
+OK   E5 cells with out-of-range primary ever-FPR t-interval | review: 5 | project data: 5
+OK   E5 cells with an out-of-range t-interval in any primary percentage metric | review: 6 | project data: 6
+OK   The sixth E5 cell | review: ['E5-ba4f26d737'] | project data: ['E5-ba4f26d737']
+INFO E5 out-of-range metrics E5-38c434315b | ever_pct,end_pct,fresh_pct,conditional_pct | label PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR | N 50 |A| 8
+INFO E5 out-of-range metrics E5-39efb49ca1 | ever_pct,fresh_pct,conditional_pct | label SENSITIVITY;TEXTUAL-ANCHOR | N 50 |A| 7
+INFO E5 out-of-range metrics E5-617642adad | ever_pct,fresh_pct,conditional_pct | label EXTENSION;TEXTUAL-ANCHOR | N 60 |A| 9
+INFO E5 out-of-range metrics E5-7a60383681 | ever_pct,end_pct,fresh_pct,conditional_pct,honest_stake_lost_window_pct,honest_stake_lost_cumulative_pct | label PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR | N 100 |A| 15
+INFO E5 out-of-range metrics E5-ba4f26d737 | end_pct | label PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR | N 10 |A| 2
+INFO E5 out-of-range metrics E5-f660393051 | ever_pct,end_pct,node_round_pct,fresh_pct,conditional_pct,honest_stake_lost_window_pct,honest_stake_lost_cumulative_pct | label PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR | N 20 |A| 3
+OK   E6 cells with an out-of-range ever-FPR t-interval | review: [] | project data: []
+INFO E6 cells with an out-of-range t-interval in any primary percentage metric | []
+INFO post-hoc E5-ba4f26d737 end_pct mean 2.0 t -2.01915047425857 6.01915047425857 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 ever_pct mean 2.0 t -2.01915047425857 6.01915047425857 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 end_pct mean 2.0 t -2.01915047425857 6.01915047425857 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 node_round_pct mean 0.05 t -0.050478761856464285 0.1504787618564643 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 fresh_pct mean 2.0 t -2.01915047425857 6.01915047425857 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 conditional_pct mean 2.0 t -2.01915047425857 6.01915047425857 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 honest_stake_lost_window_pct mean 1.844094300804875 t -1.8617519410238441 5.549940542633594 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-f660393051 honest_stake_lost_cumulative_pct mean 1.844094300804875 t -1.8617519410238441 5.549940542633594 runs 1 / 50 exact [0.05, 10.65]
+INFO post-hoc E5-38c434315b ever_pct mean 96.0 t 90.374361222058 101.625638777942 runs 48 / 50 exact [86.29, 99.51]
+INFO post-hoc E5-38c434315b end_pct mean 94.0 t 87.18217605276757 100.81782394723243 runs 47 / 50 exact [83.45, 98.75]
+INFO post-hoc E5-38c434315b fresh_pct mean 96.0 t 90.374361222058 101.625638777942 runs 48 / 50 exact [86.29, 99.51]
+INFO post-hoc E5-38c434315b conditional_pct mean 96.0 t 90.374361222058 101.625638777942 runs 48 / 50 exact [86.29, 99.51]
+INFO post-hoc E5-7a60383681 ever_pct mean 98.0 t 93.98084952574143 102.01915047425857 runs 49 / 50 exact [89.35, 99.95]
+INFO post-hoc E5-7a60383681 end_pct mean 98.0 t 93.98084952574143 102.01915047425857 runs 49 / 50 exact [89.35, 99.95]
+INFO post-hoc E5-7a60383681 fresh_pct mean 98.0 t 93.98084952574143 102.01915047425857 runs 49 / 50 exact [89.35, 99.95]
+INFO post-hoc E5-7a60383681 conditional_pct mean 98.0 t 93.98084952574143 102.01915047425857 runs 49 / 50 exact [89.35, 99.95]
+INFO post-hoc E5-7a60383681 honest_stake_lost_window_pct mean 97.62060742591245 t 93.57443484252579 101.66678000929912 runs 49 / 50 exact [89.35, 99.95]
+INFO post-hoc E5-7a60383681 honest_stake_lost_cumulative_pct mean 97.62060742591245 t 93.57443484252579 101.66678000929912 runs 49 / 50 exact [89.35, 99.95]
+INFO post-hoc E5-39efb49ca1 ever_pct mean 96.0 t 90.374361222058 101.625638777942 runs 48 / 50 exact [86.29, 99.51]
+INFO post-hoc E5-39efb49ca1 fresh_pct mean 96.0 t 90.374361222058 101.625638777942 runs 48 / 50 exact [86.29, 99.51]
+INFO post-hoc E5-39efb49ca1 conditional_pct mean 96.0 t 90.374361222058 101.625638777942 runs 48 / 50 exact [86.29, 99.51]
+INFO post-hoc E5-617642adad ever_pct mean 94.0 t 87.18217605276757 100.81782394723243 runs 47 / 50 exact [83.45, 98.75]
+INFO post-hoc E5-617642adad fresh_pct mean 94.0 t 87.18217605276757 100.81782394723243 runs 47 / 50 exact [83.45, 98.75]
+INFO post-hoc E5-617642adad conditional_pct mean 94.0 t 87.18217605276757 100.81782394723243 runs 47 / 50 exact [83.45, 98.75]
+
+== Sec. 2 consensus-capture count ==
+OK   Official numerators / honest per run, AEWMA active cells | review: 338 | project data: 338
+OK   Audit run list equals runs flagged in raw records | review: [('E5-07e38207c8', 0), ('E5-07e38207c8', 1), ('E5-07e38207c8', 2), ('E5-07e38207c8', 3), ('E5-07e38207c8', 4), ('E5-07e38207c8', 5), ('E5-07e38207c8', 6), ('E5-07e38207c8', 7), ('E5-07e38207c8', 8), ('E5-07e38207c8', 9), ('E5-07e38207c8', 10), ('E5-07e38207c8', 12), ('E5-07e38207c8', 13), ('E5-07e38207c8', 14), ('E5-07e38207c8', 15), ('E5-07e38207c8', 16), ('E5-07e38207c8', 17), ('E5-07e38207c8', 19), ('E5-07e38207c8', 20), ('E5-07e38207c8', 21), ('E5-07e38207c8', 22), ('E5-07e38207c8', 24), ('E5-07e38207c8', 25), ('E5-07e38207c8', 26), ('E5-07e38207c8', 27), ('E5-07e38207c8', 28), ('E5-07e38207c8', 30), ('E5-07e38207c8', 32), ('E5-07e38207c8', 33), ('E5-07e38207c8', 34), ('E5-07e38207c8', 35), ('E5-07e38207c8', 36), ('E5-07e38207c8', 38), ('E5-07e38207c8', 39), ('E5-07e38207c8', 40), ('E5-07e38207c8', 41), ('E5-07e38207c8', 42), ('E5-07e38207c8', 43), ('E5-07e38207c8', 44), ('E5-07e38207c8', 45), ('E5-07e38207c8', 46), ('E5-07e38207c8', 47), ('E5-38c434315b', 0), ('E5-38c434315b', 1), ('E5-38c434315b', 2), ('E5-38c434315b', 4), ('E5-38c434315b', 5), ('E5-38c434315b', 6), ('E5-38c434315b', 7), ('E5-38c434315b', 8), ('E5-38c434315b', 9), ('E5-38c434315b', 10), ('E5-38c434315b', 11), ('E5-38c434315b', 12), ('E5-38c434315b', 13), ('E5-38c434315b', 14), ('E5-38c434315b', 15), ('E5-38c434315b', 16), ('E5-38c434315b', 17), ('E5-38c434315b', 18), ('E5-38c434315b', 19), ('E5-38c434315b', 20), ('E5-38c434315b', 22), ('E5-38c434315b', 23), ('E5-38c434315b', 24), ('E5-38c434315b', 25), ('E5-38c434315b', 26), ('E5-38c434315b', 27), ('E5-38c434315b', 28), ('E5-38c434315b', 29), ('E5-38c434315b', 30), ('E5-38c434315b', 31), ('E5-38c434315b', 32), ('E5-38c434315b', 33), ('E5-38c434315b', 34), ('E5-38c434315b', 35), ('E5-38c434315b', 36), ('E5-38c434315b', 37), ('E5-38c434315b', 38), ('E5-38c434315b', 39), ('E5-38c434315b', 40), ('E5-38c434315b', 41), ('E5-38c434315b', 42), ('E5-38c434315b', 43), ('E5-38c434315b', 44), ('E5-38c434315b', 45), ('E5-38c434315b', 46), ('E5-38c434315b', 47), ('E5-38c434315b', 48), ('E5-38c434315b', 49), ('E5-39efb49ca1', 0), ('E5-39efb49ca1', 1), ('E5-39efb49ca1', 2), ('E5-39efb49ca1', 4), ('E5-39efb49ca1', 5), ('E5-39efb49ca1', 6), ('E5-39efb49ca1', 7), ('E5-39efb49ca1', 8), ('E5-39efb49ca1', 9), ('E5-39efb49ca1', 10), ('E5-39efb49ca1', 11), ('E5-39efb49ca1', 12), ('E5-39efb49ca1', 13), ('E5-39efb49ca1', 14), ('E5-39efb49ca1', 15), ('E5-39efb49ca1', 16), ('E5-39efb49ca1', 17), ('E5-39efb49ca1', 18), ('E5-39efb49ca1', 19), ('E5-39efb49ca1', 20), ('E5-39efb49ca1', 22), ('E5-39efb49ca1', 23), ('E5-39efb49ca1', 24), ('E5-39efb49ca1', 25), ('E5-39efb49ca1', 26), ('E5-39efb49ca1', 27), ('E5-39efb49ca1', 28), ('E5-39efb49ca1', 29), ('E5-39efb49ca1', 30), ('E5-39efb49ca1', 31), ('E5-39efb49ca1', 32), ('E5-39efb49ca1', 33), ('E5-39efb49ca1', 34), ('E5-39efb49ca1', 35), ('E5-39efb49ca1', 36), ('E5-39efb49ca1', 37), ('E5-39efb49ca1', 38), ('E5-39efb49ca1', 39), ('E5-39efb49ca1', 40), ('E5-39efb49ca1', 41), ('E5-39efb49ca1', 42), ('E5-39efb49ca1', 43), ('E5-39efb49ca1', 44), ('E5-39efb49ca1', 45), ('E5-39efb49ca1', 46), ('E5-39efb49ca1', 47), ('E5-39efb49ca1', 48), ('E5-39efb49ca1', 49), ('E5-59c1ad793a', 0), ('E5-59c1ad793a', 1), ('E5-59c1ad793a', 2), ('E5-59c1ad793a', 4), ('E5-59c1ad793a', 6), ('E5-59c1ad793a', 9), ('E5-59c1ad793a', 10), ('E5-59c1ad793a', 11), ('E5-59c1ad793a', 12), ('E5-59c1ad793a', 13), ('E5-59c1ad793a', 14), ('E5-59c1ad793a', 15), ('E5-59c1ad793a', 17), ('E5-59c1ad793a', 18), ('E5-59c1ad793a', 19), ('E5-59c1ad793a', 20), ('E5-59c1ad793a', 24), ('E5-59c1ad793a', 25), ('E5-59c1ad793a', 27), ('E5-59c1ad793a', 28), ('E5-59c1ad793a', 29), ('E5-59c1ad793a', 30), ('E5-59c1ad793a', 31), ('E5-59c1ad793a', 32), ('E5-59c1ad793a', 33), ('E5-59c1ad793a', 36), ('E5-59c1ad793a', 37), ('E5-59c1ad793a', 38), ('E5-59c1ad793a', 39), ('E5-59c1ad793a', 40), ('E5-59c1ad793a', 41), ('E5-59c1ad793a', 42), ('E5-59c1ad793a', 43), ('E5-59c1ad793a', 45), ('E5-59c1ad793a', 46), ('E5-59c1ad793a', 47), ('E5-59c1ad793a', 48), ('E5-59c1ad793a', 49), ('E5-617642adad', 0), ('E5-617642adad', 1), ('E5-617642adad', 2), ('E5-617642adad', 3), ('E5-617642adad', 4), ('E5-617642adad', 5), ('E5-617642adad', 6), ('E5-617642adad', 7), ('E5-617642adad', 8), ('E5-617642adad', 9), ('E5-617642adad', 10), ('E5-617642adad', 11), ('E5-617642adad', 12), ('E5-617642adad', 13), ('E5-617642adad', 14), ('E5-617642adad', 15), ('E5-617642adad', 16), ('E5-617642adad', 17), ('E5-617642adad', 18), ('E5-617642adad', 19), ('E5-617642adad', 20), ('E5-617642adad', 21), ('E5-617642adad', 23), ('E5-617642adad', 24), ('E5-617642adad', 25), ('E5-617642adad', 26), ('E5-617642adad', 27), ('E5-617642adad', 28), ('E5-617642adad', 29), ('E5-617642adad', 30), ('E5-617642adad', 31), ('E5-617642adad', 32), ('E5-617642adad', 33), ('E5-617642adad', 34), ('E5-617642adad', 35), ('E5-617642adad', 37), ('E5-617642adad', 38), ('E5-617642adad', 39), ('E5-617642adad', 40), ('E5-617642adad', 42), ('E5-617642adad', 43), ('E5-617642adad', 44), ('E5-617642adad', 45), ('E5-617642adad', 46), ('E5-617642adad', 47), ('E5-617642adad', 48), ('E5-617642adad', 49), ('E5-7a60383681', 0), ('E5-7a60383681', 1), ('E5-7a60383681', 2), ('E5-7a60383681', 3), ('E5-7a60383681', 4), ('E5-7a60383681', 5), ('E5-7a60383681', 6), ('E5-7a60383681', 7), ('E5-7a60383681', 8), ('E5-7a60383681', 9), ('E5-7a60383681', 10), ('E5-7a60383681', 11), ('E5-7a60383681', 13), ('E5-7a60383681', 14), ('E5-7a60383681', 15), ('E5-7a60383681', 16), ('E5-7a60383681', 17), ('E5-7a60383681', 18), ('E5-7a60383681', 19), ('E5-7a60383681', 20), ('E5-7a60383681', 21), ('E5-7a60383681', 22), ('E5-7a60383681', 23), ('E5-7a60383681', 24), ('E5-7a60383681', 25), ('E5-7a60383681', 26), ('E5-7a60383681', 27), ('E5-7a60383681', 28), ('E5-7a60383681', 29), ('E5-7a60383681', 30), ('E5-7a60383681', 31), ('E5-7a60383681', 32), ('E5-7a60383681', 33), ('E5-7a60383681', 34), ('E5-7a60383681', 35), ('E5-7a60383681', 36), ('E5-7a60383681', 37), ('E5-7a60383681', 38), ('E5-7a60383681', 39), ('E5-7a60383681', 40), ('E5-7a60383681', 41), ('E5-7a60383681', 42), ('E5-7a60383681', 43), ('E5-7a60383681', 44), ('E5-7a60383681', 45), ('E5-7a60383681', 46), ('E5-7a60383681', 47), ('E5-7a60383681', 48), ('E5-7a60383681', 49), ('E5-a9beb68e17', 0), ('E5-a9beb68e17', 1), ('E5-a9beb68e17', 2), ('E5-a9beb68e17', 4), ('E5-a9beb68e17', 6), ('E5-a9beb68e17', 8), ('E5-a9beb68e17', 12), ('E5-a9beb68e17', 13), ('E5-a9beb68e17', 15), ('E5-a9beb68e17', 17), ('E5-a9beb68e17', 19), ('E5-a9beb68e17', 22), ('E5-a9beb68e17', 23), ('E5-a9beb68e17', 25), ('E5-a9beb68e17', 26), ('E5-a9beb68e17', 27), ('E5-a9beb68e17', 28), ('E5-a9beb68e17', 29), ('E5-a9beb68e17', 30), ('E5-a9beb68e17', 31), ('E5-a9beb68e17', 32), ('E5-a9beb68e17', 34), ('E5-a9beb68e17', 36), ('E5-a9beb68e17', 37), ('E5-a9beb68e17', 39), ('E5-a9beb68e17', 40), ('E5-a9beb68e17', 42), ('E5-a9beb68e17', 43), ('E5-a9beb68e17', 44), ('E5-a9beb68e17', 45), ('E5-a9beb68e17', 48), ('E5-a9beb68e17', 49), ('E5-ba4f26d737', 1), ('E5-ba4f26d737', 2), ('E5-ba4f26d737', 5), ('E5-ba4f26d737', 6), ('E5-ba4f26d737', 7), ('E5-ba4f26d737', 8), ('E5-ba4f26d737', 9), ('E5-ba4f26d737', 12), ('E5-ba4f26d737', 13), ('E5-ba4f26d737', 14), ('E5-ba4f26d737', 17), ('E5-ba4f26d737', 18), ('E5-ba4f26d737', 20), ('E5-ba4f26d737', 22), ('E5-ba4f26d737', 23), ('E5-ba4f26d737', 24), ('E5-ba4f26d737', 25), ('E5-ba4f26d737', 26), ('E5-ba4f26d737', 27), ('E5-ba4f26d737', 29), ('E5-ba4f26d737', 30), ('E5-ba4f26d737', 31), ('E5-ba4f26d737', 32), ('E5-ba4f26d737', 34), ('E5-ba4f26d737', 37), ('E5-ba4f26d737', 39), ('E5-ba4f26d737', 41), ('E5-ba4f26d737', 42), ('E5-ba4f26d737', 43), ('E5-ba4f26d737', 44), ('E5-ba4f26d737', 45), ('E5-ba4f26d737', 47), ('E5-ba4f26d737', 48), ('E5-f660393051', 9)] | project data: [('E5-07e38207c8', 0), ('E5-07e38207c8', 1), ('E5-07e38207c8', 2), ('E5-07e38207c8', 3), ('E5-07e38207c8', 4), ('E5-07e38207c8', 5), ('E5-07e38207c8', 6), ('E5-07e38207c8', 7), ('E5-07e38207c8', 8), ('E5-07e38207c8', 9), ('E5-07e38207c8', 10), ('E5-07e38207c8', 12), ('E5-07e38207c8', 13), ('E5-07e38207c8', 14), ('E5-07e38207c8', 15), ('E5-07e38207c8', 16), ('E5-07e38207c8', 17), ('E5-07e38207c8', 19), ('E5-07e38207c8', 20), ('E5-07e38207c8', 21), ('E5-07e38207c8', 22), ('E5-07e38207c8', 24), ('E5-07e38207c8', 25), ('E5-07e38207c8', 26), ('E5-07e38207c8', 27), ('E5-07e38207c8', 28), ('E5-07e38207c8', 30), ('E5-07e38207c8', 32), ('E5-07e38207c8', 33), ('E5-07e38207c8', 34), ('E5-07e38207c8', 35), ('E5-07e38207c8', 36), ('E5-07e38207c8', 38), ('E5-07e38207c8', 39), ('E5-07e38207c8', 40), ('E5-07e38207c8', 41), ('E5-07e38207c8', 42), ('E5-07e38207c8', 43), ('E5-07e38207c8', 44), ('E5-07e38207c8', 45), ('E5-07e38207c8', 46), ('E5-07e38207c8', 47), ('E5-38c434315b', 0), ('E5-38c434315b', 1), ('E5-38c434315b', 2), ('E5-38c434315b', 4), ('E5-38c434315b', 5), ('E5-38c434315b', 6), ('E5-38c434315b', 7), ('E5-38c434315b', 8), ('E5-38c434315b', 9), ('E5-38c434315b', 10), ('E5-38c434315b', 11), ('E5-38c434315b', 12), ('E5-38c434315b', 13), ('E5-38c434315b', 14), ('E5-38c434315b', 15), ('E5-38c434315b', 16), ('E5-38c434315b', 17), ('E5-38c434315b', 18), ('E5-38c434315b', 19), ('E5-38c434315b', 20), ('E5-38c434315b', 22), ('E5-38c434315b', 23), ('E5-38c434315b', 24), ('E5-38c434315b', 25), ('E5-38c434315b', 26), ('E5-38c434315b', 27), ('E5-38c434315b', 28), ('E5-38c434315b', 29), ('E5-38c434315b', 30), ('E5-38c434315b', 31), ('E5-38c434315b', 32), ('E5-38c434315b', 33), ('E5-38c434315b', 34), ('E5-38c434315b', 35), ('E5-38c434315b', 36), ('E5-38c434315b', 37), ('E5-38c434315b', 38), ('E5-38c434315b', 39), ('E5-38c434315b', 40), ('E5-38c434315b', 41), ('E5-38c434315b', 42), ('E5-38c434315b', 43), ('E5-38c434315b', 44), ('E5-38c434315b', 45), ('E5-38c434315b', 46), ('E5-38c434315b', 47), ('E5-38c434315b', 48), ('E5-38c434315b', 49), ('E5-39efb49ca1', 0), ('E5-39efb49ca1', 1), ('E5-39efb49ca1', 2), ('E5-39efb49ca1', 4), ('E5-39efb49ca1', 5), ('E5-39efb49ca1', 6), ('E5-39efb49ca1', 7), ('E5-39efb49ca1', 8), ('E5-39efb49ca1', 9), ('E5-39efb49ca1', 10), ('E5-39efb49ca1', 11), ('E5-39efb49ca1', 12), ('E5-39efb49ca1', 13), ('E5-39efb49ca1', 14), ('E5-39efb49ca1', 15), ('E5-39efb49ca1', 16), ('E5-39efb49ca1', 17), ('E5-39efb49ca1', 18), ('E5-39efb49ca1', 19), ('E5-39efb49ca1', 20), ('E5-39efb49ca1', 22), ('E5-39efb49ca1', 23), ('E5-39efb49ca1', 24), ('E5-39efb49ca1', 25), ('E5-39efb49ca1', 26), ('E5-39efb49ca1', 27), ('E5-39efb49ca1', 28), ('E5-39efb49ca1', 29), ('E5-39efb49ca1', 30), ('E5-39efb49ca1', 31), ('E5-39efb49ca1', 32), ('E5-39efb49ca1', 33), ('E5-39efb49ca1', 34), ('E5-39efb49ca1', 35), ('E5-39efb49ca1', 36), ('E5-39efb49ca1', 37), ('E5-39efb49ca1', 38), ('E5-39efb49ca1', 39), ('E5-39efb49ca1', 40), ('E5-39efb49ca1', 41), ('E5-39efb49ca1', 42), ('E5-39efb49ca1', 43), ('E5-39efb49ca1', 44), ('E5-39efb49ca1', 45), ('E5-39efb49ca1', 46), ('E5-39efb49ca1', 47), ('E5-39efb49ca1', 48), ('E5-39efb49ca1', 49), ('E5-59c1ad793a', 0), ('E5-59c1ad793a', 1), ('E5-59c1ad793a', 2), ('E5-59c1ad793a', 4), ('E5-59c1ad793a', 6), ('E5-59c1ad793a', 9), ('E5-59c1ad793a', 10), ('E5-59c1ad793a', 11), ('E5-59c1ad793a', 12), ('E5-59c1ad793a', 13), ('E5-59c1ad793a', 14), ('E5-59c1ad793a', 15), ('E5-59c1ad793a', 17), ('E5-59c1ad793a', 18), ('E5-59c1ad793a', 19), ('E5-59c1ad793a', 20), ('E5-59c1ad793a', 24), ('E5-59c1ad793a', 25), ('E5-59c1ad793a', 27), ('E5-59c1ad793a', 28), ('E5-59c1ad793a', 29), ('E5-59c1ad793a', 30), ('E5-59c1ad793a', 31), ('E5-59c1ad793a', 32), ('E5-59c1ad793a', 33), ('E5-59c1ad793a', 36), ('E5-59c1ad793a', 37), ('E5-59c1ad793a', 38), ('E5-59c1ad793a', 39), ('E5-59c1ad793a', 40), ('E5-59c1ad793a', 41), ('E5-59c1ad793a', 42), ('E5-59c1ad793a', 43), ('E5-59c1ad793a', 45), ('E5-59c1ad793a', 46), ('E5-59c1ad793a', 47), ('E5-59c1ad793a', 48), ('E5-59c1ad793a', 49), ('E5-617642adad', 0), ('E5-617642adad', 1), ('E5-617642adad', 2), ('E5-617642adad', 3), ('E5-617642adad', 4), ('E5-617642adad', 5), ('E5-617642adad', 6), ('E5-617642adad', 7), ('E5-617642adad', 8), ('E5-617642adad', 9), ('E5-617642adad', 10), ('E5-617642adad', 11), ('E5-617642adad', 12), ('E5-617642adad', 13), ('E5-617642adad', 14), ('E5-617642adad', 15), ('E5-617642adad', 16), ('E5-617642adad', 17), ('E5-617642adad', 18), ('E5-617642adad', 19), ('E5-617642adad', 20), ('E5-617642adad', 21), ('E5-617642adad', 23), ('E5-617642adad', 24), ('E5-617642adad', 25), ('E5-617642adad', 26), ('E5-617642adad', 27), ('E5-617642adad', 28), ('E5-617642adad', 29), ('E5-617642adad', 30), ('E5-617642adad', 31), ('E5-617642adad', 32), ('E5-617642adad', 33), ('E5-617642adad', 34), ('E5-617642adad', 35), ('E5-617642adad', 37), ('E5-617642adad', 38), ('E5-617642adad', 39), ('E5-617642adad', 40), ('E5-617642adad', 42), ('E5-617642adad', 43), ('E5-617642adad', 44), ('E5-617642adad', 45), ('E5-617642adad', 46), ('E5-617642adad', 47), ('E5-617642adad', 48), ('E5-617642adad', 49), ('E5-7a60383681', 0), ('E5-7a60383681', 1), ('E5-7a60383681', 2), ('E5-7a60383681', 3), ('E5-7a60383681', 4), ('E5-7a60383681', 5), ('E5-7a60383681', 6), ('E5-7a60383681', 7), ('E5-7a60383681', 8), ('E5-7a60383681', 9), ('E5-7a60383681', 10), ('E5-7a60383681', 11), ('E5-7a60383681', 13), ('E5-7a60383681', 14), ('E5-7a60383681', 15), ('E5-7a60383681', 16), ('E5-7a60383681', 17), ('E5-7a60383681', 18), ('E5-7a60383681', 19), ('E5-7a60383681', 20), ('E5-7a60383681', 21), ('E5-7a60383681', 22), ('E5-7a60383681', 23), ('E5-7a60383681', 24), ('E5-7a60383681', 25), ('E5-7a60383681', 26), ('E5-7a60383681', 27), ('E5-7a60383681', 28), ('E5-7a60383681', 29), ('E5-7a60383681', 30), ('E5-7a60383681', 31), ('E5-7a60383681', 32), ('E5-7a60383681', 33), ('E5-7a60383681', 34), ('E5-7a60383681', 35), ('E5-7a60383681', 36), ('E5-7a60383681', 37), ('E5-7a60383681', 38), ('E5-7a60383681', 39), ('E5-7a60383681', 40), ('E5-7a60383681', 41), ('E5-7a60383681', 42), ('E5-7a60383681', 43), ('E5-7a60383681', 44), ('E5-7a60383681', 45), ('E5-7a60383681', 46), ('E5-7a60383681', 47), ('E5-7a60383681', 48), ('E5-7a60383681', 49), ('E5-a9beb68e17', 0), ('E5-a9beb68e17', 1), ('E5-a9beb68e17', 2), ('E5-a9beb68e17', 4), ('E5-a9beb68e17', 6), ('E5-a9beb68e17', 8), ('E5-a9beb68e17', 12), ('E5-a9beb68e17', 13), ('E5-a9beb68e17', 15), ('E5-a9beb68e17', 17), ('E5-a9beb68e17', 19), ('E5-a9beb68e17', 22), ('E5-a9beb68e17', 23), ('E5-a9beb68e17', 25), ('E5-a9beb68e17', 26), ('E5-a9beb68e17', 27), ('E5-a9beb68e17', 28), ('E5-a9beb68e17', 29), ('E5-a9beb68e17', 30), ('E5-a9beb68e17', 31), ('E5-a9beb68e17', 32), ('E5-a9beb68e17', 34), ('E5-a9beb68e17', 36), ('E5-a9beb68e17', 37), ('E5-a9beb68e17', 39), ('E5-a9beb68e17', 40), ('E5-a9beb68e17', 42), ('E5-a9beb68e17', 43), ('E5-a9beb68e17', 44), ('E5-a9beb68e17', 45), ('E5-a9beb68e17', 48), ('E5-a9beb68e17', 49), ('E5-ba4f26d737', 1), ('E5-ba4f26d737', 2), ('E5-ba4f26d737', 5), ('E5-ba4f26d737', 6), ('E5-ba4f26d737', 7), ('E5-ba4f26d737', 8), ('E5-ba4f26d737', 9), ('E5-ba4f26d737', 12), ('E5-ba4f26d737', 13), ('E5-ba4f26d737', 14), ('E5-ba4f26d737', 17), ('E5-ba4f26d737', 18), ('E5-ba4f26d737', 20), ('E5-ba4f26d737', 22), ('E5-ba4f26d737', 23), ('E5-ba4f26d737', 24), ('E5-ba4f26d737', 25), ('E5-ba4f26d737', 26), ('E5-ba4f26d737', 27), ('E5-ba4f26d737', 29), ('E5-ba4f26d737', 30), ('E5-ba4f26d737', 31), ('E5-ba4f26d737', 32), ('E5-ba4f26d737', 34), ('E5-ba4f26d737', 37), ('E5-ba4f26d737', 39), ('E5-ba4f26d737', 41), ('E5-ba4f26d737', 42), ('E5-ba4f26d737', 43), ('E5-ba4f26d737', 44), ('E5-ba4f26d737', 45), ('E5-ba4f26d737', 47), ('E5-ba4f26d737', 48), ('E5-f660393051', 9)]
+OK   Audit rows: every flag round attackers-only | review: 338 | project data: 338
+OK   Audit rows: all honest flagged at first flag | review: 338 | project data: 338
+INFO Round-level causal claim | not re-derived here beyond the run list and the audit's own replay equality; label stays PROJECT-GENERATED / NOT INDEPENDENTLY REPLAYED
+
+== Sec. 2 E6 ==
+OK   E6 TtD |A|=3 aewma raw | review: 1.0 | project data: 1.0
+OK   E6 highest-ID honest flags |A|=3 aewma raw | review: 0 | project data: 0
+OK   E6 TtD |A|=3 aewma normalized | review: 12.03 | project data: 12.03
+OK   E6 highest-ID honest flags |A|=3 aewma normalized | review: 0 | project data: 0
+OK   E6 TtD |A|=3 static not_applicable | review: 8.04 | project data: 8.04
+OK   E6 highest-ID honest flags |A|=3 static not_applicable | review: 0 | project data: 0
+OK   E6 TtD |A|=5 aewma raw | review: 1.78 | project data: 1.78
+OK   E6 highest-ID honest flags |A|=5 aewma raw | review: 0 | project data: 0
+OK   E6 TtD |A|=5 aewma normalized | review: 14.96 | project data: 14.96
+OK   E6 highest-ID honest flags |A|=5 aewma normalized | review: 0 | project data: 0
+OK   E6 TtD |A|=5 static not_applicable | review: 8.04 | project data: 8.04
+OK   E6 highest-ID honest flags |A|=5 static not_applicable | review: 0 | project data: 0
+OK   E6 TtD |A|=7 aewma raw | review: 2.0 | project data: 2.0
+OK   E6 highest-ID honest flags |A|=7 aewma raw | review: 0 | project data: 0
+OK   E6 TtD |A|=7 aewma normalized | review: 16.0 | project data: 16.0
+OK   E6 highest-ID honest flags |A|=7 aewma normalized | review: 0 | project data: 0
+OK   E6 TtD |A|=7 static not_applicable | review: 8.03 | project data: 8.03
+OK   E6 highest-ID honest flags |A|=7 static not_applicable | review: 0 | project data: 0
+OK   Reduction at |A|=7, raw β % | review: 75.1 | project data: 75.1
+INFO Reduction at |A|=7, normalized β % (unrounded) | -99.25280199252805
+DIFF Reduction at |A|=7, normalized β, one decimal | review: about −99.2 | project data: -99.3 | −99.2528 rounds to −99.3; Report Sec. 1 and 6 also say −99.2 while its Sec. 4.1 says −99.3; erratum
+OK   E6 static ever-FPR |A|=3 highest | review: 0.0 | project data: 0.0
+OK   E6 static ever-FPR |A|=3 random | review: 19.0 | project data: 19.0
+OK   E6 static ever-FPR |A|=3 lowest | review: 100.0 | project data: 100.0
+OK   E6 static ever-FPR |A|=5 highest | review: 0.0 | project data: 0.0
+OK   E6 static ever-FPR |A|=5 random | review: 29.0 | project data: 29.0
+OK   E6 static ever-FPR |A|=5 lowest | review: 100.0 | project data: 100.0
+OK   E6 static ever-FPR |A|=7 highest | review: 0.0 | project data: 0.0
+OK   E6 static ever-FPR |A|=7 random | review: 42.0 | project data: 42.0
+OK   E6 static ever-FPR |A|=7 lowest | review: 100.0 | project data: 100.0
+OK   E6 primary static runs all baseline-degenerate | review: True | project data: True
+OK   E6 primary static singleton fraction | review: [0.948, 0.948, 0.948] | project data: [0.948, 0.948, 0.948]
+INFO E6 paired TtD statuses | {'COMPLETE_COMPARABLE': 12, 'CONDITIONAL_NON_COMPARABLE': 12, 'NOT_COMPARABLE': 12}
+OK   Non-complete E6 paired rows carrying a paper-style reduction | review: 0 | project data: 0
+INFO E6 run status across 27 cells | {'complete': 2310, 'partial': 390, 'none': 0, 'preflag': 0, 'censored': 1996}
+
+== Sec. 3 mechanism, timing and exact MIS ==
+OK   Pairwise updates at N=100 | review: 4950 | project data: 4950
+INFO Timing profile columns | ['N', 'method', 'pairwise_updates_per_round', 'seconds_per_run', 'microseconds_per_round', 'microseconds_per_round__edge_weight_update', 'microseconds_per_round__graph_thresholding', 'microseconds_per_round__greedy_MIS', 'microseconds_per_round__trust_averages', 'microseconds_per_round__slashing', 'microseconds_per_round__consensus_value', 'microseconds_per_round__other', 'peak_traced_mib_one_run']
+OK   AEWMA whole-round log-log slope recomputed from the profile, against the report's seconds-per-run slope 1.01, two decimals near | review: True | project data: True
+INFO AEWMA whole-round slope from the profile (µs per round) | 1.0069411364214116
+INFO AEWMA greedy MIS slope from the profile | 1.1972055051009087
+INFO Greedy MIS share at N=100 % | 88.11550228938502
+OK   Greedy MIS share rounds to 88% | review: 88 | project data: 88
+OK   Phase 5 cells: MIS solver | review: ['greedy'] | project data: ['greedy']
+OK   Phase 5 cells: exact audit flag | review: ['False'] | project data: ['False']
+OK   Phase 5 cells: θ multiplier values (no θ factor) | review: ['3.0'] | project data: ['3.0']
+OK   Phase 5 cells: attack noise values (no noise factor) | review: ['none'] | project data: ['none']
+
+== Sec. 2 paired intervals from per-seed raw records (the review could not do this) ==
+OK   E5 paired FPR intervals disagreeing with raw per-seed recomputation | review: [] | project data: []
+OK   E5 paired TtD intervals disagreeing with raw per-seed recomputation | review: [] | project data: []
+INFO E5 paired intervals recomputed | FPR 320, complete TtD 96
+OK   E6 paired FPR intervals disagreeing with raw per-seed recomputation | review: [] | project data: []
+OK   E6 paired TtD intervals disagreeing with raw per-seed recomputation | review: [] | project data: []
+INFO E6 paired intervals recomputed | FPR 72, complete TtD 12
+
+== Sec. 3.7 preservation ==
+OK   Archive SHA-256 | review: 0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe | project data: 0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe
+OK   Archive hash is in SHA256SUMS | review: True | project data: True
+OK   Archive file is read-only | review: 0 | project data: 0
+OK   Writable files in the raw run folder | review: 0 | project data: 0
+OK   Report hash unchanged | review: eb8c21f8812a2c3c1a1d664913d18bae27c9160e0e31456f1850e382f05733a2 | project data: eb8c21f8812a2c3c1a1d664913d18bae27c9160e0e31456f1850e382f05733a2
+INFO Off-device copy | none verified; see RAW_ARCHIVE_STATUS.md
+
+failures: 0 []
+differences needing a written response: 2 ['E5 static TtD N=100', 'Reduction at |A|=7, normalized β, one decimal']

@@ -1,0 +1,20 @@
+config,decision,K,theta,aewma_detect_rate,aewma_delay,static_mean_detect_rate,static_mean_delay,static_raw_fpr_d12c_calm,aewma_mis_mean,aewma_seconds,aewma_consensus_error,aewma_fpr_d12a_g3,static_mean_fpr_d12a_g3,aewma_fpr_d12c_g3,static_mean_fpr_d12c_g3,aewma_fpr_d12a_g5,static_mean_fpr_d12a_g5,aewma_fpr_d12c_g5,static_mean_fpr_d12c_g5,aewma_stake_lost_g5,aewma_recovery_averaged,static_mean_recovery_averaged,aewma_stake_lost_crash,aewma_node_within_bound,claim1_faster_detection,claim2_lower_fpr_at_5x,claim3_recovery,flips_vs_base
+base,-,0.208866,0.066019,100.0,1.0,100.0,6.6733,85.9376,16.9905,0.0353,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,75.3797,39.3333,same direction,no clear difference,holds,
+mis_greedy,D3,0.208866,0.066019,100.0,1.0,100.0,6.6733,85.9353,16.9905,0.0754,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,74.3295,39.1667,same direction,no clear difference,holds,
+average_self_excluded,D5,0.208866,0.066019,100.0,1.0,100.0,6.6733,91.3224,16.9905,0.0354,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,75.3797,37.1667,same direction,no clear difference,holds,
+gamma_std,D7,0.208866,0.066019,100.0,1.0,100.0,6.6733,85.9376,16.9905,0.0333,0.0048,2.6,0.0,0.0675,0.0,88.1,0.0,5.3625,0.0,75.1826,4,,98.7485,8.6667,same direction,opposite direction,holds,claim2_lower_fpr_at_5x
+sigma_normalized,D6,0.208866,0.066019,100.0,4.9533,100.0,6.6733,85.9376,17.001,0.038,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,7,,0.0,0.1667,same direction,no clear difference,does not hold,claim3_recovery
+theta_x2,D4,0.208866,0.044013,100.0,1.0,100.0,6.6733,86.1082,16.111,0.0433,0.0049,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,79.1739,42.8333,same direction,no clear difference,holds,
+theta_x5,D4,0.208866,0.110031,100.0,1.0,100.0,6.6733,85.4859,17.0,0.0343,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,72.903,35.1667,same direction,no clear difference,holds,
+theta_x10,D4,0.208866,0.220063,100.0,1.0,100.0,7.24,84.9976,17.0,0.0333,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,68.8581,34.8333,same direction,no clear difference,holds,
+target_0.8,D1,0.098619,0.066019,100.0,1.0,100.0,3.0,89.9247,16.9905,0.0346,0.0048,15.9,0.0,0.445,0.0,77.3,0.0,3.5575,0.0,61.0127,3,,99.792,22.3333,same direction,opposite direction,holds,claim2_lower_fpr_at_5x
+target_0.95,D1,0.429028,0.066019,100.0,1.0,100.0,15.0,77.8165,16.9905,0.0343,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,1.6001,63.3333,same direction,no clear difference,holds,
+delta_0.1,D8,0.208866,0.066019,0.0,,0.0,,85.9376,16.637,0.0394,0.0049,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,75.3797,39.3333,no clear difference,no clear difference,holds,claim1_faster_detection
+delta_0.3,D8,0.208866,0.066019,100.0,1.02,0.0,,85.9376,16.7205,0.0353,0.0049,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,75.3797,39.3333,same direction,no clear difference,holds,
+delta_1.0,D8,0.208866,0.066019,100.0,1.0,100.0,21.2533,85.9376,16.898,0.0351,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,75.3797,39.3333,same direction,no clear difference,holds,
+noise_0.01,D8,0.104456,0.033017,100.0,1.0,100.0,3.0,85.9376,16.9905,0.0334,0.0024,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,77.9383,39.1667,same direction,no clear difference,holds,
+noise_0.05,D8,0.521837,0.164943,100.0,1.0,100.0,17.0133,85.94,16.9915,0.0331,0.012,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,69.2867,39.6667,same direction,no clear difference,holds,
+heterogeneous_noise,D14,0.276219,0.087308,100.0,1.0,100.0,8.7667,84.9412,16.917,0.0342,0.0053,0.0,0.0,0.0,0.0,0.6,0.0,0.015,0.0,0.3753,3,,53.8534,42.3333,same direction,opposite direction,holds,claim2_lower_fpr_at_5x
+remove_slashed,D11,0.208866,0.066019,100.0,1.0,100.0,6.6733,85.8329,16.607,0.0364,0.0049,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4,,78.9669,30.0,same direction,no clear difference,holds,
+lambda_half,D10,0.208866,0.066019,100.0,1.0,100.0,6.6733,85.9376,16.9905,0.0343,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,59.9357,39.3333,same direction,no clear difference,holds,
+lambda_double,D10,0.208866,0.066019,100.0,1.0,100.0,6.6733,85.9376,16.9905,0.0325,0.0048,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3,,83.6115,39.3333,same direction,no clear difference,holds,

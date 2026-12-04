@@ -1,0 +1,9 @@
+wrote /Users/kashvi/Desktop/dtd/reports/published/JOURNAL_CONFIG_MANIFEST.json
+  N=10 {'n_attackers_half_up': 2, 'edges': 45, 'sigma_normal': 0.04733898333188506, 'mu_d': 0.057031922907032684, 'theta': 0.17109576872109805, 'calibration_report_hash': '7116e87a794a3d4ff854b718801c8e409f3a5bebe93700d3c202acbd68bc1ac9'}
+  N=20 {'n_attackers_half_up': 3, 'edges': 190, 'sigma_normal': 0.05027744969074446, 'mu_d': 0.05808581680810787, 'theta': 0.1742574504243236, 'calibration_report_hash': 'dfcd450e7e6c5424b05f2a4028aa2a64e4355b3911cee5136b2907c011e0c563'}
+  N=50 {'n_attackers_half_up': 8, 'edges': 1225, 'sigma_normal': 0.05186676758072897, 'mu_d': 0.05895291185685148, 'theta': 0.17685873557055445, 'calibration_report_hash': '89a2873194c6f1d43069b71c71d97a4d503a0b34bec5ec8a55821fd445520847'}
+  N=100 {'n_attackers_half_up': 15, 'edges': 4950, 'sigma_normal': 0.050531688668986545, 'mu_d': 0.05822483388220445, 'theta': 0.17467450164661336, 'calibration_report_hash': '58483d72e1b6cf0929b23c8875253b12b1f8bac2e5f8666598c2d700f2c6798e'}
+  journal_raw_beta__variance_gamma 31a65078d5669cfc
+  journal_raw_beta__std_gamma ea5555cc82bf2b46
+  journal_normalized_beta__variance_gamma c7339ba341786d0a
+  journal_normalized_beta__std_gamma bc62ff467a1dcbb4

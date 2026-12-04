@@ -1,0 +1,20 @@
+First run of reports/published/scripts/phase1_mutation_check.py (2026-11-05), before tests/published/test_journal_engine.py::test_engine_does_not_slash_at_exactly_tau existed.
+Output summary, copied verbatim:
+
+123 passed in 1.41s
+
+mutation results
+   CAUGHT - greedy ties go to the highest index
+   CAUGHT - Eq. 1 self-excluded instead of literal
+   CAUGHT - sigma uses the sample SD (ddof = 1)
+   CAUGHT - static Eq. 2 divided by t
+   MISSED - slashing at S <= tau (plus 1e-9)
+   CAUGHT - normalized beta not divided by sigma_normal
+   CAUGHT - conflict edge iff w > theta (not >=)
+   CAUGHT - theta policies ignored for static
+   CAUGHT - gamma readings swapped
+caught 8 of 9 | clean run after restoring: passed
+
+Cause: the strict S < tau rule was tested only by calling apply_slashing directly; no engine-level run had a trust value exactly at tau.
+Action: added an engine-level boundary test (tau set to an observed trust value, then to the next float above it). No engine code was changed.
+Second run: caught 9 of 9 (phase1_mutation_check.txt).

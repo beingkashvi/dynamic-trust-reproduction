@@ -1,0 +1,5 @@
+delta,attackers,detected_pct,theorem2_bound_mean,theorem2_violated_pct,property1_eps0_violated_pct,property1_eps1_violated_pct,attacker_trust_end_mean,floor_K_ln_1_over_tau,theorem2_domains
+0.1,300,0.0,3.13,100.0,100.0,100.0,0.6244594000643532,0.19138235323571356,valid: 300; 
+0.3,300,100.0,1.0,2.0,100.0,2.0,0.23954798095768248,0.19138235323571356,valid: 300; 
+1.0,300,100.0,1.0,0.0,100.0,0.0,0.008379764472829048,0.19138235323571356,valid: 300; 
+3.0,300,100.0,1.0,0.0,0.0,0.0,5.805789049751675e-07,0.19138235323571356,valid: 300; 

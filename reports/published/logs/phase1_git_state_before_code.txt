@@ -1,0 +1,8 @@
+2026-11-04T19:08:35Z
+branch: published-reproduction
+HEAD: 080b5c68d643cd7b7a02bd542fff91b628c05bc5
+tracked diff sha256: 2a2f1b90850d81038bb71863e10a47c0bc86d59fdd2df58655ebefa0ba379bd5
+ M .gitignore
+?? PHASE0_INDEPENDENT_REVIEW.md
+?? PUBLISHED_PAPER_REPRODUCTION_PLAN.md
+?? reports/

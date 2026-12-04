@@ -1,0 +1,2900 @@
+diff --git a/dtd/journal_engine.py b/dtd/journal_engine.py
+index 40f2af9..0591fac 100644
+--- a/dtd/journal_engine.py
++++ b/dtd/journal_engine.py
+@@ -12,6 +12,34 @@ def default_options():
+     return options
+ 
+ 
++def resolve_options(options):
++    resolved = default_options()
++    if options is None:
++        return resolved
++    if not isinstance(options, dict):
++        raise ValueError("options must be a dict or None")
++    for key in options:
++        if key not in resolved:
++            raise ValueError("unknown engine option: " + str(key))
++        if not isinstance(options[key], bool):
++            raise ValueError("engine option " + key + " must be True or False")
++        resolved[key] = options[key]
++    return resolved
++
++
++def validated_reports(reports, params):
++    values = np.asarray(reports, dtype=float)
++    if values.ndim != 2:
++        raise ValueError("reports must be a two-dimensional rounds x nodes array")
++    if values.shape[0] != params["T"]:
++        raise ValueError("reports have " + str(values.shape[0]) + " rounds but T = " + str(params["T"]))
++    if values.shape[1] != params["N"]:
++        raise ValueError("reports have " + str(values.shape[1]) + " columns but N = " + str(params["N"]))
++    if not np.all(np.isfinite(values)):
++        raise ValueError("reports contain NaN or infinite values")
++    return values
++
++
+ def sigma_normal_for_round(params, sigma_history, round_index):
+     if params["calibration_source"] == "independent":
+         return params["sigma_normal"]
+@@ -93,13 +121,10 @@ def run_journal(reports, params, method, options):
+     validate(params, True)
+     if method not in METHODS:
+         raise ValueError("unknown method: " + str(method))
+-    if options is None:
+-        options = default_options()
+-    values = np.asarray(reports, dtype=float)
++    options = resolve_options(options)
++    values = validated_reports(reports, params)
+     T = values.shape[0]
+     n = values.shape[1]
+-    if n != params["N"]:
+-        raise ValueError("reports have " + str(n) + " columns but N = " + str(params["N"]))
+     K = trust_scale(params, method)
+     rate = penalty_rate(params, method)
+     pairs = n * (n - 1) // 2
+@@ -193,6 +218,10 @@ def run_journal(reports, params, method, options):
+             log["exact_members"].append(search["nodes"])
+ 
+     log["method"] = method
++    if method == "aewma":
++        log["alpha_role"] = "applied"
++    else:
++        log["alpha_role"] = "diagnostic_not_applied"
+     log["K"] = K
+     log["penalty_rate"] = rate
+     log["T"] = T
+diff --git a/dtd/journal_reports.py b/dtd/journal_reports.py
+index 9cf6f54..0139708 100644
+--- a/dtd/journal_reports.py
++++ b/dtd/journal_reports.py
+@@ -45,16 +45,43 @@ def gamma_multiplier(gamma, mode):
+     raise ValueError("unknown gamma_mode: " + str(mode))
+ 
+ 
++SCHEDULE_KEYS = ["start", "end", "gamma"]
++
++
++def is_integer(value):
++    return isinstance(value, int) and not isinstance(value, bool)
++
++
++def validate_schedule(params, schedule):
++    if schedule is None:
++        return
++    if not isinstance(schedule, dict):
++        raise ValueError("volatility schedule must be a dict with keys start, end, gamma")
++    for key in schedule:
++        if key not in SCHEDULE_KEYS:
++            raise ValueError("unknown volatility schedule key: " + str(key))
++    for key in SCHEDULE_KEYS:
++        if key not in schedule:
++            raise ValueError("volatility schedule is missing: " + key)
++    if not is_integer(schedule["start"]) or not is_integer(schedule["end"]):
++        raise ValueError("volatility schedule start and end must be integers")
++    gamma = schedule["gamma"]
++    if isinstance(gamma, bool) or not isinstance(gamma, (int, float)) or not math.isfinite(gamma) or gamma <= 0:
++        raise ValueError("volatility schedule gamma must be a finite positive number")
++    if schedule["start"] < 0 or schedule["end"] > params["T"] - 1:
++        raise ValueError("volatility schedule must lie inside rounds 0.." + str(params["T"] - 1))
++    if schedule["start"] > schedule["end"]:
++        raise ValueError("volatility schedule start must not exceed end")
++
++
+ def volatility_factors(params, schedule):
++    validate_schedule(params, schedule)
+     factors = np.ones(params["T"])
+     if schedule is None:
+         return factors
+-    if schedule["gamma"] <= 0:
+-        raise ValueError("gamma must be positive")
+     multiplier = gamma_multiplier(schedule["gamma"], params["gamma_mode"])
+     for round_index in range(schedule["start"], schedule["end"] + 1):
+-        if 0 <= round_index < params["T"]:
+-            factors[round_index] = multiplier
++        factors[round_index] = multiplier
+     return factors
+ 
+ 
+diff --git a/reports/published/scripts/check_register_parity.py b/reports/published/scripts/check_register_parity.py
+index e2cfa28..5cede37 100644
+--- a/reports/published/scripts/check_register_parity.py
++++ b/reports/published/scripts/check_register_parity.py
+@@ -53,7 +53,7 @@ def main():
+         if key not in seen:
+             problems.append(key + ": in register but not in yaml")
+     print("yaml entries:", len(seen), "| register index rows:", len(index), "| register blocks:", len(blocks))
+-    print("design grid version:", design["design_version"], "| experiments:", sorted(design["experiments"].keys()))
++    print("design grid version:", design.get("design_version", design.get("registry_version")), "| experiments:", sorted(design["experiments"].keys()))
+     print("problems:", len(problems))
+     for problem in problems:
+         print("  ", problem)
+diff --git a/dtd/journal_metrics.py b/dtd/journal_metrics.py
+new file mode 100644
+index 0000000..4197021
+--- /dev/null
++++ b/dtd/journal_metrics.py
+@@ -0,0 +1,438 @@
++import math
++
++import numpy as np
++
++from dtd.metrics import restricted_mean
++
++
++def t_density_constant(df):
++    return math.exp(math.lgamma((df + 1.0) / 2.0) - math.lgamma(df / 2.0)) / math.sqrt(df * math.pi)
++
++
++def t_cdf_positive(x, df):
++    intervals = 4000
++    width = x / intervals
++    constant = t_density_constant(df)
++    total = 0.0
++    for k in range(intervals + 1):
++        point = k * width
++        value = constant * (1.0 + point * point / df) ** (-(df + 1.0) / 2.0)
++        if k == 0 or k == intervals:
++            weight = 1.0
++        elif k % 2 == 1:
++            weight = 4.0
++        else:
++            weight = 2.0
++        total = total + weight * value
++    return 0.5 + total * width / 3.0
++
++
++T_QUANTILE_CACHE = {}
++
++
++def t_quantile(probability, df):
++    if not 0.5 < probability < 1.0:
++        raise ValueError("t_quantile supports probabilities in (0.5, 1)")
++    if df < 1:
++        raise ValueError("degrees of freedom must be at least 1")
++    key = str(probability) + "|" + str(df)
++    if key not in T_QUANTILE_CACHE:
++        T_QUANTILE_CACHE[key] = t_quantile_uncached(probability, df)
++    return T_QUANTILE_CACHE[key]
++
++
++def t_quantile_uncached(probability, df):
++    low = 0.0
++    high = 1.0
++    while t_cdf_positive(high, df) < probability:
++        high = high * 2.0
++    for step in range(80):
++        middle = (low + high) / 2.0
++        if t_cdf_positive(middle, df) < probability:
++            low = middle
++        else:
++            high = middle
++    return (low + high) / 2.0
++
++
++def summary_stats(values):
++    defined = []
++    undefined = 0
++    for value in values:
++        if value is None or (isinstance(value, float) and math.isnan(value)):
++            undefined = undefined + 1
++        else:
++            defined.append(float(value))
++    result = {}
++    result["n"] = len(defined)
++    result["n_undefined"] = undefined
++    result["mean"] = None
++    result["sd"] = None
++    result["ci_low"] = None
++    result["ci_high"] = None
++    result["ci_method"] = "Student t, 95%, mean +/- t(0.975, n-1) x sd / sqrt(n)"
++    if len(defined) == 0:
++        return result
++    mean = float(np.mean(defined))
++    result["mean"] = mean
++    if len(defined) < 2:
++        return result
++    sd = float(np.std(defined, ddof=1))
++    half = t_quantile(0.975, len(defined) - 1) * sd / math.sqrt(len(defined))
++    result["sd"] = sd
++    result["ci_low"] = mean - half
++    result["ci_high"] = mean + half
++    return result
++
++
++def percent(numerator, denominator):
++    if denominator == 0:
++        return None
++    return 100.0 * numerator / denominator
++
++
++def detection_accounting(flagged, attackers, first_malicious, T):
++    records = []
++    for node in attackers:
++        record = {}
++        record["node"] = node
++        preflag_any = False
++        for t in range(0, first_malicious):
++            if flagged[t][node]:
++                preflag_any = True
++        preflag_last = first_malicious >= 1 and bool(flagged[first_malicious - 1][node])
++        detection_round = None
++        for t in range(first_malicious, T):
++            if flagged[t][node]:
++                detection_round = t
++                break
++        record["preflag_any"] = preflag_any
++        record["preflag_last"] = preflag_last
++        record["eligible"] = not preflag_last
++        record["detection_round"] = detection_round
++        record["detected_any_post"] = detection_round is not None
++        record["fresh_ttd"] = None
++        record["censored"] = False
++        if record["eligible"]:
++            if detection_round is None:
++                record["censored"] = True
++            else:
++                record["fresh_ttd"] = detection_round - first_malicious + 1
++        records.append(record)
++    summary = {}
++    summary["attackers_total"] = len(records)
++    summary["preflag_any_count"] = 0
++    summary["preflag_last_count"] = 0
++    summary["eligible_count"] = 0
++    summary["detected_fresh_count"] = 0
++    summary["censored_count"] = 0
++    summary["detected_any_post_count"] = 0
++    fresh = []
++    for record in records:
++        if record["preflag_any"]:
++            summary["preflag_any_count"] = summary["preflag_any_count"] + 1
++        if record["preflag_last"]:
++            summary["preflag_last_count"] = summary["preflag_last_count"] + 1
++        if record["eligible"]:
++            summary["eligible_count"] = summary["eligible_count"] + 1
++        if record["fresh_ttd"] is not None:
++            summary["detected_fresh_count"] = summary["detected_fresh_count"] + 1
++            fresh.append(record["fresh_ttd"])
++        if record["censored"]:
++            summary["censored_count"] = summary["censored_count"] + 1
++        if record["detected_any_post"]:
++            summary["detected_any_post_count"] = summary["detected_any_post_count"] + 1
++    summary["fresh_ttd_values"] = fresh
++    summary["at_risk_rounds"] = T - first_malicious
++    summary["coverage_all_pct"] = percent(summary["detected_any_post_count"], summary["attackers_total"])
++    summary["coverage_eligible_pct"] = percent(summary["detected_fresh_count"], summary["eligible_count"])
++    if summary["attackers_total"] == 0:
++        status = "no_attackers"
++    elif summary["eligible_count"] == 0:
++        status = "none_eligible"
++    elif summary["censored_count"] > 0:
++        status = "partial_censored"
++    else:
++        status = "complete"
++    summary["run_ttd_status"] = status
++    summary["run_ttd_mean"] = None
++    if status == "complete":
++        summary["run_ttd_mean"] = float(np.mean(fresh))
++    summary["run_ttd_mean_detected"] = None
++    if len(fresh) > 0:
++        summary["run_ttd_mean_detected"] = float(np.mean(fresh))
++    summary["attackers"] = records
++    return summary
++
++
++def stake_before(stake, round_index, node, initial_stake):
++    if round_index < 0:
++        return initial_stake
++    return float(stake[round_index][node])
++
++
++def fpr_window(flagged, stake, honest, start, end, initial_stake):
++    if start > end:
++        raise ValueError("scoring window start must not exceed end")
++    result = {}
++    result["start"] = start
++    result["end"] = end
++    result["denominator"] = len(honest)
++    ever = 0
++    at_end = 0
++    node_rounds = 0
++    preexisting = 0
++    fresh = 0
++    slashed_in_window = 0
++    lost_window = 0.0
++    lost_cumulative = 0.0
++    for node in honest:
++        hit = False
++        penalised = False
++        for t in range(start, end + 1):
++            if flagged[t][node]:
++                hit = True
++                node_rounds = node_rounds + 1
++            if float(stake[t][node]) < stake_before(stake, t - 1, node, initial_stake):
++                penalised = True
++        if hit:
++            ever = ever + 1
++        if flagged[end][node]:
++            at_end = at_end + 1
++        already = start >= 1 and bool(flagged[start - 1][node])
++        if already:
++            preexisting = preexisting + 1
++        elif hit:
++            fresh = fresh + 1
++        if penalised:
++            slashed_in_window = slashed_in_window + 1
++        lost_window = lost_window + (stake_before(stake, start - 1, node, initial_stake) - float(stake[end][node])) / initial_stake
++        lost_cumulative = lost_cumulative + (initial_stake - float(stake[end][node])) / initial_stake
++    rounds = end - start + 1
++    result["ever_count"] = ever
++    result["ever_pct"] = percent(ever, len(honest))
++    result["end_count"] = at_end
++    result["end_pct"] = percent(at_end, len(honest))
++    result["node_round_count"] = node_rounds
++    result["node_round_total"] = len(honest) * rounds
++    result["node_round_pct"] = percent(node_rounds, len(honest) * rounds)
++    result["preexisting_count"] = preexisting
++    result["fresh_count"] = fresh
++    result["fresh_pct"] = percent(fresh, len(honest))
++    result["conditional_denominator"] = len(honest) - preexisting
++    result["conditional_pct"] = percent(fresh, len(honest) - preexisting)
++    result["slashed_nodes_in_window"] = slashed_in_window
++    result["honest_stake_lost_window_pct"] = percent(lost_window, len(honest))
++    result["honest_stake_lost_cumulative_pct"] = percent(lost_cumulative, len(honest))
++    return result
++
++
++def scoring_windows(schedule, first_malicious, attacks, T):
++    windows = {}
++    if schedule is not None:
++        windows["event"] = [schedule["start"], schedule["end"]]
++        if schedule["start"] >= 1:
++            windows["pre_event"] = [0, schedule["start"] - 1]
++        if schedule["end"] < T - 1:
++            windows["post_event"] = [schedule["end"] + 1, T - 1]
++    if attacks and first_malicious <= T - 1:
++        windows["post_switch"] = [first_malicious, T - 1]
++        if first_malicious >= 1:
++            windows["pre_switch"] = [0, first_malicious - 1]
++    windows["full_run"] = [0, T - 1]
++    windows["endpoint"] = [T - 1, T - 1]
++    return windows
++
++
++def baseline_end(schedule, first_malicious, attacks, T):
++    end = T
++    if attacks:
++        end = min(end, first_malicious)
++    if schedule is not None:
++        end = min(end, schedule["start"])
++    return end - 1
++
++
++def graph_accounting(log, designated, first_malicious, attacks, baseline_last):
++    T = len(log["mis_size"])
++    n = log["N"]
++    pairs = n * (n - 1) // 2
++    complete = []
++    singleton = []
++    singleton_ids = []
++    attacker_rounds = 0
++    attacker_rounds_post = 0
++    singleton_attacker_rounds = 0
++    for t in range(T):
++        is_complete = int(log["edges"][t]) == pairs
++        is_singleton = int(log["mis_size"][t]) == 1
++        complete.append(is_complete)
++        singleton.append(is_singleton)
++        members = log["mis_members"][t]
++        if is_singleton and members[0] not in singleton_ids:
++            singleton_ids.append(members[0])
++        member_attacker = False
++        for node in designated:
++            if node in members:
++                member_attacker = True
++        if member_attacker:
++            attacker_rounds = attacker_rounds + 1
++            if attacks and t >= first_malicious:
++                attacker_rounds_post = attacker_rounds_post + 1
++            if is_singleton:
++                singleton_attacker_rounds = singleton_attacker_rounds + 1
++    result = {}
++    result["rounds"] = T
++    result["complete_rounds"] = int(np.sum(complete))
++    result["singleton_rounds"] = int(np.sum(singleton))
++    result["frac_complete"] = result["complete_rounds"] / T
++    result["frac_singleton"] = result["singleton_rounds"] / T
++    result["first_complete_round"] = None
++    result["first_singleton_round"] = None
++    for t in range(T):
++        if complete[t] and result["first_complete_round"] is None:
++            result["first_complete_round"] = t
++        if singleton[t] and result["first_singleton_round"] is None:
++            result["first_singleton_round"] = t
++    singleton_ids.sort()
++    result["singleton_ids"] = singleton_ids
++    result["singleton_attacker_rounds"] = singleton_attacker_rounds
++    result["attacker_in_mis_rounds"] = attacker_rounds
++    result["attacker_in_mis_rounds_post_switch"] = attacker_rounds_post
++    result["node0_designated"] = 0 in designated
++    result["density_mean"] = float(np.mean(log["density"]))
++    result["density_max"] = float(np.max(log["density"]))
++    result["mis_size_mean"] = float(np.mean(log["mis_size"]))
++    result["mis_size_min"] = int(np.min(log["mis_size"]))
++    result["baseline_last_round"] = baseline_last
++    if baseline_last < 0:
++        result["baseline_complete_rounds"] = None
++        result["baseline_singleton_rounds"] = None
++        result["baseline_graph_degenerate"] = None
++    else:
++        baseline_complete = 0
++        baseline_singleton = 0
++        for t in range(baseline_last + 1):
++            if complete[t]:
++                baseline_complete = baseline_complete + 1
++            if singleton[t]:
++                baseline_singleton = baseline_singleton + 1
++        result["baseline_complete_rounds"] = baseline_complete
++        result["baseline_singleton_rounds"] = baseline_singleton
++        result["baseline_graph_degenerate"] = baseline_complete > 0 or baseline_singleton > 0
++    return result
++
++
++def first_recovery(curve, reference, event_end, epsilon, hold):
++    last = len(curve) - 1
++    for t in range(event_end + 1, last + 1):
++        if t + hold - 1 > last:
++            return None
++        inside = True
++        for k in range(hold):
++            if abs(float(curve[t + k]) - reference) >= epsilon:
++                inside = False
++                break
++        if inside:
++            return t - event_end
++    return None
++
++
++def recovery_accounting(trust, stake, flagged, honest, event_start, event_end, epsilon, initial_stake):
++    T = len(trust)
++    mean_curve = []
++    for t in range(T):
++        total = 0.0
++        for node in honest:
++            total = total + float(trust[t][node])
++        mean_curve.append(total / len(honest))
++    reference = mean_curve[event_start - 1]
++    result = {}
++    result["reference_round"] = event_start - 1
++    result["reference_mean_trust"] = reference
++    result["run_recovery"] = first_recovery(mean_curve, reference, event_end, epsilon, 1)
++    result["run_recovery_sustained3"] = first_recovery(mean_curve, reference, event_end, epsilon, 3)
++    node_rounds = []
++    node_sustained = []
++    for node in honest:
++        column = []
++        for t in range(T):
++            column.append(float(trust[t][node]))
++        node_rounds.append(first_recovery(column, column[event_start - 1], event_end, epsilon, 1))
++        node_sustained.append(first_recovery(column, column[event_start - 1], event_end, epsilon, 3))
++    shares = {}
++    for limit in [3, 4, 5, 10]:
++        count = 0
++        for value in node_rounds:
++            if value is not None and value <= limit:
++                count = count + 1
++        shares["within_" + str(limit)] = percent(count, len(honest))
++    never = 0
++    for value in node_rounds:
++        if value is None:
++            never = never + 1
++    result["node_recovery_rounds"] = node_rounds
++    result["node_recovery_sustained3"] = node_sustained
++    result["node_recovered_share_pct"] = shares
++    result["node_never_recovered"] = never
++    minimum = 1.0
++    minimum_mean = 1.0
++    flagged_nodes = 0
++    flag_node_rounds = 0
++    penalties_max = 0
++    for t in range(event_start, event_end + 1):
++        minimum_mean = min(minimum_mean, mean_curve[t])
++    for node in honest:
++        node_flagged = False
++        penalties = 0
++        for t in range(event_start, event_end + 1):
++            minimum = min(minimum, float(trust[t][node]))
++            if flagged[t][node]:
++                node_flagged = True
++                flag_node_rounds = flag_node_rounds + 1
++            if float(stake[t][node]) < stake_before(stake, t - 1, node, initial_stake):
++                penalties = penalties + 1
++        if node_flagged:
++            flagged_nodes = flagged_nodes + 1
++        penalties_max = max(penalties_max, penalties)
++    persisting = 0
++    lost_event_end = 0.0
++    lost_final = 0.0
++    for position in range(len(honest)):
++        node = honest[position]
++        lost_event_end = lost_event_end + (initial_stake - float(stake[event_end][node])) / initial_stake
++        lost_final = lost_final + (initial_stake - float(stake[T - 1][node])) / initial_stake
++        if node_rounds[position] is not None and float(stake[T - 1][node]) < initial_stake:
++            persisting = persisting + 1
++    harm = {}
++    harm["min_honest_trust_during_event"] = minimum
++    harm["min_mean_honest_trust_during_event"] = minimum_mean
++    harm["honest_nodes_flagged_during_event"] = flagged_nodes
++    harm["honest_flag_node_rounds_during_event"] = flag_node_rounds
++    harm["max_penalties_per_honest_node_during_event"] = penalties_max
++    harm["honest_stake_lost_at_event_end_pct"] = percent(lost_event_end, len(honest))
++    harm["honest_stake_lost_at_horizon_pct"] = percent(lost_final, len(honest))
++    harm["nodes_trust_recovered_but_stake_not_restored"] = persisting
++    result["harm"] = harm
++    result["honest_mean_curve"] = mean_curve
++    return result
++
++
++def restricted_mean_ttd(fresh_values, censored_count, horizon):
++    durations = []
++    observed = []
++    for value in fresh_values:
++        durations.append(value)
++        observed.append(True)
++    for k in range(censored_count):
++        durations.append(horizon)
++        observed.append(False)
++    if len(durations) == 0:
++        return None
++    return restricted_mean(durations, observed, horizon)
++
++
++def improvement_from_means(mean_new, mean_old):
++    if mean_new is None or mean_old is None or mean_old == 0:
++        return None
++    return 100.0 * (1.0 - mean_new / mean_old)
+diff --git a/experiments/published/__init__.py b/experiments/published/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/experiments/published/records.py b/experiments/published/records.py
+new file mode 100644
+index 0000000..e3a3d42
+--- /dev/null
++++ b/experiments/published/records.py
+@@ -0,0 +1,253 @@
++import numpy as np
++
++from dtd.journal_metrics import baseline_end, detection_accounting, fpr_window, graph_accounting, recovery_accounting, scoring_windows
++from dtd.mis import EXACT_BUDGET
++
++
++def to_plain(value):
++    if isinstance(value, dict):
++        result = {}
++        for key in value:
++            result[str(key)] = to_plain(value[key])
++        return result
++    if isinstance(value, (list, tuple)):
++        result = []
++        for item in value:
++            result.append(to_plain(item))
++        return result
++    if isinstance(value, np.ndarray):
++        return to_plain(value.tolist())
++    if isinstance(value, (np.bool_, bool)):
++        return bool(value)
++    if isinstance(value, np.integer):
++        return int(value)
++    if isinstance(value, np.floating):
++        number = float(value)
++        if number != number:
++            return None
++        return number
++    if isinstance(value, float) and value != value:
++        return None
++    return value
++
++
++def malicious_nodes(generated):
++    nodes = []
++    malicious = generated["malicious"]
++    for node in range(malicious.shape[1]):
++        if bool(malicious[:, node].any()):
++            nodes.append(node)
++    return nodes
++
++
++def group_counts(params, generated):
++    truly = malicious_nodes(generated)
++    groups = {}
++    groups["attacker_state"] = params["attacker_state"]
++    groups["designated"] = generated["designated"]
++    groups["designated_count"] = len(generated["designated"])
++    groups["truly_malicious"] = truly
++    groups["truly_malicious_count"] = len(truly)
++    groups["honestly_behaving_count"] = params["N"] - len(truly)
++    groups["honest_counted"] = generated["honest"]
++    groups["honest_counted_count"] = len(generated["honest"])
++    groups["designated_but_dormant_count"] = len(generated["designated"]) - len(truly)
++    groups["node0_designated"] = 0 in generated["designated"]
++    return groups
++
++
++def series_summary(values, start, end):
++    window = []
++    for t in range(start, end + 1):
++        window.append(float(values[t]))
++    return {"mean": float(np.mean(window)), "min": float(np.min(window)), "max": float(np.max(window))}
++
++
++def parameter_summary(log, params, primary):
++    T = log["T"]
++    summary = {}
++    summary["alpha_role"] = log["alpha_role"]
++    summary["beta_role"] = log["alpha_role"]
++    summary["beta_mode"] = params["beta_mode"]
++    summary["beta_value_configured"] = params["beta_value"]
++    summary["sigma_normal_first"] = float(log["sigma_normal"][0])
++    summary["sigma_normal_last"] = float(log["sigma_normal"][T - 1])
++    summary["beta_effective_first"] = float(log["beta_effective"][0])
++    summary["beta_star_first"] = float(log["beta_star"][0])
++    summary["alpha_all"] = series_summary(log["alpha"], 0, T - 1)
++    summary["alpha_primary_window"] = series_summary(log["alpha"], primary[0], primary[1])
++    summary["sigma_all"] = series_summary(log["sigma"], 0, T - 1)
++    summary["sigma_primary_window"] = series_summary(log["sigma"], primary[0], primary[1])
++    summary["theta_first"] = float(log["theta"][0])
++    summary["theta_last"] = float(log["theta"][T - 1])
++    first = params["first_malicious_round"]
++    if first < T:
++        summary["alpha_at_first_malicious_round"] = float(log["alpha"][first])
++        summary["sigma_at_first_malicious_round"] = float(log["sigma"][first])
++    return summary
++
++
++def trust_summary(log, honest, designated, first, baseline_last, attacks):
++    T = log["T"]
++    result = {}
++    if len(honest) > 0:
++        if baseline_last >= 0:
++            result["honest_mean_trust_at_baseline_end"] = float(np.mean(log["trust"][baseline_last, honest]))
++            result["honest_min_trust_at_baseline_end"] = float(np.min(log["trust"][baseline_last, honest]))
++        result["honest_mean_trust_at_horizon"] = float(np.mean(log["trust"][T - 1, honest]))
++        result["honest_min_trust_overall"] = float(np.min(log["trust"][:, honest]))
++    if attacks and len(designated) > 0:
++        if first >= 1:
++            result["attacker_mean_trust_before_switch"] = float(np.mean(log["trust"][first - 1, designated]))
++        if first < T:
++            result["attacker_mean_trust_at_switch"] = float(np.mean(log["trust"][first, designated]))
++    return result
++
++
++def stake_summary(log, honest, designated, initial):
++    T = log["T"]
++    result = {}
++    honest_lost = 0.0
++    for node in honest:
++        honest_lost = honest_lost + (initial - float(log["stake"][T - 1, node])) / initial
++    attacker_lost = 0.0
++    for node in designated:
++        attacker_lost = attacker_lost + (initial - float(log["stake"][T - 1, node])) / initial
++    result["honest_stake_lost_at_horizon_pct"] = None
++    result["attacker_stake_lost_at_horizon_pct"] = None
++    if len(honest) > 0:
++        result["honest_stake_lost_at_horizon_pct"] = 100.0 * honest_lost / len(honest)
++    if len(designated) > 0:
++        result["attacker_stake_lost_at_horizon_pct"] = 100.0 * attacker_lost / len(designated)
++    return result
++
++
++def audit_summary(log):
++    T = log["T"]
++    certified = 0
++    equal = 0
++    mismatch = 0
++    member_differs = 0
++    uncertified = 0
++    differing_rounds = []
++    for t in range(T):
++        if not log["exact_certified"][t]:
++            uncertified = uncertified + 1
++            continue
++        certified = certified + 1
++        if int(log["exact_size"][t]) == int(log["mis_size"][t]):
++            equal = equal + 1
++        else:
++            mismatch = mismatch + 1
++            differing_rounds.append(t)
++        if list(log["exact_members"][t]) != list(log["mis_members"][t]):
++            member_differs = member_differs + 1
++    result = {}
++    result["exact_solver_budget_calls"] = EXACT_BUDGET["calls"]
++    result["rule"] = "size agreement counted only in rounds where the exact solver is certified; membership differences reported even when sizes match"
++    result["rounds"] = T
++    result["certified_rounds"] = certified
++    result["uncertified_rounds"] = uncertified
++    result["size_equal_rounds"] = equal
++    result["size_mismatch_rounds"] = mismatch
++    result["size_mismatch_round_indices"] = differing_rounds
++    result["membership_differs_rounds"] = member_differs
++    return result
++
++
++def compact_trace(log, honest, designated, store_curves):
++    T = log["T"]
++    trace = {}
++    honest_counts = []
++    attacker_counts = []
++    complete = []
++    pairs = log["N"] * (log["N"] - 1) // 2
++    for t in range(T):
++        honest_count = 0
++        for node in honest:
++            if log["flagged"][t, node]:
++                honest_count = honest_count + 1
++        attacker_count = 0
++        for node in designated:
++            if log["flagged"][t, node]:
++                attacker_count = attacker_count + 1
++        honest_counts.append(honest_count)
++        attacker_counts.append(attacker_count)
++        if int(log["edges"][t]) == pairs:
++            complete.append(1)
++        else:
++            complete.append(0)
++    trace["honest_flagged_count"] = honest_counts
++    trace["attacker_flagged_count"] = attacker_counts
++    trace["mis_size"] = log["mis_size"]
++    trace["complete_graph"] = complete
++    if store_curves:
++        means = []
++        for t in range(T):
++            if len(honest) > 0:
++                means.append(float(np.mean(log["trust"][t, honest])))
++            else:
++                means.append(None)
++        trace["honest_mean_trust"] = means
++        if len(designated) > 0:
++            attacker_means = []
++            for t in range(T):
++                attacker_means.append(float(np.mean(log["trust"][t, designated])))
++            trace["attacker_mean_trust"] = attacker_means
++        trace["alpha"] = log["alpha"]
++        trace["sigma"] = log["sigma"]
++    return trace
++
++
++def full_trace(log):
++    trace = {}
++    for key in ["sigma", "sigma_normal", "beta_effective", "beta_star", "alpha", "theta", "edges", "density", "mis_size", "consensus", "trust", "flagged", "penalty", "stake", "averages", "mis_members", "mis_order"]:
++        trace[key] = log[key]
++    trace["alpha_role"] = log["alpha_role"]
++    return trace
++
++
++def build_record(cell, params, seed, generated, log, provenance):
++    T = params["T"]
++    first = params["first_malicious_round"]
++    attacks = params["attacker_state"] == "active"
++    designated = generated["designated"]
++    honest = generated["honest"]
++    schedule = cell["schedule"]
++    windows = scoring_windows(schedule, first, attacks, T)
++    if cell["primary_window"] not in windows:
++        raise ValueError("primary window " + cell["primary_window"] + " is not defined for cell " + cell["cell_id"])
++    fpr = {}
++    for name in windows:
++        bounds = windows[name]
++        fpr[name] = fpr_window(log["flagged"], log["stake"], honest, bounds[0], bounds[1], params["initial_stake"])
++    baseline_last = baseline_end(schedule, first, attacks, T)
++    record = {}
++    record["provenance"] = provenance
++    record["groups"] = group_counts(params, generated)
++    record["scoring_windows"] = windows
++    record["primary_window"] = cell["primary_window"]
++    record["fpr"] = fpr
++    record["baseline_last_round"] = baseline_last
++    if baseline_last >= 0:
++        record["baseline_flags"] = fpr_window(log["flagged"], log["stake"], honest, 0, baseline_last, params["initial_stake"])
++    else:
++        record["baseline_flags"] = None
++    record["detection"] = None
++    if attacks:
++        record["detection"] = detection_accounting(log["flagged"], designated, first, T)
++    record["graph"] = graph_accounting(log, designated, first, attacks, baseline_last)
++    record["parameters"] = parameter_summary(log, params, windows[cell["primary_window"]])
++    record["trust"] = trust_summary(log, honest, designated, first, baseline_last, attacks)
++    record["stake"] = stake_summary(log, honest, designated, params["initial_stake"])
++    record["recovery"] = None
++    if cell["recovery"] is not None:
++        spec = cell["recovery"]
++        recovery = recovery_accounting(log["trust"], log["stake"], log["flagged"], honest, spec["start"], spec["end"], spec["epsilon"], params["initial_stake"])
++        del recovery["honest_mean_curve"]
++        record["recovery"] = recovery
++    record["audit"] = None
++    if cell["audit_exact"]:
++        record["audit"] = audit_summary(log)
++    record["trace"] = compact_trace(log, honest, designated, cell["store_curves"])
++    return to_plain(record)
+diff --git a/experiments/published/registry.py b/experiments/published/registry.py
+new file mode 100644
+index 0000000..386e403
+--- /dev/null
++++ b/experiments/published/registry.py
+@@ -0,0 +1,334 @@
++import hashlib
++import json
++
++from dtd.journal_config import attackers_for_share
++
++REGISTRY_VERSION = 2
++STAGES = {"E1": "phase3", "A29": "phase3", "E2": "phase3", "E3": "phase4", "E4": "phase4", "E5": "phase5", "E6": "phase5", "SMOKE": "smoke"}
++TRIALS = {"E1": 100, "A29": 30, "E2": 100, "E3": 100, "E4": 50, "E5": 50, "E6": 100}
++GAMMAS = [1, 2, 3, 4, 5]
++E2_SCHEDULES = [[100, 139], [75, 85], [0, 139]]
++ATTACKER_STATES = ["active", "dormant", "none"]
++THETA_MULTIPLIERS = [2.0, 5.0, 10.0]
++STATIC_THETA_POLICIES = ["k_scaled", "horizon_scaled"]
++CRASH = [75, 85]
++CRASH_SHORT = [75, 84]
++CRASH_GAMMA = 50
++E5_SIZES = [10, 20, 50, 100]
++E5_EXTENSION_SIZES = [40, 60]
++E6_ATTACKERS = [3, 5, 7]
++TRACE_SEEDS = 2
++DIAGNOSTIC = "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION"
++
++
++def beta_values():
++    values = []
++    for k in range(1, 21):
++        values.append(round(k / 10.0, 1))
++    return values
++
++
++def profile(beta_mode, gamma_mode):
++    return "journal_" + beta_mode + "_beta__" + gamma_mode + "_gamma"
++
++
++def copy_dict(source):
++    result = {}
++    for key in source:
++        result[key] = source[key]
++    return result
++
++
++def gamma_label(experiment, gamma_mode, applicable):
++    if not applicable:
++        return []
++    anchors = {"E2": "std", "E3": "variance", "E4": "std", "E5": "std"}
++    if experiment not in anchors:
++        return []
++    if anchors[experiment] == gamma_mode:
++        return ["TEXTUAL-ANCHOR"]
++    return ["CROSS-READING"]
++
++
++def make_cell(spec):
++    cell = {}
++    cell["experiment"] = spec["experiment"]
++    cell["stage"] = STAGES[spec["experiment"]]
++    cell["labels"] = spec["labels"]
++    cell["method"] = spec["method"]
++    cell["beta_mode"] = spec["beta_mode"]
++    cell["gamma_mode"] = spec["gamma_mode"]
++    cell["profile"] = profile(spec["beta_mode"], spec["gamma_mode"])
++    cell["beta_applicable"] = spec["method"] == "aewma"
++    cell["gamma_applicable"] = spec["schedule"] is not None
++    cell["overrides"] = spec["overrides"]
++    cell["schedule"] = spec["schedule"]
++    cell["primary_window"] = spec["primary_window"]
++    cell["recovery"] = spec.get("recovery")
++    cell["audit_exact"] = spec.get("audit_exact", False)
++    cell["store_curves"] = spec.get("store_curves", False)
++    cell["seed_start"] = spec.get("seed_start", 0)
++    cell["trials"] = spec["trials"]
++    cell["purpose"] = spec["purpose"]
++    text = json.dumps(cell, sort_keys=True)
++    cell["cell_id"] = spec["experiment"] + "-" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
++    return cell
++
++
++def spec_base(experiment, labels, method, beta_mode, gamma_mode, overrides, schedule, primary_window, purpose):
++    spec = {}
++    spec["experiment"] = experiment
++    spec["labels"] = labels
++    spec["method"] = method
++    spec["beta_mode"] = beta_mode
++    spec["gamma_mode"] = gamma_mode
++    spec["overrides"] = overrides
++    spec["schedule"] = schedule
++    spec["primary_window"] = primary_window
++    spec["purpose"] = purpose
++    spec["trials"] = TRIALS.get(experiment, 0)
++    return spec
++
++
++def method_variants():
++    variants = []
++    variants.append({"method": "aewma", "beta_mode": "raw"})
++    variants.append({"method": "aewma", "beta_mode": "normalized"})
++    variants.append({"method": "static", "beta_mode": "raw"})
++    return variants
++
++
++def methods_by_gamma(gamma_mode):
++    variants = []
++    variants.append({"method": "aewma", "beta_mode": "raw", "gamma_mode": gamma_mode})
++    variants.append({"method": "aewma", "beta_mode": "normalized", "gamma_mode": gamma_mode})
++    variants.append({"method": "static", "beta_mode": "raw", "gamma_mode": gamma_mode})
++    return variants
++
++
++def all_methods_all_gamma():
++    variants = []
++    for gamma_mode in ["std", "variance"]:
++        for entry in methods_by_gamma(gamma_mode):
++            variants.append(entry)
++    return variants
++
++
++def e1_cells():
++    cells = []
++    for variant in method_variants():
++        cells.append(make_cell(spec_with(spec_base("E1", ["PRIMARY-BY-PROVENANCE"], variant["method"], variant["beta_mode"], "variance", {}, None, "post_switch", "E1 whitewashing, frozen primary assumptions"), {"store_curves": True})))
++    sensitivities = [
++        [{"first_malicious_round": 101}, "A-09 first malicious round 101"],
++        [{"attack_noise": "honest_noise"}, "A-10 noisy attack reports"],
++        [{"identity_policy": "random"}, "A-28 random attacker identities"],
++        [{"identity_policy": "lowest"}, "A-28 low-ID tie-break stress"],
++        [{"trust_average": "self_excluded"}, "A-06 self-excluded Eq. 1 average"],
++    ]
++    for entry in sensitivities:
++        for variant in method_variants():
++            cells.append(make_cell(spec_with(spec_base("E1", ["SENSITIVITY"], variant["method"], variant["beta_mode"], "variance", entry[0], None, "post_switch", entry[1]), {"store_curves": True})))
++    cells.append(make_cell(spec_with(spec_base("E1", ["SENSITIVITY"], "aewma", "normalized", "variance", {"calibration_source": "trial_prefix"}, None, "post_switch", "A-02 trial-prefix sigma_normal"), {"store_curves": True})))
++    for multiplier in THETA_MULTIPLIERS:
++        for variant in method_variants():
++            cells.append(make_cell(spec_base("E1", [DIAGNOSTIC], variant["method"], variant["beta_mode"], "variance", {"theta_multiplier": multiplier}, None, "post_switch", "A-04 theta multiplier " + str(multiplier))))
++    for policy in STATIC_THETA_POLICIES:
++        cells.append(make_cell(spec_base("E1", [DIAGNOSTIC], "static", "raw", "variance", {"theta_policy": policy}, None, "post_switch", "A-04 static theta policy " + policy)))
++    cells.append(make_cell(spec_base("E1", [DIAGNOSTIC], "static_time_averaged", "raw", "variance", {}, None, "post_switch", "A-17 time-averaged static, K = 1.19")))
++    return cells
++
++
++def spec_with(spec, extra):
++    result = copy_dict(spec)
++    for key in extra:
++        result[key] = extra[key]
++    return result
++
++
++def a29_cells():
++    cells = []
++    named = spec_base("A29", ["AUDIT-A29-NAMED"], "aewma", "raw", "variance", {}, None, "post_switch", "Proposition 1 / 4,200-round claim: greedy vs certified exact MIS, E1 design")
++    cells.append(make_cell(spec_with(named, {"audit_exact": True})))
++    extra_normalized = spec_base("A29", ["AUDIT-EXTRA"], "aewma", "normalized", "variance", {}, None, "post_switch", "extra audit: normalized beta")
++    cells.append(make_cell(spec_with(extra_normalized, {"audit_exact": True})))
++    extra_static = spec_base("A29", ["AUDIT-EXTRA"], "static", "raw", "variance", {}, None, "post_switch", "extra audit: static")
++    cells.append(make_cell(spec_with(extra_static, {"audit_exact": True})))
++    return cells
++
++
++def e2_cells():
++    cells = []
++    for gamma in GAMMAS:
++        for window in E2_SCHEDULES:
++            for state in ATTACKER_STATES:
++                schedule = {"start": window[0], "end": window[1], "gamma": gamma}
++                primary = state == "active" and window == [100, 139]
++                for variant in all_methods_all_gamma():
++                    if variant["method"] == "static" and variant["beta_mode"] != "raw":
++                        continue
++                    labels = []
++                    if primary:
++                        labels.append("PRIMARY-BY-PROVENANCE")
++                    else:
++                        labels.append("MANDATORY-ALTERNATIVE")
++                    for label in gamma_label("E2", variant["gamma_mode"], True):
++                        labels.append(label)
++                    cells.append(make_cell(spec_base("E2", labels, variant["method"], variant["beta_mode"], variant["gamma_mode"], {"attacker_state": state}, schedule, "event", "E2 factorial: gamma " + str(gamma) + ", window " + str(window) + ", attackers " + state)))
++        primary_schedule = {"start": 100, "end": 139, "gamma": gamma}
++        for variant in all_methods_all_gamma():
++            anchor = gamma_label("E2", variant["gamma_mode"], True)
++            for multiplier in THETA_MULTIPLIERS:
++                cells.append(make_cell(spec_base("E2", [DIAGNOSTIC] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], {"attacker_state": "active", "theta_multiplier": multiplier}, primary_schedule, "event", "A-04 theta multiplier " + str(multiplier) + " on the primary cell")))
++            for identity in ["random", "lowest"]:
++                cells.append(make_cell(spec_base("E2", ["SENSITIVITY"] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], {"attacker_state": "active", "identity_policy": identity}, primary_schedule, "event", "A-28 identity " + identity + " on the primary cell")))
++            cells.append(make_cell(spec_base("E2", ["SENSITIVITY"] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], {"attacker_state": "active", "trust_average": "self_excluded"}, primary_schedule, "event", "A-06 self-excluded average on the primary cell")))
++            if variant["method"] == "static":
++                for policy in STATIC_THETA_POLICIES:
++                    cells.append(make_cell(spec_base("E2", [DIAGNOSTIC] + anchor, "static", "raw", variant["gamma_mode"], {"attacker_state": "active", "theta_policy": policy}, primary_schedule, "event", "A-04 static theta policy " + policy + " on the primary cell")))
++                cells.append(make_cell(spec_base("E2", [DIAGNOSTIC] + anchor, "static_time_averaged", "raw", variant["gamma_mode"], {"attacker_state": "active"}, primary_schedule, "event", "A-17 time-averaged static on the primary cell")))
++            if variant["method"] == "aewma" and variant["beta_mode"] == "normalized":
++                cells.append(make_cell(spec_base("E2", ["SENSITIVITY"] + anchor, "aewma", "normalized", variant["gamma_mode"], {"attacker_state": "active", "calibration_source": "trial_prefix"}, primary_schedule, "event", "A-02 trial-prefix sigma_normal on the primary cell")))
++    return cells
++
++
++def e3_cells():
++    cells = []
++    schedule = {"start": CRASH[0], "end": CRASH[1], "gamma": CRASH_GAMMA}
++    recovery = {"start": CRASH[0], "end": CRASH[1], "epsilon": 0.01}
++    for variant in all_methods_all_gamma():
++        anchor = gamma_label("E3", variant["gamma_mode"], True)
++        base = {"attacker_state": "none"}
++        cells.append(make_cell(spec_with(spec_base("E3", ["PRIMARY-BY-PROVENANCE"] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], base, schedule, "event", "E3 flash crash, frozen primary assumptions"), {"recovery": recovery, "store_curves": True})))
++        for multiplier in THETA_MULTIPLIERS:
++            overrides = copy_dict(base)
++            overrides["theta_multiplier"] = multiplier
++            cells.append(make_cell(spec_with(spec_base("E3", [DIAGNOSTIC] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], overrides, schedule, "event", "A-04 theta multiplier " + str(multiplier)), {"recovery": recovery, "store_curves": True})))
++        stake_only = [[{"lambda_rule": "unit"}, "A-15 lambda = 1 (stake metrics only)"], [{"slash_policy": "once"}, "A-15 slash once (stake metrics only)"]]
++        for entry in stake_only:
++            overrides = copy_dict(base)
++            for key in entry[0]:
++                overrides[key] = entry[0][key]
++            cells.append(make_cell(spec_with(spec_base("E3", ["SENSITIVITY"] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], overrides, schedule, "event", entry[1]), {"recovery": recovery, "store_curves": True})))
++        short_schedule = {"start": CRASH_SHORT[0], "end": CRASH_SHORT[1], "gamma": CRASH_GAMMA}
++        short_recovery = {"start": CRASH_SHORT[0], "end": CRASH_SHORT[1], "epsilon": 0.01}
++        cells.append(make_cell(spec_with(spec_base("E3", ["SENSITIVITY"] + anchor, variant["method"], variant["beta_mode"], variant["gamma_mode"], base, short_schedule, "event", "A-25 crash rounds 75-84"), {"recovery": short_recovery, "store_curves": True})))
++        if variant["method"] == "static":
++            for policy in STATIC_THETA_POLICIES:
++                overrides = copy_dict(base)
++                overrides["theta_policy"] = policy
++                cells.append(make_cell(spec_with(spec_base("E3", [DIAGNOSTIC] + anchor, "static", "raw", variant["gamma_mode"], overrides, schedule, "event", "A-04 static theta policy " + policy), {"recovery": recovery, "store_curves": True})))
++            cells.append(make_cell(spec_with(spec_base("E3", [DIAGNOSTIC] + anchor, "static_time_averaged", "raw", variant["gamma_mode"], base, schedule, "event", "A-17 time-averaged static"), {"recovery": recovery, "store_curves": True})))
++        if variant["method"] == "aewma" and variant["beta_mode"] == "normalized":
++            overrides = copy_dict(base)
++            overrides["calibration_source"] = "trial_prefix"
++            cells.append(make_cell(spec_with(spec_base("E3", ["SENSITIVITY"] + anchor, "aewma", "normalized", variant["gamma_mode"], overrides, schedule, "event", "A-02 trial-prefix sigma_normal"), {"recovery": recovery, "store_curves": True})))
++    return cells
++
++
++def e4_cells():
++    cells = []
++    for gamma_mode in ["std", "variance"]:
++        anchor = gamma_label("E4", gamma_mode, True)
++        for gamma in GAMMAS:
++            schedule = {"start": 100, "end": 139, "gamma": gamma}
++            for beta_mode in ["raw", "normalized"]:
++                for value in beta_values():
++                    cells.append(make_cell(spec_base("E4", ["E4-GRID"] + anchor, "aewma", beta_mode, gamma_mode, {"attacker_state": "active", "beta_value": value}, schedule, "event", "E4 grid: " + beta_mode + " beta " + str(value) + ", gamma " + str(gamma))))
++            cells.append(make_cell(spec_base("E4", ["E4-STATIC-REFERENCE"] + anchor, "static", "raw", gamma_mode, {"attacker_state": "active"}, schedule, "event", "E4 static reference (beta-independent), gamma " + str(gamma))))
++    for beta_mode in ["raw", "normalized"]:
++        for value in beta_values():
++            cells.append(make_cell(spec_base("E4", ["E4-DETECTION"], "aewma", beta_mode, "variance", {"beta_value": value}, None, "post_switch", "E4 detection latency: " + beta_mode + " beta " + str(value))))
++    return cells
++
++
++def e5_cells():
++    cells = []
++    groups = []
++    for n in E5_SIZES:
++        groups.append({"N": n, "n_attackers": attackers_for_share(n, 0.15, "half_up"), "labels": ["PRIMARY-BY-PROVENANCE"], "states": ATTACKER_STATES, "purpose": "E5 half-up attackers"})
++    for n in [10, 50]:
++        groups.append({"N": n, "n_attackers": attackers_for_share(n, 0.15, "floor"), "labels": ["SENSITIVITY"], "states": ["active"], "purpose": "A-19 floor rounding"})
++    for n in E5_EXTENSION_SIZES:
++        groups.append({"N": n, "n_attackers": attackers_for_share(n, 0.15, "half_up"), "labels": ["EXTENSION"], "states": ["active"], "purpose": "EXTENSION exact 15 percent"})
++    for group in groups:
++        size = {"N": group["N"], "n_attackers": group["n_attackers"]}
++        for variant in method_variants():
++            cells.append(make_cell(spec_base("E5", group["labels"], variant["method"], variant["beta_mode"], "variance", copy_dict(size), None, "post_switch", group["purpose"] + ", TtD, N = " + str(group["N"]))))
++        schedule = {"start": 100, "end": 139, "gamma": 5}
++        for state in group["states"]:
++            for variant in all_methods_all_gamma():
++                if variant["method"] == "static" and variant["beta_mode"] != "raw":
++                    continue
++                overrides = copy_dict(size)
++                overrides["attacker_state"] = state
++                labels = []
++                for label in group["labels"]:
++                    labels.append(label)
++                if state != "active":
++                    labels.append("MANDATORY-ALTERNATIVE")
++                for label in gamma_label("E5", variant["gamma_mode"], True):
++                    labels.append(label)
++                cells.append(make_cell(spec_base("E5", labels, variant["method"], variant["beta_mode"], variant["gamma_mode"], overrides, schedule, "event", group["purpose"] + ", FPR at 5x, attackers " + state + ", N = " + str(group["N"]))))
++    return cells
++
++
++def e6_cells():
++    cells = []
++    for count in E6_ATTACKERS:
++        for variant in method_variants():
++            cells.append(make_cell(spec_with(spec_base("E6", ["PRIMARY-BY-PROVENANCE"], variant["method"], variant["beta_mode"], "variance", {"n_attackers": count}, None, "post_switch", "E6 coordinated attackers |A| = " + str(count)), {"store_curves": True})))
++            for identity in ["random", "lowest"]:
++                cells.append(make_cell(spec_with(spec_base("E6", ["SENSITIVITY"], variant["method"], variant["beta_mode"], "variance", {"n_attackers": count, "identity_policy": identity}, None, "post_switch", "A-28 identity " + identity + ", |A| = " + str(count)), {"store_curves": True})))
++    return cells
++
++
++def smoke_cells():
++    cells = []
++    calm = {"attacker_state": "none"}
++    for variant in method_variants():
++        spec = spec_base("SMOKE", ["SMOKE - NON-HEADLINE"], variant["method"], variant["beta_mode"], "variance", copy_dict(calm), None, "full_run", "timing and storage smoke test, calm, N = 20")
++        spec["trials"] = 10
++        spec["seed_start"] = 90000
++        cells.append(make_cell(spec_with(spec, {"store_curves": True})))
++    for method in ["aewma", "static"]:
++        overrides = {"attacker_state": "none", "N": 100, "n_attackers": 15}
++        spec = spec_base("SMOKE", ["SMOKE - NON-HEADLINE"], method, "raw", "variance", overrides, None, "full_run", "timing smoke test, calm, N = 100")
++        spec["trials"] = 4
++        spec["seed_start"] = 90000
++        cells.append(make_cell(spec))
++    audit = spec_base("SMOKE", ["SMOKE - NON-HEADLINE"], "aewma", "raw", "variance", copy_dict(calm), None, "full_run", "timing smoke test for the exact-MIS audit, calm")
++    audit["trials"] = 3
++    audit["seed_start"] = 90000
++    cells.append(make_cell(spec_with(audit, {"audit_exact": True})))
++    return cells
++
++
++def all_cells():
++    cells = []
++    for builder in [e1_cells, a29_cells, e2_cells, e3_cells, e4_cells, e5_cells, e6_cells]:
++        for cell in builder():
++            cells.append(cell)
++    return cells
++
++
++def registry_summary(cells):
++    summary = {}
++    for cell in cells:
++        key = cell["experiment"]
++        if key not in summary:
++            summary[key] = {"cells": 0, "runs": 0, "stage": cell["stage"]}
++        summary[key]["cells"] = summary[key]["cells"] + 1
++        summary[key]["runs"] = summary[key]["runs"] + cell["trials"]
++    total = {"cells": 0, "runs": 0}
++    for key in summary:
++        total["cells"] = total["cells"] + summary[key]["cells"]
++        total["runs"] = total["runs"] + summary[key]["runs"]
++    summary["TOTAL"] = total
++    return summary
++
++
++def find_cell(cells, cell_id):
++    for cell in cells:
++        if cell["cell_id"] == cell_id:
++            return cell
++    raise ValueError("unknown cell: " + str(cell_id))
+diff --git a/experiments/published/runner.py b/experiments/published/runner.py
+new file mode 100644
+index 0000000..433c145
+--- /dev/null
++++ b/experiments/published/runner.py
+@@ -0,0 +1,278 @@
++import argparse
++import gzip
++import hashlib
++import json
++import os
++import platform
++import subprocess
++import sys
++import time
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++if ROOT not in sys.path:
++    sys.path.insert(0, ROOT)
++
++import numpy as np
++
++from dtd.journal_calibration import calibrate
++from dtd.journal_config import CODE_VERSION, PDF_SHA256, config_hash, journal_params
++from dtd.journal_engine import run_journal
++from dtd.journal_reports import generate_reports
++from experiments.published import records
++from experiments.published import registry
++
++RESULTS_ROOT = os.path.join(ROOT, "results", "published")
++APPROVALS_PATH = os.path.join(ROOT, "reports", "published", "APPROVALS.json")
++SOURCE_FILES = [
++    "dtd/core.py",
++    "dtd/mis.py",
++    "dtd/metrics.py",
++    "dtd/journal_config.py",
++    "dtd/journal_reports.py",
++    "dtd/journal_calibration.py",
++    "dtd/journal_engine.py",
++    "dtd/journal_metrics.py",
++    "experiments/published/registry.py",
++    "experiments/published/records.py",
++    "experiments/published/runner.py",
++]
++
++
++def source_content_hash():
++    digest = hashlib.sha256()
++    for path in sorted(SOURCE_FILES):
++        digest.update(path.encode("utf-8"))
++        digest.update(b"\0")
++        with open(os.path.join(ROOT, path), "rb") as handle:
++            digest.update(handle.read())
++        digest.update(b"\0")
++    return digest.hexdigest()
++
++
++def git_state():
++    state = {"commit": None, "dirty": None}
++    try:
++        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True)
++        state["commit"] = commit.stdout.strip()
++        status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True)
++        state["dirty"] = len(status.stdout.strip()) > 0
++    except (OSError, subprocess.CalledProcessError):
++        pass
++    return state
++
++
++def approvals():
++    if not os.path.exists(APPROVALS_PATH):
++        return {"approved_stages": []}
++    with open(APPROVALS_PATH) as handle:
++        return json.load(handle)
++
++
++def require_approval(cell, approved):
++    if cell["stage"] == "smoke":
++        return
++    if cell["stage"] not in approved["approved_stages"]:
++        raise PermissionError("stage " + cell["stage"] + " (" + cell["experiment"] + ") is not approved in reports/published/APPROVALS.json; full E1-E6 runs wait for the Phase 2 review")
++
++
++def cell_params(cell):
++    return calibrate(journal_params(cell["profile"], cell["overrides"]))
++
++
++def cell_key(cell, params, source_hash):
++    key = {}
++    key["registry_version"] = registry.REGISTRY_VERSION
++    key["cell_id"] = cell["cell_id"]
++    key["config_hash"] = config_hash(params)
++    key["source_hash"] = source_hash
++    key["pdf_sha256"] = PDF_SHA256
++    key["code_version"] = CODE_VERSION
++    return key
++
++
++TRACE_LABELS = ["PRIMARY-BY-PROVENANCE", "AUDIT-A29-NAMED", "AUDIT-EXTRA", "SMOKE - NON-HEADLINE"]
++
++
++def seed_path(run_root, cell, seed):
++    return os.path.join(run_root, "raw_trials", cell["experiment"], cell["cell_id"], "seed_" + str(seed).zfill(6) + ".json.gz")
++
++
++def trace_path(run_root, cell, seed):
++    return os.path.join(run_root, "traces", cell["experiment"], cell["cell_id"], "seed_" + str(seed).zfill(6) + ".json.gz")
++
++
++def traced_seeds(cell, limit):
++    for label in cell["labels"]:
++        if label in TRACE_LABELS:
++            return limit
++    return 0
++
++
++def write_atomic(path, payload):
++    os.makedirs(os.path.dirname(path), exist_ok=True)
++    temporary = path + ".tmp-" + str(os.getpid())
++    text = json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
++    with open(temporary, "wb") as raw:
++        if path.endswith(".gz"):
++            with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6) as handle:
++                handle.write(text.encode("utf-8"))
++        else:
++            raw.write(text.encode("utf-8"))
++        raw.flush()
++        os.fsync(raw.fileno())
++    os.replace(temporary, path)
++
++
++def read_json(path):
++    if path.endswith(".gz"):
++        with gzip.open(path, "rt", encoding="utf-8") as handle:
++            return json.load(handle)
++    with open(path) as handle:
++        return json.load(handle)
++
++
++def check_or_write_cell_file(run_root, cell, params, key):
++    path = os.path.join(run_root, "raw_trials", cell["experiment"], cell["cell_id"], "cell.json")
++    payload = records.to_plain({"cell": cell, "key": key, "params": params})
++    if os.path.exists(path):
++        existing = read_json(path)
++        if existing["key"] != payload["key"]:
++            raise ValueError("cell " + cell["cell_id"] + " already exists under " + run_root + " with a different key; refusing to mix results (use a new run directory)")
++        return
++    write_atomic(path, payload)
++
++
++def run_cell(cell, run_root, options):
++    approved = approvals()
++    require_approval(cell, approved)
++    params = cell_params(cell)
++    source_hash = options["source_hash"]
++    key = cell_key(cell, params, source_hash)
++    check_or_write_cell_file(run_root, cell, params, key)
++    git = git_state()
++    counts = {"written": 0, "skipped": 0}
++    start = time.time()
++    first = cell["seed_start"]
++    for seed in range(first, first + cell["trials"]):
++        path = seed_path(run_root, cell, seed)
++        if os.path.exists(path):
++            existing = read_json(path)
++            if existing["provenance"]["key"] != records.to_plain(key):
++                raise ValueError(path + " exists with a different key; refusing to overwrite")
++            counts["skipped"] = counts["skipped"] + 1
++            continue
++        generated = generate_reports(params, seed, cell["schedule"])
++        engine_options = {"audit_exact": cell["audit_exact"], "keep_weights": False}
++        log = run_journal(generated["reports"], params, cell["method"], engine_options)
++        provenance = {}
++        provenance["key"] = key
++        provenance["seed"] = seed
++        provenance["experiment"] = cell["experiment"]
++        provenance["labels"] = cell["labels"]
++        provenance["method"] = cell["method"]
++        provenance["profile"] = cell["profile"]
++        provenance["beta_mode"] = "not_applicable"
++        if cell["beta_applicable"]:
++            provenance["beta_mode"] = cell["beta_mode"]
++        provenance["gamma_mode"] = "not_applicable"
++        if cell["gamma_applicable"]:
++            provenance["gamma_mode"] = cell["gamma_mode"]
++        provenance["schedule"] = cell["schedule"]
++        provenance["report_hash"] = generated["report_hash"]
++        provenance["calibration"] = {"sigma_normal": params["sigma_normal"], "mu_d": params["mu_d"], "theta": params["theta"], "seed": params["calibration_seed"], "rounds": params["sigma_normal_rounds"]}
++        provenance["git_commit_at_run"] = git["commit"]
++        provenance["git_dirty_at_run"] = git["dirty"]
++        record = records.build_record(cell, params, seed, generated, log, records.to_plain(provenance))
++        write_atomic(path, record)
++        if seed - first < traced_seeds(cell, options["trace_seeds"]):
++            trace = {"provenance": records.to_plain(provenance), "reports": generated["reports"], "malicious": generated["malicious"], "log": records.full_trace(log)}
++            write_atomic(trace_path(run_root, cell, seed), records.to_plain(trace))
++        counts["written"] = counts["written"] + 1
++    counts["seconds"] = time.time() - start
++    append_timing(run_root, cell, counts)
++    return counts
++
++
++def append_timing(run_root, cell, counts):
++    path = os.path.join(run_root, "logs", "timing.csv")
++    os.makedirs(os.path.dirname(path), exist_ok=True)
++    new_file = not os.path.exists(path)
++    with open(path, "a") as handle:
++        if new_file:
++            handle.write("utc,experiment,cell_id,written,skipped,seconds,seconds_per_written_run\n")
++        per_run = ""
++        if counts["written"] > 0:
++            per_run = str(round(counts["seconds"] / counts["written"], 5))
++        handle.write(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "," + cell["experiment"] + "," + cell["cell_id"] + "," + str(counts["written"]) + "," + str(counts["skipped"]) + "," + str(round(counts["seconds"], 4)) + "," + per_run + "\n")
++
++
++def write_run_manifest(run_root, cells, source_hash):
++    manifest = {}
++    manifest["registry_version"] = registry.REGISTRY_VERSION
++    manifest["source_hash"] = source_hash
++    manifest["source_files"] = SOURCE_FILES
++    manifest["pdf_sha256"] = PDF_SHA256
++    manifest["code_version"] = CODE_VERSION
++    manifest["git"] = git_state()
++    manifest["environment"] = {"python": platform.python_version(), "numpy": np.__version__, "platform": platform.platform()}
++    manifest["cells"] = []
++    for cell in cells:
++        manifest["cells"].append(cell["cell_id"])
++    path = os.path.join(run_root, "manifests", "run_manifest_" + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "_" + str(os.getpid()) + ".json")
++    write_atomic(path, manifest)
++    return path
++
++
++def select_cells(experiment, labels_filter, limit):
++    if experiment == "SMOKE":
++        cells = registry.smoke_cells()
++    else:
++        cells = []
++        for cell in registry.all_cells():
++            if experiment == "ALL" or cell["experiment"] == experiment:
++                cells.append(cell)
++    if labels_filter is not None:
++        kept = []
++        for cell in cells:
++            if labels_filter in cell["labels"]:
++                kept.append(cell)
++        cells = kept
++    if limit is not None:
++        cells = cells[:limit]
++    return cells
++
++
++def main(arguments):
++    parser = argparse.ArgumentParser(description="Run registered journal-reproduction cells (results/published only)")
++    parser.add_argument("--experiment", required=True, help="E1, A29, E2, E3, E4, E5, E6, ALL or SMOKE")
++    parser.add_argument("--run-id", required=True, help="directory name under results/published")
++    parser.add_argument("--label", default=None, help="only cells carrying this label")
++    parser.add_argument("--limit-cells", type=int, default=None)
++    parser.add_argument("--trace-seeds", type=int, default=registry.TRACE_SEEDS, help="full per-round traces for this many seeds of primary, audit and smoke cells")
++    parser.add_argument("--plan", action="store_true", help="print the cells and run counts without running")
++    parsed = parser.parse_args(arguments)
++    cells = select_cells(parsed.experiment, parsed.label, parsed.limit_cells)
++    run_root = os.path.join(RESULTS_ROOT, parsed.run_id)
++    total_runs = 0
++    for cell in cells:
++        total_runs = total_runs + cell["trials"]
++    print("cells:", len(cells), "| runs:", total_runs, "| run directory:", run_root)
++    if parsed.plan:
++        for cell in cells:
++            print(" ", cell["cell_id"], cell["labels"], cell["method"], cell["profile"], cell["overrides"], cell["schedule"], "trials", cell["trials"])
++        return 0
++    approved = approvals()
++    for cell in cells:
++        require_approval(cell, approved)
++    source_hash = source_content_hash()
++    print("source hash:", source_hash)
++    write_run_manifest(run_root, cells, source_hash)
++    options = {"source_hash": source_hash, "trace_seeds": parsed.trace_seeds}
++    for cell in cells:
++        counts = run_cell(cell, run_root, options)
++        print(" ", cell["cell_id"], "written", counts["written"], "skipped", counts["skipped"], "seconds", round(counts["seconds"], 2))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/experiments/published/summarize.py b/experiments/published/summarize.py
+new file mode 100644
+index 0000000..23797a3
+--- /dev/null
++++ b/experiments/published/summarize.py
+@@ -0,0 +1,337 @@
++import argparse
++import csv
++import json
++import os
++import sys
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++if ROOT not in sys.path:
++    sys.path.insert(0, ROOT)
++
++from dtd.journal_metrics import first_recovery, improvement_from_means, restricted_mean_ttd, summary_stats
++
++DEGENERACY_COLUMNS = [
++    "experiment", "cell_id", "run_label", "method", "beta_mode", "gamma_mode", "attacker_state", "identity_policy",
++    "theta_policy", "theta_multiplier", "event_start", "event_end", "gamma", "trials_found",
++    "baseline_graph_degenerate_runs", "baseline_graph_degenerate_defined_runs", "frac_rounds_complete_graph_mean",
++    "frac_rounds_singleton_mis_mean", "singleton_ids_runs", "node0_designated_runs", "singleton_attacker_rounds_mean",
++    "attacker_in_mis_rounds_post_switch_mean", "baseline_honest_ever_flagged_total", "total_preflag_any_count",
++    "total_preflag_last_count",
++]
++
++
++def load_cell_records(run_root, cell):
++    from experiments.published import runner
++    found = []
++    missing = []
++    for seed in range(cell["seed_start"], cell["seed_start"] + cell["trials"]):
++        path = runner.seed_path(run_root, cell, seed)
++        if os.path.exists(path):
++            found.append(runner.read_json(path))
++        else:
++            missing.append(seed)
++    return {"records": found, "missing_seeds": missing}
++
++
++def value_at(record, path):
++    current = record
++    for key in path:
++        if current is None or key not in current:
++            return None
++        current = current[key]
++    return current
++
++
++def values_at(records, path):
++    values = []
++    for record in records:
++        values.append(value_at(record, path))
++    return values
++
++
++def add_stats(row, prefix, values):
++    stats = summary_stats(values)
++    row[prefix + "_n"] = stats["n"]
++    row[prefix + "_n_undefined"] = stats["n_undefined"]
++    row[prefix + "_mean"] = stats["mean"]
++    row[prefix + "_sd"] = stats["sd"]
++    row[prefix + "_ci_low"] = stats["ci_low"]
++    row[prefix + "_ci_high"] = stats["ci_high"]
++
++
++def total_of(records, path):
++    total = 0
++    for value in values_at(records, path):
++        if value is not None:
++            total = total + value
++    return total
++
++
++def count_true(records, path):
++    count = 0
++    defined = 0
++    for value in values_at(records, path):
++        if value is not None:
++            defined = defined + 1
++            if value:
++                count = count + 1
++    return {"count": count, "defined": defined}
++
++
++def identity_columns(cell, records):
++    row = {}
++    row["experiment"] = cell["experiment"]
++    row["cell_id"] = cell["cell_id"]
++    row["run_label"] = ";".join(cell["labels"])
++    row["method"] = cell["method"]
++    row["profile"] = cell["profile"]
++    row["beta_mode"] = "not_applicable"
++    if cell["beta_applicable"]:
++        row["beta_mode"] = cell["beta_mode"]
++    row["gamma_mode"] = "not_applicable"
++    if cell["gamma_applicable"]:
++        row["gamma_mode"] = cell["gamma_mode"]
++    overrides = cell["overrides"]
++    row["attacker_state"] = overrides.get("attacker_state", "active")
++    row["N"] = overrides.get("N", 20)
++    row["n_attackers"] = overrides.get("n_attackers", 3)
++    row["theta_policy"] = overrides.get("theta_policy", "shared")
++    row["theta_multiplier"] = overrides.get("theta_multiplier", 3.0)
++    row["identity_policy"] = overrides.get("identity_policy", "highest")
++    row["first_malicious_round"] = overrides.get("first_malicious_round", 100)
++    row["attack_noise"] = overrides.get("attack_noise", "none")
++    row["calibration_source"] = overrides.get("calibration_source", "independent")
++    row["trust_average"] = overrides.get("trust_average", "literal")
++    row["beta_value"] = overrides.get("beta_value", 1.0)
++    row["mis_solver"] = "greedy"
++    row["audit_exact"] = cell["audit_exact"]
++    row["event_start"] = None
++    row["event_end"] = None
++    row["gamma"] = None
++    if cell["schedule"] is not None:
++        row["event_start"] = cell["schedule"]["start"]
++        row["event_end"] = cell["schedule"]["end"]
++        row["gamma"] = cell["schedule"]["gamma"]
++    row["primary_window"] = cell["primary_window"]
++    row["fpr_window_start"] = None
++    row["fpr_window_end"] = None
++    if len(records) > 0:
++        bounds = records[0]["scoring_windows"][cell["primary_window"]]
++        row["fpr_window_start"] = bounds[0]
++        row["fpr_window_end"] = bounds[1]
++        key = records[0]["provenance"]["key"]
++        row["config_hash"] = key["config_hash"]
++        row["source_hash"] = key["source_hash"]
++        row["pdf_sha256"] = key["pdf_sha256"]
++        row["registry_version"] = key["registry_version"]
++    return row
++
++
++def graph_columns(row, records):
++    degenerate = count_true(records, ["graph", "baseline_graph_degenerate"])
++    row["baseline_graph_degenerate_runs"] = degenerate["count"]
++    row["baseline_graph_degenerate_defined_runs"] = degenerate["defined"]
++    add_stats(row, "frac_rounds_complete_graph", values_at(records, ["graph", "frac_complete"]))
++    add_stats(row, "frac_rounds_singleton_mis", values_at(records, ["graph", "frac_singleton"]))
++    add_stats(row, "attacker_in_mis_rounds_post_switch", values_at(records, ["graph", "attacker_in_mis_rounds_post_switch"]))
++    add_stats(row, "singleton_attacker_rounds", values_at(records, ["graph", "singleton_attacker_rounds"]))
++    identities = {}
++    for value in values_at(records, ["graph", "singleton_ids"]):
++        if value is None:
++            continue
++        for node in value:
++            key = str(node)
++            identities[key] = identities.get(key, 0) + 1
++    parts = []
++    for key in sorted(identities, key=int):
++        parts.append(key + ":" + str(identities[key]))
++    row["singleton_ids_runs"] = ";".join(parts)
++    node0 = count_true(records, ["graph", "node0_designated"])
++    row["node0_designated_runs"] = node0["count"]
++
++
++def detection_columns(row, records):
++    if len(records) == 0 or records[0]["detection"] is None:
++        return
++    add_stats(row, "fresh_ttd_run_mean", values_at(records, ["detection", "run_ttd_mean"]))
++    statuses = {}
++    for value in values_at(records, ["detection", "run_ttd_status"]):
++        statuses[value] = statuses.get(value, 0) + 1
++    for status in ["complete", "partial_censored", "none_eligible", "no_attackers"]:
++        row["runs_status_" + status] = statuses.get(status, 0)
++    for name in ["attackers_total", "preflag_any_count", "preflag_last_count", "eligible_count", "detected_fresh_count", "censored_count", "detected_any_post_count"]:
++        row["total_" + name] = total_of(records, ["detection", name])
++    row["coverage_all_pooled_pct"] = None
++    if row["total_attackers_total"] > 0:
++        row["coverage_all_pooled_pct"] = 100.0 * row["total_detected_any_post_count"] / row["total_attackers_total"]
++    pooled = []
++    for value in values_at(records, ["detection", "fresh_ttd_values"]):
++        for item in value:
++            pooled.append(item)
++    add_stats(row, "fresh_ttd_per_attacker", pooled)
++    horizon = records[0]["detection"]["at_risk_rounds"]
++    row["fresh_ttd_km_restricted_mean"] = restricted_mean_ttd(pooled, row["total_censored_count"], horizon)
++    row["fresh_ttd_km_horizon"] = horizon
++
++
++def fpr_columns(row, records, window_names):
++    for name in window_names:
++        prefix = "fpr_" + name
++        for field in ["ever_pct", "end_pct", "node_round_pct", "fresh_pct", "conditional_pct", "honest_stake_lost_window_pct", "honest_stake_lost_cumulative_pct"]:
++            add_stats(row, prefix + "_" + field, values_at(records, ["fpr", name, field]))
++        for field in ["ever_count", "end_count", "node_round_count", "node_round_total", "preexisting_count", "fresh_count", "conditional_denominator", "denominator", "slashed_nodes_in_window"]:
++            row[prefix + "_total_" + field] = total_of(records, ["fpr", name, field])
++
++
++def parameter_columns(row, records):
++    if len(records) == 0:
++        return
++    row["alpha_role"] = records[0]["parameters"]["alpha_role"]
++    add_stats(row, "alpha_primary_window_mean__" + row["alpha_role"], values_at(records, ["parameters", "alpha_primary_window", "mean"]))
++    add_stats(row, "alpha_at_first_malicious_round__" + row["alpha_role"], values_at(records, ["parameters", "alpha_at_first_malicious_round"]))
++    add_stats(row, "sigma_primary_window_mean", values_at(records, ["parameters", "sigma_primary_window", "mean"]))
++    row["sigma_normal_first_run0"] = records[0]["parameters"]["sigma_normal_first"]
++    row["beta_effective_first_run0"] = records[0]["parameters"]["beta_effective_first"]
++    row["beta_star_first_run0"] = records[0]["parameters"]["beta_star_first"]
++    row["theta_first_run0"] = records[0]["parameters"]["theta_first"]
++
++
++def baseline_columns(row, records):
++    add_stats(row, "baseline_honest_ever_flagged_pct", values_at(records, ["baseline_flags", "ever_pct"]))
++    row["baseline_honest_ever_flagged_total"] = total_of(records, ["baseline_flags", "ever_count"])
++    add_stats(row, "honest_stake_lost_at_horizon_pct", values_at(records, ["stake", "honest_stake_lost_at_horizon_pct"]))
++    add_stats(row, "attacker_stake_lost_at_horizon_pct", values_at(records, ["stake", "attacker_stake_lost_at_horizon_pct"]))
++
++
++def recovery_columns(row, records, cell):
++    if cell["recovery"] is None:
++        return
++    add_stats(row, "run_recovery", values_at(records, ["recovery", "run_recovery"]))
++    add_stats(row, "run_recovery_sustained3", values_at(records, ["recovery", "run_recovery_sustained3"]))
++    for limit in ["3", "4", "5", "10"]:
++        add_stats(row, "node_recovered_within_" + limit + "_pct", values_at(records, ["recovery", "node_recovered_share_pct", "within_" + limit]))
++    row["node_never_recovered_total"] = total_of(records, ["recovery", "node_never_recovered"])
++    for field in ["min_honest_trust_during_event", "min_mean_honest_trust_during_event", "honest_nodes_flagged_during_event", "honest_flag_node_rounds_during_event", "max_penalties_per_honest_node_during_event", "honest_stake_lost_at_event_end_pct", "honest_stake_lost_at_horizon_pct", "nodes_trust_recovered_but_stake_not_restored"]:
++        add_stats(row, "harm_" + field, values_at(records, ["recovery", "harm", field]))
++    trajectory = mean_trajectory(records, "honest_mean_trust")
++    row["mean_trajectory_recovery"] = None
++    if trajectory is not None:
++        spec = cell["recovery"]
++        row["mean_trajectory_reference"] = trajectory[spec["start"] - 1]
++        row["mean_trajectory_recovery"] = first_recovery(trajectory, trajectory[spec["start"] - 1], spec["end"], spec["epsilon"], 1)
++
++
++def audit_columns(row, records):
++    if len(records) == 0 or records[0]["audit"] is None:
++        return
++    for field in ["rounds", "certified_rounds", "uncertified_rounds", "size_equal_rounds", "size_mismatch_rounds", "membership_differs_rounds"]:
++        row["audit_total_" + field] = total_of(records, ["audit", field])
++
++
++def mean_trajectory(records, field):
++    if len(records) == 0 or field not in records[0]["trace"]:
++        return None
++    rounds = len(records[0]["trace"][field])
++    trajectory = []
++    for t in range(rounds):
++        total = 0.0
++        for record in records:
++            total = total + record["trace"][field][t]
++        trajectory.append(total / len(records))
++    return trajectory
++
++
++def cell_row(cell, run_root):
++    loaded = load_cell_records(run_root, cell)
++    records = loaded["records"]
++    row = identity_columns(cell, records)
++    row["trials_expected"] = cell["trials"]
++    row["trials_found"] = len(records)
++    row["missing_seeds"] = len(loaded["missing_seeds"])
++    if len(records) == 0:
++        return row
++    graph_columns(row, records)
++    detection_columns(row, records)
++    windows = []
++    for name in records[0]["scoring_windows"]:
++        windows.append(name)
++    fpr_columns(row, records, windows)
++    parameter_columns(row, records)
++    baseline_columns(row, records)
++    recovery_columns(row, records, cell)
++    audit_columns(row, records)
++    return row
++
++
++def paired_comparison(records_a, records_b, path):
++    by_seed = {}
++    for record in records_b:
++        by_seed[record["provenance"]["seed"]] = record
++    differences = []
++    pairs = 0
++    for record in records_a:
++        seed = record["provenance"]["seed"]
++        if seed not in by_seed:
++            continue
++        other = by_seed[seed]
++        if record["provenance"]["report_hash"] != other["provenance"]["report_hash"]:
++            raise ValueError("paired comparison on seed " + str(seed) + " uses different report streams")
++        pairs = pairs + 1
++        first = value_at(record, path)
++        second = value_at(other, path)
++        if first is None or second is None:
++            continue
++        differences.append(first - second)
++    result = summary_stats(differences)
++    result["pairs"] = pairs
++    means_a = summary_stats(values_at(records_a, path))["mean"]
++    means_b = summary_stats(values_at(records_b, path))["mean"]
++    result["improvement_from_means_pct"] = improvement_from_means(means_a, means_b)
++    return result
++
++
++def write_rows(path, rows):
++    columns = []
++    for row in rows:
++        for key in row:
++            if key not in columns:
++                columns.append(key)
++    os.makedirs(os.path.dirname(path), exist_ok=True)
++    with open(path, "w", newline="") as handle:
++        writer = csv.DictWriter(handle, fieldnames=columns)
++        writer.writeheader()
++        for row in rows:
++            writer.writerow(row)
++
++
++def degeneracy_rows(rows):
++    selected = []
++    for row in rows:
++        entry = {}
++        for column in DEGENERACY_COLUMNS:
++            entry[column] = row.get(column)
++        selected.append(entry)
++    return selected
++
++
++def main(arguments):
++    from experiments.published import runner
++    parser = argparse.ArgumentParser(description="Summarise stored journal-reproduction runs into per-cell tables")
++    parser.add_argument("--experiment", required=True)
++    parser.add_argument("--run-id", required=True)
++    parsed = parser.parse_args(arguments)
++    run_root = os.path.join(runner.RESULTS_ROOT, parsed.run_id)
++    cells = runner.select_cells(parsed.experiment, None, None)
++    rows = []
++    for cell in cells:
++        rows.append(cell_row(cell, run_root))
++    cells_path = os.path.join(run_root, "metrics", parsed.experiment + "_cells.csv")
++    degeneracy_path = os.path.join(run_root, "metrics", parsed.experiment + "_graph_degeneracy.csv")
++    write_rows(cells_path, rows)
++    write_rows(degeneracy_path, degeneracy_rows(rows))
++    print("wrote", cells_path, "and", degeneracy_path, "for", len(rows), "cells")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/reports/published/scripts/phase2_check_registry_parity.py b/reports/published/scripts/phase2_check_registry_parity.py
+new file mode 100644
+index 0000000..11104da
+--- /dev/null
++++ b/reports/published/scripts/phase2_check_registry_parity.py
+@@ -0,0 +1,45 @@
++import json
++import os
++import sys
++
++import yaml
++
++HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++
++def main():
++    with open(os.path.join(HERE, "PRE_REGISTERED_EXPERIMENTS.yaml"), encoding="utf-8") as handle:
++        document = yaml.safe_load(handle)
++    with open(os.path.join(HERE, "EXPERIMENT_REGISTRY.json"), encoding="utf-8") as handle:
++        expanded = json.load(handle)
++    problems = []
++    if document["registry_version"] != expanded["registry_version"]:
++        problems.append("registry version differs")
++    for experiment in document["experiments"]:
++        declared = document["experiments"][experiment]
++        actual = expanded["summary"].get(experiment)
++        if actual is None:
++            problems.append(experiment + " missing from the expanded registry")
++            continue
++        if declared["cells"] != actual["cells"] or declared["runs"] != actual["runs"]:
++            problems.append(experiment + ": yaml " + str(declared["cells"]) + "/" + str(declared["runs"]) + " vs json " + str(actual["cells"]) + "/" + str(actual["runs"]))
++        stage = None
++        for name in document["execution"]["stages"]:
++            if experiment in document["execution"]["stages"][name]:
++                stage = name
++        if stage != actual["stage"]:
++            problems.append(experiment + ": stage " + str(stage) + " vs " + actual["stage"])
++    if document["totals"] != expanded["summary"]["TOTAL"]:
++        problems.append("totals differ")
++    for label in expanded["label_counts"]:
++        if label not in document["labels"]:
++            problems.append("label not documented: " + label)
++    print("experiments compared:", len(document["experiments"]), "| totals:", document["totals"], "| labels documented:", len(document["labels"]))
++    print("problems:", len(problems))
++    for problem in problems:
++        print("  ", problem)
++    return len(problems)
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/reports/published/scripts/phase2_smoke_evidence.py b/reports/published/scripts/phase2_smoke_evidence.py
+new file mode 100644
+index 0000000..77f2324
+--- /dev/null
++++ b/reports/published/scripts/phase2_smoke_evidence.py
+@@ -0,0 +1,110 @@
++import csv
++import hashlib
++import os
++import shutil
++import sys
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++sys.path.insert(0, ROOT)
++
++import numpy as np
++
++from dtd.journal_config import journal_params
++from dtd.journal_reports import generate_reports
++from experiments.published import registry, runner, summarize
++
++CLEAN = os.path.join(runner.RESULTS_ROOT, "smoke_R2_clean")
++RESUMED = os.path.join(runner.RESULTS_ROOT, "smoke_R2_resumed")
++SAMPLES = os.path.join(runner.RESULTS_ROOT, "phase2_samples")
++SAMPLE_DESIGNS = [
++    ["e1_design_seed0", "journal_raw_beta__variance_gamma", {}, None],
++    ["e2_primary_std_gamma5_seed0", "journal_raw_beta__std_gamma", {"attacker_state": "active"}, {"start": 100, "end": 139, "gamma": 5}],
++    ["e2_primary_variance_gamma5_seed0", "journal_raw_beta__variance_gamma", {"attacker_state": "active"}, {"start": 100, "end": 139, "gamma": 5}],
++    ["e3_crash_variance_gamma50_seed0", "journal_raw_beta__variance_gamma", {"attacker_state": "none"}, {"start": 75, "end": 85, "gamma": 50}],
++    ["e3_crash_std_gamma50_seed0", "journal_raw_beta__std_gamma", {"attacker_state": "none"}, {"start": 75, "end": 85, "gamma": 50}],
++]
++
++
++def file_hash(path):
++    with open(path, "rb") as handle:
++        return hashlib.sha256(handle.read()).hexdigest()
++
++
++def seed_files(run_root):
++    found = {}
++    folder = os.path.join(run_root, "raw_trials")
++    for entry in os.walk(folder):
++        for name in sorted(entry[2]):
++            if name.startswith("seed_"):
++                path = os.path.join(entry[0], name)
++                found[os.path.relpath(path, run_root)] = file_hash(path)
++    return found
++
++
++def write_samples():
++    os.makedirs(SAMPLES, exist_ok=True)
++    rows = []
++    for design in SAMPLE_DESIGNS:
++        generated = generate_reports(journal_params(design[1], design[2]), 0, design[3])
++        path = os.path.join(SAMPLES, design[0] + "_reports.csv")
++        with open(path, "w", newline="") as handle:
++            writer = csv.writer(handle)
++            header = ["round", "truth"]
++            for node in range(generated["reports"].shape[1]):
++                header.append("node_" + str(node))
++            writer.writerow(header)
++            for t in range(generated["reports"].shape[0]):
++                row = [t, repr(float(generated["truth"][t]))]
++                for value in generated["reports"][t]:
++                    row.append(repr(float(value)))
++                writer.writerow(row)
++        rows.append([design[0], design[1], str(design[2]), str(design[3]), str(generated["designated"]), generated["report_hash"], file_hash(path)])
++        print("sample", design[0], "report_hash", generated["report_hash"])
++    with open(os.path.join(SAMPLES, "SAMPLES_MANIFEST.csv"), "w", newline="") as handle:
++        writer = csv.writer(handle)
++        writer.writerow(["sample", "profile", "overrides", "schedule", "designated_attackers", "report_matrix_sha256", "csv_sha256"])
++        for row in rows:
++            writer.writerow(row)
++
++
++def main():
++    for folder in [CLEAN, RESUMED]:
++        if os.path.exists(folder):
++            shutil.rmtree(folder)
++    cells = registry.smoke_cells()
++    options = {"source_hash": runner.source_content_hash(), "trace_seeds": 2}
++    print("source hash", options["source_hash"])
++    runner.write_run_manifest(CLEAN, cells, options["source_hash"])
++    runner.write_run_manifest(RESUMED, cells, options["source_hash"])
++    for cell in cells:
++        clean = runner.run_cell(cell, CLEAN, options)
++        partial = dict(cell)
++        partial["trials"] = max(1, cell["trials"] // 2)
++        first = runner.run_cell(partial, RESUMED, options)
++        second = runner.run_cell(cell, RESUMED, options)
++        print("cell", cell["cell_id"], "clean written", clean["written"], "| resumed: first", first["written"], "then written", second["written"], "skipped", second["skipped"])
++    left = seed_files(CLEAN)
++    right = seed_files(RESUMED)
++    identical = left == right
++    print("seed files clean", len(left), "resumed", len(right), "byte-identical:", identical)
++    rerun_written = 0
++    for cell in cells:
++        rerun_written = rerun_written + runner.run_cell(cell, CLEAN, options)["written"]
++    print("idempotent rerun on the clean directory wrote", rerun_written, "files")
++    rows = []
++    for cell in cells:
++        rows.append(summarize.cell_row(cell, CLEAN))
++    summarize.write_rows(os.path.join(CLEAN, "metrics", "SMOKE_cells.csv"), rows)
++    summarize.write_rows(os.path.join(CLEAN, "metrics", "SMOKE_graph_degeneracy.csv"), summarize.degeneracy_rows(rows))
++    print("summary rows", len(rows), "columns", len(rows[0]))
++    with open(os.path.join(CLEAN, "logs", "timing.csv")) as handle:
++        for line in handle:
++            print("timing", line.strip())
++    write_samples()
++    if not identical or rerun_written != 0:
++        return 1
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/reports/published/scripts/phase2_write_registry.py b/reports/published/scripts/phase2_write_registry.py
+new file mode 100644
+index 0000000..820bae6
+--- /dev/null
++++ b/reports/published/scripts/phase2_write_registry.py
+@@ -0,0 +1,39 @@
++import hashlib
++import json
++import os
++import sys
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++sys.path.insert(0, ROOT)
++
++from experiments.published import registry, runner
++
++TARGET = os.path.join(ROOT, "reports", "published", "EXPERIMENT_REGISTRY.json")
++
++
++def main():
++    cells = registry.all_cells()
++    labels = {}
++    for cell in cells:
++        for label in cell["labels"]:
++            labels[label] = labels.get(label, 0) + 1
++    payload = {}
++    payload["registry_version"] = registry.REGISTRY_VERSION
++    payload["generated_from"] = "experiments/published/registry.py"
++    payload["registry_source_sha256"] = hashlib.sha256(open(os.path.join(ROOT, "experiments", "published", "registry.py"), "rb").read()).hexdigest()
++    payload["journal_source_hash"] = runner.source_content_hash()
++    payload["summary"] = registry.registry_summary(cells)
++    payload["label_counts"] = labels
++    payload["smoke_cells"] = registry.smoke_cells()
++    payload["cells"] = cells
++    with open(TARGET, "w") as handle:
++        json.dump(payload, handle, indent=1, sort_keys=True)
++        handle.write("\n")
++    print("wrote", TARGET)
++    print("summary", json.dumps(payload["summary"], sort_keys=True))
++    print("labels", json.dumps(labels, sort_keys=True))
++    print("journal source hash", payload["journal_source_hash"])
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/published/test_journal_integration.py b/tests/published/test_journal_integration.py
+new file mode 100644
+index 0000000..5e46fc4
+--- /dev/null
++++ b/tests/published/test_journal_integration.py
+@@ -0,0 +1,91 @@
++import numpy as np
++import pytest
++
++from journal_reference import reference_run
++
++from dtd.journal_calibration import calibrate
++from dtd.journal_config import PROFILES, journal_params
++from dtd.journal_engine import run_journal
++from dtd.journal_reports import generate_reports, volatility_factors
++from experiments.published import registry
++
++PINNED_REPORT_HASHES = [
++    ["journal_raw_beta__variance_gamma", {}, None, "b1539e094b38662432918589214474c118f518de0da8132181bb0f35f0ef1363"],
++    ["journal_raw_beta__std_gamma", {"attacker_state": "active"}, {"start": 100, "end": 139, "gamma": 5}, "ab594c1525f425539509018155f02348538f6206fef65ab6d89d64ede6d9deb1"],
++    ["journal_raw_beta__variance_gamma", {"attacker_state": "active"}, {"start": 100, "end": 139, "gamma": 5}, "4478f69af75769d0be00a802869c3dc14c0eed109fb777e2bdd47dcaccd6f628"],
++    ["journal_raw_beta__std_gamma", {"attacker_state": "none"}, {"start": 0, "end": 139, "gamma": 3}, "01533174705c173a693047125813a8f3bf7134d684389c84db8502021f096866"],
++    ["journal_raw_beta__variance_gamma", {"attacker_state": "none"}, {"start": 75, "end": 85, "gamma": 50}, "5e2c3102d13fc00c664cae588c51a69c8d6a801e7e6e54a4538b1675c59a066d"],
++    ["journal_raw_beta__variance_gamma", {"N": 100, "n_attackers": 15}, None, "5891df1715475a349f98acc3c1e3001870ba4de4783ad36acf9030c5a0c5f1f4"],
++    ["journal_raw_beta__variance_gamma", {"n_attackers": 7, "identity_policy": "lowest"}, None, "9a7aa714142df91abb353dd188d9fa6afdeb2b802bcbea89c45b17fe7ffc0696"],
++]
++PINNED_CALIBRATION_N20 = {"sigma_normal": 0.05027744969074446, "mu_d": 0.05808581680810787, "theta": 0.1742574504243236}
++
++
++@pytest.mark.parametrize("case", PINNED_REPORT_HASHES)
++def test_frozen_report_streams(case):
++    generated = generate_reports(journal_params(case[0], case[1]), 0, case[2])
++    assert generated["report_hash"] == case[3]
++
++
++def test_frozen_calibration_values_at_n20():
++    params = calibrate(journal_params("journal_normalized_beta__std_gamma", None))
++    for key in PINNED_CALIBRATION_N20:
++        assert params[key] == pytest.approx(PINNED_CALIBRATION_N20[key], rel=1e-14)
++
++
++def test_every_registered_schedule_hits_exactly_its_rounds():
++    seen = []
++    for cell in registry.all_cells():
++        schedule = cell["schedule"]
++        if schedule is None or str(schedule) in seen:
++            continue
++        seen.append(str(schedule))
++        for mode in ["variance", "std"]:
++            params = journal_params("journal_raw_beta__" + mode + "_gamma", cell["overrides"])
++            factors = volatility_factors(params, schedule)
++            inside = 0
++            for t in range(params["T"]):
++                if schedule["start"] <= t <= schedule["end"]:
++                    inside = inside + 1
++                    if schedule["gamma"] > 1:
++                        assert factors[t] > 1.0
++                else:
++                    assert factors[t] == 1.0
++            assert inside == schedule["end"] - schedule["start"] + 1
++    assert len(seen) >= 17
++
++
++def setting_from(params, method):
++    setting = {}
++    for key in ["beta_mode", "beta_value", "sigma_normal", "calibration_source", "sigma_normal_rounds", "sigma_normal_statistic", "alpha_base", "theta", "theta_policy", "K_aewma", "K_static", "tau", "lambda_rule", "slash_policy", "initial_stake", "trust_average"]:
++        setting[key] = params[key]
++    setting["method"] = method
++    return setting
++
++
++@pytest.mark.parametrize("profile", sorted(PROFILES.keys()))
++@pytest.mark.parametrize("design", ["e1", "e2_primary"])
++def test_published_constants_engine_matches_reference_over_the_full_horizon(profile, design):
++    overrides = {}
++    schedule = None
++    if design == "e2_primary":
++        overrides = {"attacker_state": "active"}
++        schedule = {"start": 100, "end": 139, "gamma": 5}
++    params = calibrate(journal_params(profile, overrides))
++    assert params["K_aewma"] == 1.19 and params["K_static"] == 31.5 and params["sigma_normal"] > 0
++    generated = generate_reports(params, 0, schedule)
++    rows = []
++    for t in range(params["T"]):
++        row = []
++        for value in generated["reports"][t]:
++            row.append(float(value))
++        rows.append(row)
++    for method in ["aewma", "static"]:
++        log = run_journal(generated["reports"], params, method, None)
++        expected = reference_run(rows, setting_from(params, method))
++        for t in range(params["T"]):
++            assert log["alpha"][t] == pytest.approx(expected[t]["alpha"], rel=1e-9)
++            assert list(log["mis_order"][t]) == expected[t]["mis_order"], method + " round " + str(t)
++            assert np.allclose(log["trust"][t], np.asarray(expected[t]["trust"]), rtol=1e-9, atol=1e-12)
++            assert list(log["flagged"][t]) == expected[t]["flagged"]
++            assert np.allclose(log["stake"][t], np.asarray(expected[t]["stake"]), rtol=1e-9, atol=1e-12)
+diff --git a/tests/published/test_journal_metrics.py b/tests/published/test_journal_metrics.py
+new file mode 100644
+index 0000000..180002a
+--- /dev/null
++++ b/tests/published/test_journal_metrics.py
+@@ -0,0 +1,255 @@
++import math
++
++import numpy as np
++import pytest
++
++from dtd.journal_metrics import (
++    baseline_end,
++    detection_accounting,
++    fpr_window,
++    graph_accounting,
++    improvement_from_means,
++    recovery_accounting,
++    restricted_mean_ttd,
++    scoring_windows,
++    summary_stats,
++    t_quantile,
++)
++
++
++def false_matrix(rows, columns):
++    matrix = []
++    for t in range(rows):
++        row = []
++        for node in range(columns):
++            row.append(False)
++        matrix.append(row)
++    return matrix
++
++
++def test_t_quantiles_match_reference_values():
++    assert t_quantile(0.975, 99) == pytest.approx(1.9842169515, abs=1e-6)
++    assert t_quantile(0.975, 49) == pytest.approx(2.0095752344, abs=1e-6)
++    assert t_quantile(0.975, 29) == pytest.approx(2.0452296421, abs=1e-6)
++    assert t_quantile(0.975, 9) == pytest.approx(2.2621571628, abs=1e-6)
++    assert t_quantile(0.975, 3) == pytest.approx(3.1824463053, abs=1e-6)
++    assert t_quantile(0.975, 1) == pytest.approx(12.7062047362, abs=1e-4)
++
++
++def test_summary_stats_by_hand():
++    result = summary_stats([1.0, 2.0, 3.0, 4.0, None])
++    assert result["n"] == 4
++    assert result["n_undefined"] == 1
++    assert result["mean"] == 2.5
++    assert result["sd"] == pytest.approx(math.sqrt(5.0 / 3.0))
++    half = 3.1824463053 * math.sqrt(5.0 / 3.0) / 2.0
++    assert result["ci_low"] == pytest.approx(2.5 - half, abs=1e-6)
++    assert result["ci_high"] == pytest.approx(2.5 + half, abs=1e-6)
++    single = summary_stats([7.0])
++    assert single["mean"] == 7.0
++    assert single["sd"] is None
++    assert summary_stats([None, None])["mean"] is None
++
++
++def test_one_flag_in_seventeen_in_one_of_one_hundred_runs():
++    values = [100.0 / 17.0]
++    for run in range(99):
++        values.append(0.0)
++    result = summary_stats(values)
++    assert result["mean"] == pytest.approx(0.0588235, abs=1e-6)
++    assert result["sd"] == pytest.approx(0.5882353, abs=1e-6)
++    assert result["ci_low"] == pytest.approx(0.0588235 - 1.9842169515 * 0.05882353, abs=1e-6)
++    assert result["ci_high"] == pytest.approx(0.0588235 + 1.9842169515 * 0.05882353, abs=1e-6)
++
++
++def fpr_example():
++    flagged = false_matrix(6, 6)
++    flagged[1][1] = True
++    flagged[2][1] = True
++    flagged[2][2] = True
++    flagged[3][3] = True
++    flagged[4][1] = True
++    flagged[5][4] = True
++    flagged[3][5] = True
++    stake = []
++    current = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
++    for t in range(6):
++        for node in range(6):
++            if flagged[t][node]:
++                current[node] = current[node] * 0.9
++        row = []
++        for value in current:
++            row.append(value)
++        stake.append(row)
++    return {"flagged": flagged, "stake": stake}
++
++
++def test_fpr_window_counts_distinct_nodes_node_rounds_and_fresh_flags():
++    example = fpr_example()
++    result = fpr_window(example["flagged"], example["stake"], [0, 1, 2, 3, 4], 2, 4, 1.0)
++    assert result["denominator"] == 5
++    assert result["ever_count"] == 3
++    assert result["ever_pct"] == pytest.approx(60.0)
++    assert result["end_count"] == 1
++    assert result["end_pct"] == pytest.approx(20.0)
++    assert result["node_round_count"] == 4
++    assert result["node_round_total"] == 15
++    assert result["node_round_pct"] == pytest.approx(100.0 * 4.0 / 15.0)
++    assert result["preexisting_count"] == 1
++    assert result["fresh_count"] == 2
++    assert result["fresh_pct"] == pytest.approx(40.0)
++    assert result["conditional_denominator"] == 4
++    assert result["conditional_pct"] == pytest.approx(50.0)
++    assert result["slashed_nodes_in_window"] == 3
++    assert result["honest_stake_lost_window_pct"] == pytest.approx(100.0 * (0.171 + 0.1 + 0.1) / 5.0)
++    assert result["honest_stake_lost_cumulative_pct"] == pytest.approx(100.0 * (0.271 + 0.1 + 0.1) / 5.0)
++
++
++def test_fpr_window_at_round_zero_has_no_preexisting_flags_and_rejects_reversed_windows():
++    example = fpr_example()
++    result = fpr_window(example["flagged"], example["stake"], [0, 1, 2, 3, 4], 0, 5, 1.0)
++    assert result["preexisting_count"] == 0
++    assert result["ever_count"] == 4
++    assert result["fresh_count"] == 4
++    with pytest.raises(ValueError):
++        fpr_window(example["flagged"], example["stake"], [0, 1], 4, 2, 1.0)
++    empty = fpr_window(example["flagged"], example["stake"], [], 0, 5, 1.0)
++    assert empty["ever_pct"] is None
++
++
++def test_detection_accounting_never_codes_a_preflagged_attacker_as_detected():
++    flagged = false_matrix(6, 9)
++    flagged[3][5] = True
++    flagged[2][6] = True
++    flagged[3][6] = True
++    flagged[0][7] = True
++    flagged[5][7] = True
++    result = detection_accounting(flagged, [5, 6, 7, 8], 3, 6)
++    by_node = {}
++    for record in result["attackers"]:
++        by_node[record["node"]] = record
++    assert by_node[5]["fresh_ttd"] == 1
++    assert by_node[6]["preflag_last"] and not by_node[6]["eligible"]
++    assert by_node[6]["fresh_ttd"] is None
++    assert by_node[6]["detected_any_post"]
++    assert by_node[7]["preflag_any"] and by_node[7]["eligible"]
++    assert by_node[7]["fresh_ttd"] == 3
++    assert by_node[8]["censored"]
++    assert result["attackers_total"] == 4
++    assert result["preflag_any_count"] == 2
++    assert result["preflag_last_count"] == 1
++    assert result["eligible_count"] == 3
++    assert result["detected_fresh_count"] == 2
++    assert result["censored_count"] == 1
++    assert result["detected_any_post_count"] == 3
++    assert result["coverage_all_pct"] == pytest.approx(75.0)
++    assert result["coverage_eligible_pct"] == pytest.approx(200.0 / 3.0)
++    assert result["run_ttd_status"] == "partial_censored"
++    assert result["run_ttd_mean"] is None
++    assert result["run_ttd_mean_detected"] == 2.0
++    assert result["fresh_ttd_values"] == [1, 3]
++    assert result["at_risk_rounds"] == 3
++
++
++def test_detection_status_categories():
++    all_preflagged = false_matrix(4, 3)
++    all_preflagged[1][2] = True
++    all_preflagged[2][2] = True
++    result = detection_accounting(all_preflagged, [2], 2, 4)
++    assert result["run_ttd_status"] == "none_eligible"
++    assert result["run_ttd_mean"] is None
++    assert result["fresh_ttd_values"] == []
++    assert detection_accounting(all_preflagged, [], 2, 4)["run_ttd_status"] == "no_attackers"
++    complete = false_matrix(5, 3)
++    complete[2][1] = True
++    complete[3][2] = True
++    result = detection_accounting(complete, [1, 2], 2, 5)
++    assert result["run_ttd_status"] == "complete"
++    assert result["run_ttd_mean"] == 1.5
++
++
++def test_restricted_mean_counts_censored_attackers():
++    assert restricted_mean_ttd([1, 3], 1, 3) == pytest.approx(1.0 + (2.0 / 3.0) * 2.0)
++    assert restricted_mean_ttd([1, 1, 1], 0, 40) == pytest.approx(1.0)
++    assert restricted_mean_ttd([], 2, 40) == pytest.approx(40.0)
++    assert restricted_mean_ttd([], 0, 40) is None
++
++
++def test_recovery_and_harm_are_separate():
++    node0 = [0.9, 0.9, 0.9, 0.9, 0.3, 0.3, 0.3, 0.85, 0.895, 0.9, 0.9, 0.9]
++    node1 = [0.8, 0.8, 0.8, 0.8, 0.2, 0.2, 0.2, 0.795, 0.7, 0.8, 0.8, 0.8]
++    trust = []
++    flagged = []
++    stake = []
++    current = [1.0, 1.0]
++    for t in range(12):
++        trust.append([node0[t], node1[t]])
++        row = [node0[t] < 0.4, node1[t] < 0.4]
++        flagged.append(row)
++        for node in range(2):
++            if row[node]:
++                current[node] = current[node] * 0.5
++        stake.append([current[0], current[1]])
++    result = recovery_accounting(trust, stake, flagged, [0, 1], 4, 6, 0.01, 1.0)
++    assert result["reference_mean_trust"] == pytest.approx(0.85)
++    assert result["run_recovery"] == 3
++    assert result["run_recovery_sustained3"] == 3
++    assert result["node_recovery_rounds"] == [2, 1]
++    assert result["node_recovery_sustained3"] == [2, 3]
++    assert result["node_recovered_share_pct"]["within_3"] == 100.0
++    assert result["node_never_recovered"] == 0
++    harm = result["harm"]
++    assert harm["min_honest_trust_during_event"] == 0.2
++    assert harm["min_mean_honest_trust_during_event"] == pytest.approx(0.25)
++    assert harm["honest_nodes_flagged_during_event"] == 2
++    assert harm["honest_flag_node_rounds_during_event"] == 6
++    assert harm["max_penalties_per_honest_node_during_event"] == 3
++    assert harm["honest_stake_lost_at_event_end_pct"] == pytest.approx(87.5)
++    assert harm["honest_stake_lost_at_horizon_pct"] == pytest.approx(87.5)
++    assert harm["nodes_trust_recovered_but_stake_not_restored"] == 2
++
++
++def test_graph_accounting_by_hand():
++    log = {}
++    log["N"] = 3
++    log["edges"] = np.array([0, 3, 3, 1])
++    log["mis_size"] = np.array([3, 1, 1, 2])
++    log["mis_members"] = [[0, 1, 2], [0], [2], [0, 1]]
++    log["density"] = np.array([0.0, 1.0, 1.0, 1.0 / 3.0])
++    result = graph_accounting(log, [2], 2, True, 1)
++    assert result["complete_rounds"] == 2
++    assert result["singleton_rounds"] == 2
++    assert result["frac_complete"] == 0.5
++    assert result["first_complete_round"] == 1
++    assert result["first_singleton_round"] == 1
++    assert result["singleton_ids"] == [0, 2]
++    assert result["singleton_attacker_rounds"] == 1
++    assert result["attacker_in_mis_rounds"] == 2
++    assert result["attacker_in_mis_rounds_post_switch"] == 1
++    assert result["node0_designated"] is False
++    assert result["baseline_complete_rounds"] == 1
++    assert result["baseline_graph_degenerate"] is True
++    undefined = graph_accounting(log, [2], 2, True, -1)
++    assert undefined["baseline_graph_degenerate"] is None
++    healthy = graph_accounting(log, [0], 2, True, 0)
++    assert healthy["baseline_graph_degenerate"] is False
++    assert healthy["node0_designated"] is True
++
++
++def test_scoring_windows_and_baseline_rule():
++    windows = scoring_windows({"start": 100, "end": 139, "gamma": 5}, 100, True, 140)
++    assert windows == {"event": [100, 139], "pre_event": [0, 99], "post_switch": [100, 139], "pre_switch": [0, 99], "full_run": [0, 139], "endpoint": [139, 139]}
++    crash = scoring_windows({"start": 75, "end": 85, "gamma": 50}, 140, False, 140)
++    assert crash == {"event": [75, 85], "pre_event": [0, 74], "post_event": [86, 139], "full_run": [0, 139], "endpoint": [139, 139]}
++    calm = scoring_windows(None, 100, True, 140)
++    assert calm == {"post_switch": [100, 139], "pre_switch": [0, 99], "full_run": [0, 139], "endpoint": [139, 139]}
++    assert baseline_end(None, 100, True, 140) == 99
++    assert baseline_end({"start": 0, "end": 139, "gamma": 5}, 100, True, 140) == -1
++    assert baseline_end({"start": 75, "end": 85, "gamma": 50}, 140, False, 140) == 74
++    assert baseline_end({"start": 100, "end": 139, "gamma": 5}, 100, False, 140) == 99
++
++
++def test_improvement_from_means_uses_the_paper_convention():
++    assert improvement_from_means(1.7, 8.5) == pytest.approx(80.0)
++    assert improvement_from_means(None, 8.5) is None
++    assert improvement_from_means(1.0, 0.0) is None
+diff --git a/tests/published/test_journal_registry.py b/tests/published/test_journal_registry.py
+new file mode 100644
+index 0000000..4cc7c16
+--- /dev/null
++++ b/tests/published/test_journal_registry.py
+@@ -0,0 +1,141 @@
++import pytest
++
++from dtd.journal_config import journal_params
++from experiments.published import registry
++
++DIAGNOSTIC = registry.DIAGNOSTIC
++FROZEN_COUNTS = {
++    "E1": [31, 3100],
++    "A29": [3, 90],
++    "E2": [490, 49000],
++    "E3": [50, 5000],
++    "E4": [450, 22500],
++    "E5": [120, 6000],
++    "E6": [27, 2700],
++}
++
++
++@pytest.fixture(scope="module")
++def cells():
++    return registry.all_cells()
++
++
++def test_registry_counts_are_frozen(cells):
++    summary = registry.registry_summary(cells)
++    for experiment in FROZEN_COUNTS:
++        assert summary[experiment]["cells"] == FROZEN_COUNTS[experiment][0], experiment
++        assert summary[experiment]["runs"] == FROZEN_COUNTS[experiment][1], experiment
++    assert summary["TOTAL"] == {"cells": 1171, "runs": 88390}
++    assert registry.REGISTRY_VERSION == 2
++
++
++def test_cell_ids_are_unique_and_stable(cells):
++    seen = []
++    for cell in cells:
++        assert cell["cell_id"] not in seen
++        seen.append(cell["cell_id"])
++    again = registry.all_cells()
++    for position in range(len(cells)):
++        assert again[position]["cell_id"] == cells[position]["cell_id"]
++
++
++def test_every_cell_configuration_validates(cells):
++    for cell in cells:
++        params = journal_params(cell["profile"], cell["overrides"])
++        assert params["T"] == 140
++        if cell["schedule"] is not None:
++            assert 0 <= cell["schedule"]["start"] <= cell["schedule"]["end"] <= 139
++
++
++def test_e2_factorial_is_complete_with_one_primary_cell_per_gamma_and_variant(cells):
++    factorial = {}
++    for cell in cells:
++        if cell["experiment"] != "E2":
++            continue
++        if "PRIMARY-BY-PROVENANCE" not in cell["labels"] and "MANDATORY-ALTERNATIVE" not in cell["labels"]:
++            continue
++        key = str(cell["schedule"]["gamma"]) + "|" + str([cell["schedule"]["start"], cell["schedule"]["end"]]) + "|" + cell["overrides"]["attacker_state"] + "|" + cell["method"] + "|" + cell["beta_mode"] + "|" + cell["gamma_mode"]
++        assert key not in factorial
++        factorial[key] = cell
++    assert len(factorial) == 5 * 3 * 3 * 6
++    primary = 0
++    for key in factorial:
++        cell = factorial[key]
++        is_primary = cell["overrides"]["attacker_state"] == "active" and cell["schedule"]["start"] == 100 and cell["schedule"]["end"] == 139
++        assert ("PRIMARY-BY-PROVENANCE" in cell["labels"]) == is_primary
++        if is_primary:
++            primary = primary + 1
++        assert cell["primary_window"] == "event"
++    assert primary == 5 * 6
++
++
++def test_textual_anchor_and_cross_reading_labels(cells):
++    anchors = {"E2": "std", "E3": "variance", "E4": "std", "E5": "std"}
++    for cell in cells:
++        if cell["experiment"] in anchors and cell["schedule"] is not None:
++            if cell["gamma_mode"] == anchors[cell["experiment"]]:
++                assert "TEXTUAL-ANCHOR" in cell["labels"]
++                assert "CROSS-READING" not in cell["labels"]
++            else:
++                assert "CROSS-READING" in cell["labels"]
++
++
++def test_diagnostics_are_never_primary(cells):
++    found = 0
++    for cell in cells:
++        overrides = cell["overrides"]
++        is_diagnostic_setting = overrides.get("theta_multiplier", 3.0) != 3.0 or overrides.get("theta_policy", "shared") != "shared" or cell["method"] == "static_time_averaged"
++        if is_diagnostic_setting:
++            found = found + 1
++            assert DIAGNOSTIC in cell["labels"], cell["cell_id"]
++            assert "PRIMARY-BY-PROVENANCE" not in cell["labels"]
++    assert found == 156
++
++
++def test_static_cells_mark_beta_as_not_applicable(cells):
++    for cell in cells:
++        if cell["method"] != "aewma":
++            assert not cell["beta_applicable"]
++            assert cell["beta_mode"] == "raw"
++        if cell["schedule"] is None:
++            assert not cell["gamma_applicable"]
++
++
++def test_identity_stress_and_named_audit_are_registered(cells):
++    lowest = []
++    for cell in cells:
++        if cell["overrides"].get("identity_policy") == "lowest":
++            lowest.append(cell["experiment"])
++    for experiment in ["E1", "E2", "E6"]:
++        assert experiment in lowest
++    named = []
++    for cell in cells:
++        if "AUDIT-A29-NAMED" in cell["labels"]:
++            named.append(cell)
++    assert len(named) == 1
++    assert named[0]["audit_exact"]
++    assert named[0]["method"] == "aewma"
++    assert named[0]["beta_mode"] == "raw"
++    assert named[0]["trials"] == 30
++
++
++def test_e5_attacker_counts(cells):
++    counts = {}
++    for cell in cells:
++        if cell["experiment"] == "E5":
++            key = str(cell["overrides"]["N"]) + ":" + str(cell["overrides"]["n_attackers"])
++            counts[key] = cell["labels"]
++    for key in ["10:2", "20:3", "50:8", "100:15"]:
++        assert "PRIMARY-BY-PROVENANCE" in counts[key]
++    assert "SENSITIVITY" in counts["10:1"]
++    assert "SENSITIVITY" in counts["50:7"]
++    assert "EXTENSION" in counts["40:6"]
++    assert "EXTENSION" in counts["60:9"]
++
++
++def test_stages_gate_the_experiments(cells):
++    for cell in cells:
++        assert cell["stage"] == registry.STAGES[cell["experiment"]]
++    for cell in registry.smoke_cells():
++        assert cell["stage"] == "smoke"
++        assert cell["seed_start"] >= 90000
+diff --git a/tests/published/test_journal_runner.py b/tests/published/test_journal_runner.py
+new file mode 100644
+index 0000000..112d5b4
+--- /dev/null
++++ b/tests/published/test_journal_runner.py
+@@ -0,0 +1,239 @@
++import json
++import os
++
++import pytest
++
++from experiments.published import registry, runner, summarize
++
++
++def tiny_cell(name, overrides, schedule, primary_window, recovery, method, beta_mode, gamma_mode, trials):
++    spec = registry.spec_base("SMOKE", ["SMOKE - NON-HEADLINE", name], method, beta_mode, gamma_mode, overrides, schedule, primary_window, "unit test cell " + name)
++    spec["trials"] = trials
++    spec["seed_start"] = 90000
++    spec["recovery"] = recovery
++    spec["store_curves"] = True
++    return registry.make_cell(spec)
++
++
++def attack_cell(method, beta_mode, gamma_mode, trials):
++    overrides = {"N": 8, "n_attackers": 2, "T": 30, "first_malicious_round": 20, "attacker_state": "active"}
++    return tiny_cell("attack", overrides, {"start": 10, "end": 25, "gamma": 4}, "event", None, method, beta_mode, gamma_mode, trials)
++
++
++def options():
++    return {"source_hash": runner.source_content_hash(), "trace_seeds": 2}
++
++
++def seed_files(run_root, cell):
++    folder = os.path.join(run_root, "raw_trials", cell["experiment"], cell["cell_id"])
++    names = []
++    for name in sorted(os.listdir(folder)):
++        if name.startswith("seed_"):
++            names.append(name)
++    return names
++
++
++def read_bytes(path):
++    with open(path, "rb") as handle:
++        return handle.read()
++
++
++def test_clean_and_resumed_runs_are_identical(tmp_path):
++    cell = attack_cell("aewma", "normalized", "std", 6)
++    clean = str(tmp_path / "clean")
++    resumed = str(tmp_path / "resumed")
++    runner.run_cell(cell, clean, options())
++    partial = dict(cell)
++    partial["trials"] = 2
++    first = runner.run_cell(partial, resumed, options())
++    second = runner.run_cell(cell, resumed, options())
++    assert first["written"] == 2
++    assert second["written"] == 4
++    assert second["skipped"] == 2
++    assert seed_files(clean, cell) == seed_files(resumed, cell)
++    for name in seed_files(clean, cell):
++        left = os.path.join(clean, "raw_trials", "SMOKE", cell["cell_id"], name)
++        right = os.path.join(resumed, "raw_trials", "SMOKE", cell["cell_id"], name)
++        assert read_bytes(left) == read_bytes(right)
++
++
++def test_rerun_is_idempotent_and_leaves_files_untouched(tmp_path):
++    cell = attack_cell("static", "raw", "std", 3)
++    root = str(tmp_path / "run")
++    runner.run_cell(cell, root, options())
++    stamps = {}
++    for name in seed_files(root, cell):
++        path = os.path.join(root, "raw_trials", "SMOKE", cell["cell_id"], name)
++        stamps[name] = os.stat(path).st_mtime_ns
++    again = runner.run_cell(cell, root, options())
++    assert again["written"] == 0
++    assert again["skipped"] == 3
++    for name in stamps:
++        path = os.path.join(root, "raw_trials", "SMOKE", cell["cell_id"], name)
++        assert os.stat(path).st_mtime_ns == stamps[name]
++    leftovers = []
++    for entry in os.walk(root):
++        for name in entry[2]:
++            if ".tmp-" in name:
++                leftovers.append(name)
++    assert leftovers == []
++
++
++def test_existing_results_with_a_different_key_are_never_overwritten(tmp_path):
++    cell = attack_cell("aewma", "raw", "std", 2)
++    root = str(tmp_path / "run")
++    runner.run_cell(cell, root, options())
++    path = runner.seed_path(root, cell, 90001)
++    record = runner.read_json(path)
++    record["provenance"]["key"]["source_hash"] = "0" * 64
++    runner.write_atomic(path, record)
++    before = read_bytes(path)
++    with pytest.raises(ValueError):
++        runner.run_cell(cell, root, options())
++    assert read_bytes(path) == before
++    other = {"source_hash": "f" * 64, "trace_seeds": 0}
++    with pytest.raises(ValueError):
++        runner.run_cell(cell, root, other)
++
++
++def test_records_separate_schedule_from_scoring_windows_and_count_groups(tmp_path):
++    cell = attack_cell("aewma", "raw", "std", 1)
++    root = str(tmp_path / "run")
++    runner.run_cell(cell, root, options())
++    record = runner.read_json(runner.seed_path(root, cell, 90000))
++    assert record["provenance"]["schedule"] == {"start": 10, "end": 25, "gamma": 4}
++    assert record["scoring_windows"] == {"event": [10, 25], "pre_event": [0, 9], "post_event": [26, 29], "post_switch": [20, 29], "pre_switch": [0, 19], "full_run": [0, 29], "endpoint": [29, 29]}
++    for name in record["scoring_windows"]:
++        assert record["fpr"][name]["denominator"] == 6
++    groups = record["groups"]
++    assert groups["designated"] == [6, 7]
++    assert groups["truly_malicious_count"] == 2
++    assert groups["honestly_behaving_count"] == 6
++    assert groups["honest_counted_count"] == 6
++    assert record["detection"]["attackers_total"] == 2
++    assert record["baseline_last_round"] == 9
++    assert record["graph"]["baseline_last_round"] == 9
++    assert record["parameters"]["alpha_role"] == "applied"
++    key = record["provenance"]["key"]
++    for field in ["registry_version", "cell_id", "config_hash", "source_hash", "pdf_sha256", "code_version"]:
++        assert field in key
++    for field in ["seed", "report_hash", "calibration", "labels", "beta_mode", "gamma_mode", "git_commit_at_run"]:
++        assert field in record["provenance"]
++
++
++def test_dormant_and_none_states_and_static_alpha_label(tmp_path):
++    root = str(tmp_path / "run")
++    dormant = tiny_cell("dormant", {"N": 8, "n_attackers": 2, "T": 30, "first_malicious_round": 20, "attacker_state": "dormant"}, {"start": 10, "end": 25, "gamma": 4}, "event", None, "static", "raw", "std", 1)
++    calm = tiny_cell("none", {"N": 8, "n_attackers": 2, "T": 30, "first_malicious_round": 20, "attacker_state": "none"}, {"start": 10, "end": 25, "gamma": 4}, "event", None, "static", "raw", "std", 1)
++    runner.run_cell(dormant, root, options())
++    runner.run_cell(calm, root, options())
++    first = runner.read_json(runner.seed_path(root, dormant, 90000))
++    second = runner.read_json(runner.seed_path(root, calm, 90000))
++    assert first["groups"]["designated_count"] == 2
++    assert first["groups"]["truly_malicious_count"] == 0
++    assert first["groups"]["designated_but_dormant_count"] == 2
++    assert first["groups"]["honest_counted_count"] == 6
++    assert first["detection"] is None
++    assert second["groups"]["honest_counted_count"] == 8
++    assert second["fpr"]["event"]["denominator"] == 8
++    assert first["parameters"]["alpha_role"] == "diagnostic_not_applied"
++
++
++def test_summary_rows_and_paired_comparison(tmp_path):
++    root = str(tmp_path / "run")
++    aewma = attack_cell("aewma", "raw", "std", 4)
++    static = attack_cell("static", "raw", "std", 4)
++    runner.run_cell(aewma, root, options())
++    runner.run_cell(static, root, options())
++    row = summarize.cell_row(aewma, root)
++    for column in ["experiment", "cell_id", "run_label", "beta_mode", "gamma_mode", "attacker_state", "event_start", "event_end", "fpr_window_start", "fpr_window_end", "theta_policy", "theta_multiplier", "identity_policy", "first_malicious_round", "attack_noise", "method", "mis_solver", "config_hash", "pdf_sha256", "source_hash", "baseline_graph_degenerate_runs", "frac_rounds_singleton_mis_mean", "singleton_ids_runs", "node0_designated_runs"]:
++        assert column in row, column
++    assert row["trials_found"] == 4
++    assert row["fpr_window_start"] == 10
++    assert row["fpr_window_end"] == 25
++    loaded = summarize.load_cell_records(root, aewma)["records"]
++    expected = 0.0
++    for record in loaded:
++        expected = expected + record["fpr"]["event"]["ever_pct"]
++    assert row["fpr_event_ever_pct_mean"] == pytest.approx(expected / 4.0)
++    assert row["fpr_event_total_denominator"] == 24
++    paired = summarize.paired_comparison(loaded, summarize.load_cell_records(root, static)["records"], ["fpr", "event", "ever_pct"])
++    assert paired["pairs"] == 4
++    other_cell = tiny_cell("other", {"N": 8, "n_attackers": 2, "T": 30, "first_malicious_round": 20, "attacker_state": "active"}, {"start": 12, "end": 25, "gamma": 4}, "event", None, "static", "raw", "std", 4)
++    runner.run_cell(other_cell, root, options())
++    with pytest.raises(ValueError):
++        summarize.paired_comparison(loaded, summarize.load_cell_records(root, other_cell)["records"], ["fpr", "event", "ever_pct"])
++
++
++def test_graph_degeneracy_table_has_the_required_columns(tmp_path):
++    root = str(tmp_path / "run")
++    static = attack_cell("static", "raw", "std", 2)
++    runner.run_cell(static, root, options())
++    rows = summarize.degeneracy_rows([summarize.cell_row(static, root)])
++    assert len(rows) == 1
++    for column in summarize.DEGENERACY_COLUMNS:
++        assert column in rows[0]
++    assert rows[0]["baseline_graph_degenerate_defined_runs"] == 2
++    assert rows[0]["total_preflag_any_count"] is not None
++
++
++def test_recovery_cell_and_trace_files(tmp_path):
++    root = str(tmp_path / "run")
++    crash = tiny_cell("crash", {"N": 8, "n_attackers": 2, "T": 30, "first_malicious_round": 30, "attacker_state": "none"}, {"start": 10, "end": 15, "gamma": 50}, "event", {"start": 10, "end": 15, "epsilon": 0.01}, "aewma", "raw", "variance", 3)
++    runner.run_cell(crash, root, options())
++    record = runner.read_json(runner.seed_path(root, crash, 90000))
++    assert record["recovery"]["reference_round"] == 9
++    assert "harm" in record["recovery"]
++    assert len(record["trace"]["honest_mean_trust"]) == 30
++    traces = os.listdir(os.path.join(root, "traces", "SMOKE", crash["cell_id"]))
++    assert sorted(traces) == ["seed_090000.json.gz", "seed_090001.json.gz"]
++    trace = runner.read_json(runner.trace_path(root, crash, 90000))
++    assert len(trace["reports"]) == 30
++    assert trace["log"]["alpha_role"] == "applied"
++    row = summarize.cell_row(crash, root)
++    assert "harm_honest_stake_lost_at_horizon_pct_mean" in row
++    assert "mean_trajectory_recovery" in row
++
++
++def test_traces_are_kept_only_for_primary_audit_and_smoke_cells():
++    e2_alternative = None
++    e2_primary = None
++    for cell in registry.e2_cells():
++        if "MANDATORY-ALTERNATIVE" in cell["labels"] and e2_alternative is None:
++            e2_alternative = cell
++        if "PRIMARY-BY-PROVENANCE" in cell["labels"] and e2_primary is None:
++            e2_primary = cell
++    assert runner.traced_seeds(e2_alternative, 2) == 0
++    assert runner.traced_seeds(e2_primary, 2) == 2
++    assert runner.traced_seeds(registry.a29_cells()[0], 2) == 2
++
++
++def test_gzip_records_are_deterministic(tmp_path):
++    first = str(tmp_path / "a.json.gz")
++    second = str(tmp_path / "b.json.gz")
++    runner.write_atomic(first, {"x": [1, 2, 3], "y": "z"})
++    runner.write_atomic(second, {"y": "z", "x": [1, 2, 3]})
++    assert read_bytes(first) == read_bytes(second)
++    assert runner.read_json(first) == {"x": [1, 2, 3], "y": "z"}
++
++
++def test_interlock_refuses_unapproved_stages(tmp_path, monkeypatch):
++    e1 = registry.e1_cells()[0]
++    with pytest.raises(PermissionError):
++        runner.require_approval(e1, {"approved_stages": []})
++    runner.require_approval(e1, {"approved_stages": ["phase3"]})
++    approvals = tmp_path / "approvals.json"
++    approvals.write_text(json.dumps({"approved_stages": []}))
++    monkeypatch.setattr(runner, "APPROVALS_PATH", str(approvals))
++    with pytest.raises(PermissionError):
++        runner.run_cell(e1, str(tmp_path / "never"), options())
++    assert not os.path.exists(str(tmp_path / "never"))
++    with pytest.raises(PermissionError):
++        runner.main(["--experiment", "E2", "--run-id", "never_" + str(os.getpid()), "--limit-cells", "1"])
++    assert not os.path.exists(os.path.join(runner.RESULTS_ROOT, "never_" + str(os.getpid())))
++
++
++def test_repository_approvals_file_approves_nothing_yet():
++    with open(runner.APPROVALS_PATH) as handle:
++        approvals = json.load(handle)
++    assert approvals["approved_stages"] == []
+diff --git a/tests/published/test_journal_validation.py b/tests/published/test_journal_validation.py
+new file mode 100644
+index 0000000..951cf11
+--- /dev/null
++++ b/tests/published/test_journal_validation.py
+@@ -0,0 +1,128 @@
++import math
++
++import numpy as np
++import pytest
++
++from dtd.journal_calibration import calibrate
++from dtd.journal_config import journal_params
++from dtd.journal_engine import resolve_options, run_journal
++from dtd.journal_reports import generate_reports, validate_schedule, volatility_factors
++
++RAW_STD = "journal_raw_beta__std_gamma"
++
++
++def calibrated(overrides):
++    return calibrate(journal_params(RAW_STD, overrides))
++
++
++def test_reports_must_match_the_horizon_exactly():
++    params = calibrated({"T": 20, "first_malicious_round": 15})
++    reports = generate_reports(params, 0, None)["reports"]
++    with pytest.raises(ValueError):
++        run_journal(reports[:19], params, "aewma", None)
++    with pytest.raises(ValueError):
++        run_journal(np.vstack([reports, reports[:1]]), params, "aewma", None)
++
++
++def test_reports_must_be_two_dimensional_and_finite():
++    params = calibrated({"T": 20, "first_malicious_round": 15})
++    reports = generate_reports(params, 0, None)["reports"]
++    with pytest.raises(ValueError):
++        run_journal(reports[0], params, "aewma", None)
++    with pytest.raises(ValueError):
++        run_journal(reports[None, :, :], params, "aewma", None)
++    for bad in [np.nan, np.inf, -np.inf]:
++        broken = np.array(reports)
++        broken[7, 3] = bad
++        with pytest.raises(ValueError):
++            run_journal(broken, params, "static", None)
++
++
++@pytest.mark.parametrize("schedule", [
++    {"start": 10, "end": 5, "gamma": 2},
++    {"start": -1, "end": 5, "gamma": 2},
++    {"start": 130, "end": 140, "gamma": 2},
++    {"start": 0, "end": 5, "gamma": 0},
++    {"start": 0, "end": 5, "gamma": -3},
++    {"start": 0, "end": 5, "gamma": float("nan")},
++    {"start": 0, "end": 5, "gamma": float("inf")},
++    {"start": 0, "end": 5, "gamma": "5"},
++    {"start": 0, "end": 5, "gamma": True},
++    {"start": 0.0, "end": 5, "gamma": 2},
++    {"start": 0, "end": 5},
++    {"start": 0, "end": 5, "gamma": 2, "rounds": 3},
++    [0, 5, 2],
++])
++def test_invalid_volatility_schedules_are_rejected(schedule):
++    params = journal_params(RAW_STD, None)
++    with pytest.raises(ValueError):
++        validate_schedule(params, schedule)
++    with pytest.raises(ValueError):
++        generate_reports(params, 0, schedule)
++
++
++def test_schedule_endpoints_are_both_included():
++    params = journal_params(RAW_STD, None)
++    factors = volatility_factors(params, {"start": 100, "end": 139, "gamma": 5})
++    assert factors[99] == 1.0
++    assert factors[100] == 5.0
++    assert factors[139] == 5.0
++    assert int(np.sum(factors == 5.0)) == 40
++    single = volatility_factors(params, {"start": 0, "end": 0, "gamma": 4})
++    assert single[0] == 4.0
++    assert single[1] == 1.0
++    variance = volatility_factors(journal_params("journal_raw_beta__variance_gamma", None), {"start": 75, "end": 85, "gamma": 50})
++    assert int(np.sum(variance > 1.0)) == 11
++    assert variance[75] == pytest.approx(math.sqrt(50.0))
++    assert variance[85] == pytest.approx(math.sqrt(50.0))
++    assert variance[74] == 1.0
++    assert variance[86] == 1.0
++
++
++def test_identity_stream_does_not_disturb_honest_noise_or_truth():
++    highest = generate_reports(journal_params(RAW_STD, {"identity_policy": "highest"}), 12, None)
++    lowest = generate_reports(journal_params(RAW_STD, {"identity_policy": "lowest"}), 12, None)
++    shuffled = generate_reports(journal_params(RAW_STD, {"identity_policy": "random"}), 12, None)
++    assert np.array_equal(highest["truth"], lowest["truth"])
++    assert np.array_equal(highest["truth"], shuffled["truth"])
++    for node in range(3, 17):
++        assert np.array_equal(highest["reports"][:, node], lowest["reports"][:, node])
++    for node in range(20):
++        if node not in shuffled["designated"] and node not in highest["designated"]:
++            assert np.array_equal(highest["reports"][:, node], shuffled["reports"][:, node])
++
++
++def test_partial_options_are_merged_and_unknown_options_rejected():
++    assert resolve_options(None) == {"keep_weights": False, "audit_exact": False}
++    assert resolve_options({"audit_exact": True}) == {"keep_weights": False, "audit_exact": True}
++    with pytest.raises(ValueError):
++        resolve_options({"keep_weight": True})
++    with pytest.raises(ValueError):
++        resolve_options({"audit_exact": 1})
++    params = calibrated({"T": 12, "first_malicious_round": 10})
++    reports = generate_reports(params, 0, None)["reports"]
++    log = run_journal(reports, params, "static", {"keep_weights": True})
++    assert log["weights"].shape == (12, 20, 20)
++    assert "exact_size" not in log
++
++
++def test_static_alpha_is_labelled_diagnostic_not_applied():
++    params = calibrated({"T": 12, "first_malicious_round": 10})
++    reports = generate_reports(params, 0, None)["reports"]
++    assert run_journal(reports, params, "aewma", None)["alpha_role"] == "applied"
++    assert run_journal(reports, params, "static", None)["alpha_role"] == "diagnostic_not_applied"
++    assert run_journal(reports, params, "static_time_averaged", None)["alpha_role"] == "diagnostic_not_applied"
++
++
++@pytest.mark.parametrize("method", ["aewma", "static", "static_time_averaged"])
++def test_no_future_data_every_logged_field_is_causal(method):
++    params = calibrate(journal_params("journal_normalized_beta__std_gamma", {"T": 30, "first_malicious_round": 20, "calibration_source": "trial_prefix"}))
++    reports = generate_reports(params, 4, {"start": 10, "end": 14, "gamma": 3})["reports"]
++    changed = np.array(reports)
++    changed[18:] = changed[18:] + np.linspace(0.0, 5.0, 20)
++    first = run_journal(reports, params, method, {"keep_weights": True})
++    second = run_journal(changed, params, method, {"keep_weights": True})
++    for key in ["sigma", "sigma_normal", "beta_effective", "beta_star", "alpha", "theta", "edges", "density", "mis_size", "consensus", "averages", "trust", "flagged", "penalty", "stake", "weights"]:
++        assert np.array_equal(first[key][:18], second[key][:18]), key
++    assert first["mis_order"][:18] == second["mis_order"][:18]
++    assert not np.array_equal(first["weights"][18:], second["weights"][18:])

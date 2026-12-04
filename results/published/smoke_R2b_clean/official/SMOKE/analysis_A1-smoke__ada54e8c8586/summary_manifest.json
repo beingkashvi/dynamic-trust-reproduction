@@ -1,0 +1,51 @@
+{
+ "analysis_files": {
+  "dtd/journal_metrics.py": "88cfc575482e00118b8244457393021f9f77b0c5a8b7d4a535b5fe591e2bf38b",
+  "dtd/metrics.py": "0673092eaca1c5264cc0f1ea1aea9c713f488966e339152b78a281ed4ae7eec5",
+  "experiments/published/comparisons.py": "6421cdc5301dec91479ed5d212fac06ef12244e60bcdf2bb1bfb3f11771ae60f",
+  "experiments/published/summarize.py": "451d49c5cc2f5526ca1856a2a0eaa3632f0a92e55d623309786be05fc0b84bce",
+  "experiments/published/validate_results.py": "d9332bd1d9c73e4c129da5b4d919dd6819d75ead4c0578f6b83264f8124b4fbe"
+ },
+ "analysis_hash": "ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e",
+ "analysis_metadata": null,
+ "analysis_version": "A1-smoke",
+ "cells": 6,
+ "changes_from_baseline": [],
+ "experiment": "SMOKE",
+ "generation_context": {
+  "git": {
+   "commit": "bb0d94cefbc0dcb49edeb09de1d447b4b875fc89",
+   "dirty": true
+  },
+  "numpy": "2.5.4",
+  "python": "3.13.5"
+ },
+ "input_digest": "1f6f1c756dcc9e40e98b945f535fe7af6228df261f0601741acf4d7e5e0fd29d",
+ "input_records": 41,
+ "notes": [
+  "baseline_graph_degenerate is a conservative sentinel (any complete graph or singleton consensus set before the first perturbation), not proof of unsound consensus",
+  "secondary scoring windows are within-run sensitivities on the same report streams, not additional Monte Carlo runs"
+ ],
+ "pdf_file_verified": true,
+ "pdf_sha256": "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de",
+ "raw_source_hash": "563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839",
+ "registry_sha256": "0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c",
+ "registry_version": 2,
+ "registry_yaml_sha256": "2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc",
+ "relation_to_frozen_baseline": "frozen_baseline",
+ "run_id": "smoke_R2b_clean",
+ "status": "OFFICIAL \u2014 VALIDATED COMPLETE",
+ "tables": {
+  "SMOKE_cells.csv": "eb58f7e47f594b9e6a48dccc8ac05149bf15a937f84f0800b0a3ca9c2830dea4",
+  "SMOKE_graph_degeneracy.csv": "b80c08e9ec3d90b12a8f8b457660ab3e3ab6186d1ff23b2db354cb39a9a332dc",
+  "SMOKE_paired_fpr.csv": "0c7465c7224645b052798fee8a77cb27e05eccd065bfc03a9acd9bb2f9c11994",
+  "SMOKE_scoring_windows.csv": "c58590bfb964ffc0c820c978fba285ee9b9db2e4d935e8bc6685baee62253a6d"
+ },
+ "validation": {
+  "outcome": "PASS",
+  "records_validated": 41,
+  "registered_cells_present": 6,
+  "replay_seeds_per_cell": 1,
+  "seeds_replayed": 6
+ }
+}

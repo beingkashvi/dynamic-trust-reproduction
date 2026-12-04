@@ -1,0 +1,5 @@
+commit b5bbcd31fe4cc22daea88ec5a56d76b4adf37376
+git status --short (empty means clean):
+end
+after checks, still at b5bbcd31fe4cc22daea88ec5a56d76b4adf37376:
+end

@@ -1,0 +1,13 @@
+mutation,file,caught,pytest
+none (clean copy),,False,74 passed in 8.30s
+population sigma replaced by sample sigma,dtd/core.py,True,1 failed in 0.58s
+alpha ignores sigma,dtd/core.py,True,"1 failed, 1 passed in 0.55s"
+AEWMA weights swapped,dtd/core.py,True,"1 failed, 3 passed in 0.88s"
+conflict uses > instead of >=,dtd/core.py,True,"1 failed, 6 passed in 0.82s"
+literal Eq. 1 divides by |C| - 1,dtd/core.py,True,"1 failed, 26 passed in 4.10s"
+flag on S <= tau,dtd/simulation.py,True,"1 failed, 39 passed in 6.59s"
+exact MIS prunes too hard,dtd/mis.py,True,"1 failed, 16 passed in 1.06s"
+detection delay off by one,dtd/metrics.py,True,"1 failed, 44 passed in 5.73s"
+node-round FPR ignores absence,dtd/metrics.py,True,"1 failed, 49 passed in 5.96s"
+penalty ignores lambda,dtd/core.py,True,"1 failed, 9 passed in 0.78s"
+consensus uses mean instead of median,dtd/core.py,True,"1 failed, 37 passed in 5.56s"

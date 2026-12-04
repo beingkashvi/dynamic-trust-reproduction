@@ -1,0 +1,8 @@
+wrote /Users/kashvi/Desktop/dtd/results/published/phase1_diagnostics/pre_attack_graph_summary.csv 25 rows
+wrote /Users/kashvi/Desktop/dtd/results/published/phase1_diagnostics/pre_attack_graph_trace_seed0.csv 500 rows
+wrote /Users/kashvi/Desktop/dtd/results/published/phase1_diagnostics/pre_attack_graph_density.png
+static, shared theta (assumption A-04) | first round density >= 0.99: 6 | |C| r0,r1,r2,r5,r99: 19 14 12 2 1 | C at r99: 0 | honest ever flagged: 0 | attackers ever flagged: 0
+static, K-scaled theta | first round density >= 0.99: 91 | |C| r0,r1,r2,r5,r99: 20 20 20 20 1 | C at r99: 0 | honest ever flagged: 0 | attackers ever flagged: 0
+static, elapsed-rounds-scaled theta | first round density >= 0.99: None | |C| r0,r1,r2,r5,r99: 19 20 20 20 20 | C at r99: 0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19 | honest ever flagged: 0 | attackers ever flagged: 0
+AEWMA, raw beta, shared theta | first round density >= 0.99: None | |C| r0,r1,r2,r5,r99: 19 19 20 19 18 | C at r99: 0;1;2;3;5;6;7;8;9;10;11;13;14;15;16;17;18;19 | honest ever flagged: 0 | attackers ever flagged: 0
+AEWMA, normalized beta, shared theta | first round density >= 0.99: None | |C| r0,r1,r2,r5,r99: 20 20 20 20 20 | C at r99: 0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19 | honest ever flagged: 0 | attackers ever flagged: 0

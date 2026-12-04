@@ -1,0 +1,20 @@
+written /Users/kashvi/Desktop/dtd/results/published/journal_R2/official/E1/analysis_A1__ba3f93a4a343
+validated records: 3100 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+      105.21 real       100.79 user         0.97 sys
+            56172544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               47559  page reclaims
+                5915  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3893  voluntary context switches
+               20477  involuntary context switches
+       1539417639450  instructions retired
+        342596192399  cycles elapsed
+            62625112  peak memory footprint

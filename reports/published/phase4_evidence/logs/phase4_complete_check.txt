@@ -1,0 +1,12 @@
+current source hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+E3 cells 50 records 5000 traces 12
+E4 cells 450 records 22500 traces 0
+TOTAL cells 500 records 27500 expected 500 and 27500
+source_hash in records {'563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839': 27500}
+git_commit_at_run {'1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450': 27500}
+git_dirty_at_run {'False': 27500}
+temporary files 0
+experiments on disk ['.DS_Store', 'E3', 'E4']
+top level of run folder ['.DS_Store', 'logs', 'manifests', 'raw_trials', 'traces']
+problems 0
+raw snapshot files 28015 digest 0f97576add9deda2e62b32e79e67449fe724b1fdf4e00c3dc69d3e06acb79a55

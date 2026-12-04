@@ -1,0 +1,6 @@
+N 20 aewma reference s/run 0.079 fast s/run 0.021 speed-up 3.7
+N 20 static reference s/run 0.078 fast s/run 0.021 speed-up 3.8
+N 50 aewma reference s/run 0.744 fast s/run 0.04 speed-up 18.4
+N 50 static reference s/run 0.734 fast s/run 0.037 speed-up 19.8
+N 100 aewma reference s/run 5.061 fast s/run 0.081 speed-up 62.3
+N 100 static reference s/run 5.043 fast s/run 0.072 speed-up 69.6

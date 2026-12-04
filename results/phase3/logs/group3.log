@@ -1,0 +1,65 @@
+
+== A11 / variance_normalized == Paper-favourable reading: A1 + A2 combined; no other change
+   K: 0.2089  theta: 0.066  mu: 0.02201
+A11 / variance_normalized / e1_whitewashing : 100 runs, 0 already in A11_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 0.8 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 1.5 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 2.3 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 3.1 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 3.9 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 4.6 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 5.4 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 6.2 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 7.0 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 7.7 )
+A11 / variance_normalized / e1_whitewashing finished in 7.7 s
+A11 / variance_normalized / e2_fpr_volatility : 500 runs, 0 already in A11_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 4.1 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 8.1 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 12.2 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 16.4 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 20.5 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 24.6 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 28.8 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 33.2 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 37.2 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 41.5 )
+A11 / variance_normalized / e2_fpr_volatility finished in 41.5 s
+A11 / variance_normalized / e3_flash_crash : 60 runs, 0 already in A11_e3_flash_crash.csv
+  progress 10 %  ( 6 of 60 , skipped 0 , elapsed s 0.4 )
+  progress 20 %  ( 12 of 60 , skipped 0 , elapsed s 0.8 )
+  progress 30 %  ( 18 of 60 , skipped 0 , elapsed s 1.2 )
+  progress 40 %  ( 24 of 60 , skipped 0 , elapsed s 1.6 )
+  progress 50 %  ( 30 of 60 , skipped 0 , elapsed s 2.1 )
+  progress 60 %  ( 36 of 60 , skipped 0 , elapsed s 2.5 )
+  progress 70 %  ( 42 of 60 , skipped 0 , elapsed s 2.9 )
+  progress 80 %  ( 48 of 60 , skipped 0 , elapsed s 3.4 )
+  progress 90 %  ( 54 of 60 , skipped 0 , elapsed s 3.8 )
+  progress 100 %  ( 60 of 60 , skipped 0 , elapsed s 4.3 )
+A11 / variance_normalized / e3_flash_crash finished in 4.3 s
+A11 / variance_normalized / e4_beta_sensitivity : 1000 runs, 0 already in A11_e4_beta_sensitivity.csv
+  progress 10 %  ( 100 of 1000 , skipped 0 , elapsed s 8.1 )
+  progress 20 %  ( 200 of 1000 , skipped 0 , elapsed s 16.2 )
+  progress 30 %  ( 300 of 1000 , skipped 0 , elapsed s 24.4 )
+  progress 40 %  ( 400 of 1000 , skipped 0 , elapsed s 32.9 )
+  progress 50 %  ( 500 of 1000 , skipped 0 , elapsed s 41.4 )
+  progress 60 %  ( 600 of 1000 , skipped 0 , elapsed s 50.0 )
+  progress 70 %  ( 700 of 1000 , skipped 0 , elapsed s 60.4 )
+  progress 80 %  ( 800 of 1000 , skipped 0 , elapsed s 71.5 )
+  progress 90 %  ( 900 of 1000 , skipped 0 , elapsed s 82.5 )
+  progress 100 %  ( 1000 of 1000 , skipped 0 , elapsed s 93.9 )
+A11 / variance_normalized / e4_beta_sensitivity finished in 93.9 s
+A11 / variance_normalized / e6_coordinated : 300 runs, 0 already in A11_e6_coordinated.csv
+  progress 10 %  ( 30 of 300 , skipped 0 , elapsed s 3.4 )
+  progress 20 %  ( 60 of 300 , skipped 0 , elapsed s 6.7 )
+  progress 30 %  ( 90 of 300 , skipped 0 , elapsed s 10.1 )
+  progress 40 %  ( 120 of 300 , skipped 0 , elapsed s 13.4 )
+  progress 50 %  ( 150 of 300 , skipped 0 , elapsed s 16.6 )
+  progress 60 %  ( 180 of 300 , skipped 0 , elapsed s 19.9 )
+  progress 70 %  ( 210 of 300 , skipped 0 , elapsed s 23.0 )
+  progress 80 %  ( 240 of 300 , skipped 0 , elapsed s 26.2 )
+  progress 90 %  ( 270 of 300 , skipped 0 , elapsed s 29.4 )
+  progress 100 %  ( 300 of 300 , skipped 0 , elapsed s 32.5 )
+A11 / variance_normalized / e6_coordinated finished in 32.5 s
+
+run_ablations total time (s): 182.3

@@ -1,0 +1,36 @@
+diff --git a/tests/published/test_journal_r2_provenance.py b/tests/published/test_journal_r2_provenance.py
+index 8401c1f..3d767a8 100644
+--- a/tests/published/test_journal_r2_provenance.py
++++ b/tests/published/test_journal_r2_provenance.py
+@@ -294,10 +294,15 @@ def test_malformed_approvals_file_stops_the_runner_before_any_write(tmp_path, mo
+     assert not os.path.exists(str(tmp_path / "results"))
+ 
+ 
+-def test_repository_approvals_are_valid_and_empty():
++def test_repository_approvals_are_valid_and_refuse_later_stages():
+     with open(runner.APPROVALS_PATH) as handle:
+         approved = json.load(handle)
+-    assert runner.approved_stage_list(approved) == []
++    assert runner.approved_stage_list(approved) == ["phase3"]
++    for experiment in ["E1", "A29", "E2"]:
++        runner.require_approval(runner.select_cells(experiment, None, 1)[0], approved)
++    for experiment in ["E3", "E4", "E5", "E6"]:
++        with pytest.raises(PermissionError):
++            runner.require_approval(runner.select_cells(experiment, None, 1)[0], approved)
+ 
+ 
+ def release_inputs():
+diff --git a/tests/published/test_journal_runner.py b/tests/published/test_journal_runner.py
+index 112d5b4..9cf5acf 100644
+--- a/tests/published/test_journal_runner.py
++++ b/tests/published/test_journal_runner.py
+@@ -233,7 +233,7 @@ def test_interlock_refuses_unapproved_stages(tmp_path, monkeypatch):
+     assert not os.path.exists(os.path.join(runner.RESULTS_ROOT, "never_" + str(os.getpid())))
+ 
+ 
+-def test_repository_approvals_file_approves_nothing_yet():
++def test_repository_approvals_file_approves_only_phase3():
+     with open(runner.APPROVALS_PATH) as handle:
+         approvals = json.load(handle)
+-    assert approvals["approved_stages"] == []
++    assert approvals["approved_stages"] == ["phase3"]

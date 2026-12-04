@@ -1,0 +1,13 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:09:55Z
+command phase 7 scope
+----
+marker present at HEAD:
+1
+tracked Solidity or contract files (*.sol, hardhat, foundry, truffle):
+---- end
+untracked Solidity files anywhere in the working tree outside .venv:
+---- end
+phase7 in APPROVALS.json:
+1

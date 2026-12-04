@@ -1,0 +1,31 @@
+median_only window A target 0.9 : 812 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/median_only__A__t0.9.csv
+  progress 60 of 812 skipped 0 elapsed s 4.0
+  progress 120 of 812 skipped 0 elapsed s 7.7
+  progress 180 of 812 skipped 0 elapsed s 11.4
+  progress 240 of 812 skipped 0 elapsed s 15.1
+  progress 300 of 812 skipped 0 elapsed s 18.8
+  progress 360 of 812 skipped 0 elapsed s 22.4
+  progress 420 of 812 skipped 0 elapsed s 26.5
+  progress 480 of 812 skipped 0 elapsed s 30.8
+  progress 540 of 812 skipped 0 elapsed s 34.7
+  progress 600 of 812 skipped 0 elapsed s 38.5
+  progress 660 of 812 skipped 0 elapsed s 43.4
+  progress 720 of 812 skipped 0 elapsed s 47.7
+  progress 780 of 812 skipped 0 elapsed s 52.2
+median_only A 0.9 finished in 54.9 s
+median_only window B target 0.9 : 812 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/median_only__B__t0.9.csv
+  progress 60 of 812 skipped 0 elapsed s 5.0
+  progress 120 of 812 skipped 0 elapsed s 9.7
+  progress 180 of 812 skipped 0 elapsed s 14.6
+  progress 240 of 812 skipped 0 elapsed s 19.4
+  progress 300 of 812 skipped 0 elapsed s 24.4
+  progress 360 of 812 skipped 0 elapsed s 29.9
+  progress 420 of 812 skipped 0 elapsed s 35.5
+  progress 480 of 812 skipped 0 elapsed s 41.4
+  progress 540 of 812 skipped 0 elapsed s 46.9
+  progress 600 of 812 skipped 0 elapsed s 51.8
+  progress 660 of 812 skipped 0 elapsed s 56.5
+  progress 720 of 812 skipped 0 elapsed s 61.5
+  progress 780 of 812 skipped 0 elapsed s 66.2
+median_only B 0.9 finished in 68.8 s
+run_benchmark total time (s): 124.2

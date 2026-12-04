@@ -1,0 +1,56 @@
+sensitivity/base e1 : 150 runs, 0 already done
+sensitivity/base e1 finished: 150 new runs in 6.0 s
+sensitivity/base e2 : 300 runs, 0 already done
+sensitivity/base e2 finished: 300 new runs in 11.3 s
+sensitivity/base e3 : 90 runs, 0 already done
+sensitivity/base e3 finished: 90 new runs in 5.1 s
+sensitivity/mis_greedy e1 : 150 runs, 0 already done
+sensitivity/mis_greedy e1 finished: 150 new runs in 3.2 s
+sensitivity/mis_greedy e2 : 300 runs, 0 already done
+sensitivity/mis_greedy e2 finished: 300 new runs in 6.7 s
+sensitivity/mis_greedy e3 : 90 runs, 0 already done
+sensitivity/mis_greedy e3 finished: 90 new runs in 3.2 s
+sensitivity/average_self_excluded e1 : 150 runs, 0 already done
+sensitivity/average_self_excluded e1 finished: 150 new runs in 5.5 s
+sensitivity/average_self_excluded e2 : 300 runs, 0 already done
+sensitivity/average_self_excluded e2 finished: 300 new runs in 11.3 s
+sensitivity/average_self_excluded e3 : 90 runs, 0 already done
+sensitivity/average_self_excluded e3 finished: 90 new runs in 5.5 s
+sensitivity/gamma_std e1 : 150 runs, 0 already done
+sensitivity/gamma_std e1 finished: 150 new runs in 5.1 s
+sensitivity/gamma_std e2 : 300 runs, 0 already done
+sensitivity/gamma_std e2 finished: 300 new runs in 10.7 s
+sensitivity/gamma_std e3 : 90 runs, 0 already done
+sensitivity/gamma_std e3 finished: 90 new runs in 6.1 s
+sensitivity/sigma_normalized e1 : 150 runs, 0 already done
+sensitivity/sigma_normalized e1 finished: 150 new runs in 5.9 s
+sensitivity/sigma_normalized e2 : 300 runs, 0 already done
+sensitivity/sigma_normalized e2 finished: 300 new runs in 11.1 s
+sensitivity/sigma_normalized e3 : 90 runs, 0 already done
+sensitivity/sigma_normalized e3 finished: 90 new runs in 5.4 s
+sensitivity/theta_x2 e1 : 150 runs, 0 already done
+sensitivity/theta_x2 e1 finished: 150 new runs in 5.7 s
+sensitivity/theta_x2 e2 : 300 runs, 0 already done
+sensitivity/theta_x2 e2 finished: 300 new runs in 13.1 s
+sensitivity/theta_x2 e3 : 90 runs, 0 already done
+sensitivity/theta_x2 e3 finished: 90 new runs in 6.5 s
+wrote /Users/kashvi/Desktop/dtd/results/v2/sensitivity_influence.csv
+  base | same direction | no clear difference | holds | flips: 
+  mis_greedy | same direction | no clear difference | holds | flips: 
+  average_self_excluded | same direction | no clear difference | holds | flips: 
+  gamma_std | same direction | opposite direction | holds | flips: claim2_lower_fpr_at_5x
+  sigma_normalized | same direction | no clear difference | does not hold | flips: claim3_recovery
+  theta_x2 | same direction | no clear difference | holds | flips: 
+  theta_x5 | same direction | no clear difference | holds | flips: 
+  theta_x10 | same direction | no clear difference | holds | flips: 
+  target_0.8 | same direction | opposite direction | holds | flips: claim2_lower_fpr_at_5x
+  target_0.95 | same direction | no clear difference | holds | flips: 
+  delta_0.1 | no clear difference | no clear difference | holds | flips: claim1_faster_detection
+  delta_0.3 | same direction | no clear difference | does not hold | flips: claim3_recovery
+  delta_1.0 | same direction | no clear difference | holds | flips: 
+  noise_0.01 | same direction | no clear difference | holds | flips: 
+  noise_0.05 | same direction | no clear difference | holds | flips: 
+  heterogeneous_noise | same direction | opposite direction | holds | flips: claim2_lower_fpr_at_5x
+  remove_slashed | same direction | no clear difference | holds | flips: 
+  lambda_half | same direction | no clear difference | holds | flips: 
+sensitivity total time (s): 127.7

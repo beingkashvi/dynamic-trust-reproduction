@@ -1,0 +1,32 @@
+experiment,cell_id,run_label,method,beta_mode,gamma_mode,attacker_state,identity_policy,theta_policy,theta_multiplier,event_start,event_end,gamma,trials_found,baseline_graph_degenerate_runs,baseline_graph_degenerate_defined_runs,frac_rounds_complete_graph_mean,frac_rounds_singleton_mis_mean,singleton_ids_runs,node0_designated_runs,singleton_attacker_rounds_mean,attacker_in_mis_rounds_post_switch_mean,baseline_honest_ever_flagged_total,total_preflag_any_count,total_preflag_last_count
+E1,E1-f9670c8db5,PRIMARY-BY-PROVENANCE,aewma,raw,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-cc818a5b33,PRIMARY-BY-PROVENANCE,aewma,normalized,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.12,0,0,0
+E1,E1-bc74d50328,PRIMARY-BY-PROVENANCE,static,not_applicable,not_applicable,active,highest,shared,3.0,,,,100,100,100,0.9484999999999999,0.9484999999999999,0:100,0,0.0,0.0,0,0,0
+E1,E1-1a1dc8c153,SENSITIVITY,aewma,raw,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-b70c6561bb,SENSITIVITY,aewma,normalized,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.18,0,0,0
+E1,E1-f24678e7fc,SENSITIVITY,static,not_applicable,not_applicable,active,highest,shared,3.0,,,,100,100,100,0.9484999999999999,0.9484999999999999,0:100,0,0.0,0.0,0,0,0
+E1,E1-beea48364c,SENSITIVITY,aewma,raw,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-49d22827fd,SENSITIVITY,aewma,normalized,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.16,0,0,0
+E1,E1-4a3c781428,SENSITIVITY,static,not_applicable,not_applicable,active,highest,shared,3.0,,,,100,100,100,0.9484999999999999,0.9484999999999999,0:100,0,0.0,0.0,0,0,0
+E1,E1-a616b8e12f,SENSITIVITY,aewma,raw,not_applicable,active,random,shared,3.0,,,,100,0,100,0.0,0.0,,19,0.0,0.0,0,0,0
+E1,E1-66565a03f4,SENSITIVITY,aewma,normalized,not_applicable,active,random,shared,3.0,,,,100,0,100,0.0,0.0,,19,0.0,0.28,0,0,0
+E1,E1-c7e785ed6a,SENSITIVITY,static,not_applicable,not_applicable,active,random,shared,3.0,,,,100,100,100,0.9484999999999999,0.9484999999999999,0:100,19,25.27,7.6,0,0,0
+E1,E1-3a30ea057a,SENSITIVITY,aewma,raw,not_applicable,active,lowest,shared,3.0,,,,100,0,100,0.0,0.0,,100,0.0,0.0,0,0,0
+E1,E1-02fe310f1b,SENSITIVITY,aewma,normalized,not_applicable,active,lowest,shared,3.0,,,,100,0,100,0.0,0.0,,100,0.0,0.3,0,0,0
+E1,E1-050841bc91,SENSITIVITY,static,not_applicable,not_applicable,active,lowest,shared,3.0,,,,100,100,100,0.9484999999999999,0.9484999999999999,0:100,100,132.79,40.0,0,0,0
+E1,E1-25f4671e43,SENSITIVITY,aewma,raw,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-27e8e032e1,SENSITIVITY,aewma,normalized,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.12,0,0,0
+E1,E1-06b199a691,SENSITIVITY,static,not_applicable,not_applicable,active,highest,shared,3.0,,,,100,100,100,0.9484999999999999,0.9484999999999999,0:100,0,0.0,0.0,0,0,0
+E1,E1-8d21033f0f,SENSITIVITY,aewma,normalized,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,0.17,0,0,0
+E1,E1-6647f3381f,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,aewma,raw,not_applicable,active,highest,shared,2.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-fb801ab27f,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,aewma,normalized,not_applicable,active,highest,shared,2.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-234cf754ef,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,static,not_applicable,not_applicable,active,highest,shared,2.0,,,,100,100,100,0.9599999999999997,0.9599999999999997,0:100,0,0.0,0.0,0,0,0
+E1,E1-1f51de932e,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,aewma,raw,not_applicable,active,highest,shared,5.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-3609889129,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,aewma,normalized,not_applicable,active,highest,shared,5.0,,,,100,0,100,0.0,0.0,,0,0.0,1.71,0,0,0
+E1,E1-0b27a315f6,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,static,not_applicable,not_applicable,active,highest,shared,5.0,,,,100,100,100,0.9275,0.9275,0:100,0,0.0,0.0,0,0,0
+E1,E1-dab1dac6b5,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,aewma,raw,not_applicable,active,highest,shared,10.0,,,,100,0,100,0.0,0.0,,0,0.0,0.0,0,0,0
+E1,E1-a289f64a6a,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,aewma,normalized,not_applicable,active,highest,shared,10.0,,,,100,0,100,0.0,0.0,,0,0.0,4.92,0,0,0
+E1,E1-7e2aecfe43,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,static,not_applicable,not_applicable,active,highest,shared,10.0,,,,100,100,100,0.8789999999999999,0.8789999999999999,0:100,0,0.0,0.0,0,0,0
+E1,E1-066a3eba25,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,static,not_applicable,not_applicable,active,highest,k_scaled,3.0,,,,100,82,100,0.3105,0.3105,0:100,0,0.0,0.0,0,0,0
+E1,E1-947c5cfbc8,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,static,not_applicable,not_applicable,active,highest,horizon_scaled,3.0,,,,100,0,100,0.0,0.0,,0,0.0,3.14,0,0,0
+E1,E1-1fc79d50db,DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION,static_time_averaged,not_applicable,not_applicable,active,highest,shared,3.0,,,,100,0,100,0.0,0.0,,0,0.0,3.14,0,0,0

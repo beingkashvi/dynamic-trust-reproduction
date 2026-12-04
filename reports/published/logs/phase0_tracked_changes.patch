@@ -1,0 +1,1547 @@
+diff --git a/BASELINE_SUMMARY.md b/BASELINE_SUMMARY.md
+index eedefaa..303c3fa 100644
+--- a/BASELINE_SUMMARY.md
++++ b/BASELINE_SUMMARY.md
+@@ -212,7 +212,8 @@ The harness enforces that a method never sees future data.
+ - **Our decisions where the paper is silent.** Every number depends on the 15 documented decisions, and where they matter, Phase 3 shows how much.
+ - **Temperature and humidity only.** Most experiments use temperature; humidity is used for bias, drift and normal operation.
+ - **Synthetic attacks and events.** They are injected into real data. Real faults (for example, failing batteries) were removed by cleaning, not studied.
+-- **No on-chain part.** The Solidity contract and gas costs are out of scope; this is a simulation study.
++- **No on-chain part.** Excluded on purpose: the Solidity contract (Sec. 6), Ethereum / on-chain execution, the Table 2 gas-cost benchmarks and the historical ETH/USD ingestion pipeline (Sec. 7.1). What is evaluated instead: reproducible synthetic oracle reports, plus a separately labelled extension on the Intel Berkeley Lab IoT data. PAPER_COVERAGE.md lists every paper element, including these exclusions with their reasons.
++- **Phase 6 addendum (after this summary was written).** A literal-equation profile (`paper_literal`) was added. It uses an exact maximum independent set, Eq. 1 with denominator |C_t| and raw Eq. 2 sums. It comes with formal checks of every theorem and property (THEORY_VALIDATION.md) and a new versioned baseline-v2 (FROZEN_V2.json). Everything in this summary describes baseline-v1, which is unchanged. PHASE6_REPORT.md gives the differences.
+ - **Fixed parameters.** α_base = 0.8, β = 1 and τ = 0.4 were fixed as in the paper. Only the calibration target was swept (Figure 6).
+ 
+ ---
+diff --git a/PHASE2_REPORT.md b/PHASE2_REPORT.md
+index 9518cbd..ace682f 100644
+--- a/PHASE2_REPORT.md
++++ b/PHASE2_REPORT.md
+@@ -64,11 +64,15 @@ The rules don't cover every kind of claim, so I added these, logged as P2-6:
+ | E4 higher β lowers FPR 5× (β 2.0 vs 0.1) | lower at high β | – | 77.5 [74.5, 80.5] | β 0.1: 91.7 | same direction |
+ | E4 higher β slows detection (β 2.0 vs 0.1) | slower at high β | – | TtD 1.00 [1.00, 1.00] | β 0.1: 1.00 | **no clear difference** |
+ | E5 TtD AEWMA, N = 10 / 20 / 50 / 100 | 1.7–2.1 | – | 1.00 at every N | static 6.53–6.67 | same direction (all four) |
+-| E5 FPR 5×, AEWMA, N = 10 (D12a, %) | 0.4 | – | 92.6 [90.3, 94.9] | static 0.0 | **contradicts** |
+-| E5 FPR 5×, static, N = 10 (D12a, %) | 7.1 | – | 0.0 [0.0, 0.0] | AEWMA 92.6 | **contradicts** |
++| E5 FPR 5×, AEWMA, N = 10 (D12a, %) | not given (erratum) | – | 92.6 [90.3, 94.9] | static 0.0 | – |
++| E5 FPR 5×, static, N = 10 (D12a, %) | not given (erratum) | – | 0.0 [0.0, 0.0] | AEWMA 92.6 | – |
++| E5 FPR 5×, AEWMA, N = 20 (D12a, %) | 0.4 | – | 85.9 [83.6, 88.2] | static 0.0 | **contradicts** |
++| E5 FPR 5×, static, N = 20 (D12a, %) | 7.1 | – | 0.0 [0.0, 0.0] | AEWMA 85.9 | **contradicts** |
+ | E5 FPR 5×, AEWMA, N = 100 (D12a, %) | 0.8 | – | 72.6 [71.2, 73.9] | static 0.0 | **contradicts** |
+ | E5 FPR 5×, static, N = 100 (D12a, %) | 11.3 | – | 0.0 [0.0, 0.0] | AEWMA 72.6 | **contradicts** |
+-| E5 AEWMA FPR 5× rises with N (100 vs 10) | 0.4 → 0.8 | – | 72.6 [71.2, 73.9] | N = 10: 92.6 | **contradicts** (it falls) |
++| E5 AEWMA FPR 5× rises with N (100 vs 20) | 0.4 → 0.8 | – | 72.6 [71.2, 73.9] | N = 20: 85.9 | **contradicts** (it falls) |
++
++**Erratum (Phase 6, decision P6-9).** This table first assigned the paper's E5 start values (0.4% AEWMA, 7.1% static) to N = 10, under decision P2-7 ("the paper does not say which N"). That was wrong: the paper says "from 0.4% (N = 20) to 0.8% (N = 100)" and "7.1% at N = 20, increasing to 11.3% at N = 100" (pp. 17–18). The rows above now use N = 20, and N = 10 has no paper value. The simulation results did not change, and neither did any verdict: both N = 20 rows and the trend still contradict the paper. `results/phase2/summary/paper_vs_ours.csv` was regenerated from the unchanged raw files.
+ | E6 TtD AEWMA, \|A\| = 3 / 5 / 7 | 1.7 / 2.3 / 3.1 | – | 1.00 / 1.00 / 1.00 | static 6.62 / 6.62 / 6.63 | same direction (all three) |
+ | E6 TtD static, \|A\| = 7 | 9.2 | – | 6.63 [6.59, 6.66] | AEWMA 1.00 | same direction |
+ | E6 AEWMA TtD rises with \|A\| (7 vs 3) | 1.7 → 3.1 | – | 1.00 | \|A\| = 3: 1.00 | **no clear difference** |
+diff --git a/README.md b/README.md
+index 0185788..e21285c 100644
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,34 @@ This repository reimplements the trust mechanism of Ababneh, Almi'ani, Abasi and
+ - **Every decision and its reason:** [narrative.md](narrative.md) (single source of truth)
+ - **Phase reports:** [PHASE1_REPORT.md](PHASE1_REPORT.md), [PHASE2_REPORT.md](PHASE2_REPORT.md), [PHASE3_REPORT.md](PHASE3_REPORT.md), [PHASE4_REPORT.md](PHASE4_REPORT.md)
+ - **The frozen baseline:** [baseline/FROZEN.json](baseline/FROZEN.json), git tag `baseline-v1`
++- **Phase 6, paper fidelity:**
++  - [PHASE6_REPORT.md](PHASE6_REPORT.md): report
++  - [PAPER_COVERAGE.md](PAPER_COVERAGE.md): every paper element, its status, code and tests
++  - [THEORY_VALIDATION.md](THEORY_VALIDATION.md): theorems and properties checked, with counterexamples
++  - [PAPER_VS_OURS_METHODS.md](PAPER_VS_OURS_METHODS.md): estimands and verdict rules
++  - [REPRODUCIBILITY.md](REPRODUCIBILITY.md)
++  - [baseline/FROZEN_V2.json](baseline/FROZEN_V2.json): baseline-v2
++
++## Scope
++
++This is a complete implementation of the paper's specified simulation logic, with documented interpretation variants. It is not a verified reproduction of every number in the paper.
++
++Excluded on purpose:
++
++- the Solidity contract (Sec. 6)
++- Ethereum / on-chain execution
++- the Table 2 gas-cost benchmarks
++- the historical ETH/USD ingestion pipeline (Sec. 7.1)
++
++What is evaluated instead: reproducible synthetic oracle reports, plus a separately labelled extension on Intel Berkeley Lab IoT data.
++
++Each run uses one interpretation profile (`dtd/config.py`):
++
++| Profile | What it is |
++|---|---|
++| `historical_v1` | baseline-v1, frozen |
++| `paper_literal` | the equations as written: exact MIS, Eq. 1 averaged over \|C_t\|, raw Eq. 2 sums, γ on the variance |
++| `paper_prose_gamma` | `paper_literal` with γ on the standard deviation |
+ 
+ ## Install
+ 
+@@ -17,7 +45,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
+ .venv/bin/python -m pytest -q
+ ```
+ 
+-Any virtual environment works; `requirements.txt` pins exact versions (numpy 2.5.4, matplotlib 3.11.2, pytest 9.2.0 and their dependencies). The test suite includes `tests/test_frozen.py`, which reruns a fixed set of baseline runs and fails if any result differs from `baseline/FROZEN.json`.
++Or `make install` then `make test`. Any virtual environment works; `requirements.txt` pins exact versions (numpy 2.5.4, matplotlib 3.11.2, pytest 9.2.0 and their dependencies). The test suite includes `tests/test_frozen.py`, which reruns a fixed set of baseline runs and fails if any result differs from `baseline/FROZEN.json`.
+ 
+ ## Layout
+ 
+@@ -26,7 +54,10 @@ Any virtual environment works; `requirements.txt` pins exact versions (numpy 2.5
+ | `dtd/` | The method: equations (`core.py`), greedy MIS (`mis.py`), calibration, the engine (`simulation.py`: `run_simulation` for synthetic data, `run_engine` for any report matrix) |
+ | `experiments/` | Phase 2 (paper experiments E1–E6) and Phase 3 (`ablations/`) |
+ | `iot/` | Phase 4: Intel Berkeley Lab data preparation, real-data calibration, attack layer, experiments I0–I5 |
+-| `baseline/` | The frozen baseline record and the script that writes it |
++| `baseline/` | The frozen baseline records (v1 and v2) and the scripts that write them |
++| `experiments/v2/` | Phase 6: E1–E6 per profile, sensitivity study, summaries, verdicts, figures |
++| `theory/` | Phase 6: executable checks of Eqs. 3–8, 13–17, Theorems 1–4, Properties 1–3 |
++| `audit/` | Phase 6: coverage matrix source, independent recomputation, mutation check, manifest |
+ | `benchmark/` | Phase 5 harness: method interface, scenarios B0–B5, scorecard, operating curves, comparison tool, summary figures |
+ | `tests/` | pytest suite (all phases) |
+ | `data/` | `raw/` (downloaded, git-ignored) and `prepared/` (Window A and B arrays, notes) |
+@@ -44,6 +75,12 @@ All runners resume: rows already in a raw CSV are skipped. To recompute from scr
+ | 4. IoT data and experiments | `.venv/bin/python iot/run_all.py` (downloads the data on first use, about 1 min to prepare) | 19.5 min |
+ | 5. Benchmark | see below | 7,348 runs: about 35 min estimated on one core. As run (10 processes on 8 cores), 91 min of process time and 11.5 min wall-clock |
+ | Frozen record | `.venv/bin/python baseline/make_frozen.py` (only when deliberately releasing a new baseline version) | < 1 min |
++| 6. E1–E6 per profile | `make v2 PROFILE=paper_literal` (also `paper_prose_gamma`, `historical_v1`), then `make v2-summary` | about 13 min compute per profile (38 min for all three; 6 min wall in 9 processes) |
++| 6. Theory checks | `make theory` | 1.5 min |
++| 6. Sensitivity (one change at a time from `paper_literal`) | `make sensitivity` | 7 min compute |
++| 6. Benchmark v2 variants | `run_benchmark.py --methods=dtd_v2_aewma_raw` (etc.), `--scope=operating --methods=...` | see PHASE6_REPORT.md |
++| 6. Audit | `make audit`, `make coverage` | about 2 min |
++| baseline-v2 record | `make frozen-v2` (only when releasing a new v2 version) | 1 min |
+ 
+ ## The benchmark
+ 
+@@ -66,6 +103,7 @@ Useful options for `run_benchmark.py`: `--methods=a,b`, `--windows=A` (or `A,B`)
+    - `step(self, reports_t, available_t)`. It is called once per round, in order, with one round only (length-N arrays). It returns a dict with `trust` (length N), `flagged` (bool, length N), `consensus_set` (sorted list of node ids) and `consensus` (float, or NaN).
+ 2. Register the class in `benchmark/methods/__init__.py` (`METHODS["my_method"] = MyClass`).
+ 3. Run `run_benchmark.py --methods=my_method --windows=A`, then `run_benchmark.py --scope=operating --methods=my_method`, then `scorecard.py`, then `compare.py --method my_method`.
++4. `compare.py` compares with baseline-v1 by default. `compare.py --method my_method --baselines=v2` compares with the baseline-v2 variants (exact MIS, literal Eq. 1; `dtd_v2_*`). Choose one before tuning, and never switch comparators midway.
+ 
+ The harness checks every output and passes copies of one round at a time, so a method cannot see future data. Runs share a clean prefix (rounds 0–863, before any attack or event can start). This is exact for any method whose state depends only on the rounds it has seen.
+ 
+diff --git a/benchmark/compare.py b/benchmark/compare.py
+index d56082b..29be014 100644
+--- a/benchmark/compare.py
++++ b/benchmark/compare.py
+@@ -4,7 +4,7 @@ import sys
+ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ 
+ from benchmark import harness
+-from benchmark.methods import BASELINE_METHODS
++from benchmark.methods import BASELINE_SETS
+ from benchmark.scorecard import SCORECARD_PATH, load_scorecard
+ from experiments import common
+ from experiments import summarize
+@@ -58,11 +58,12 @@ def interval_text(stats):
+     return str(round(stats["mean"], 4)) + " [" + str(round(stats["ci_low"], 4)) + ", " + str(round(stats["ci_high"], 4)) + "]"
+ 
+ 
+-def compare(method, windows):
++def compare(method, windows, baseline_set="v1"):
++    baseline_methods = BASELINE_SETS[baseline_set]
+     rows = load_scorecard(SCORECARD_PATH)
+     baselines_by_label = {}
+     for row in rows:
+-        if row["method"] in BASELINE_METHODS:
++        if row["method"] in baseline_methods:
+             label = row_label(row)
+             if label not in baselines_by_label:
+                 baselines_by_label[label] = []
+@@ -93,9 +94,9 @@ def compare(method, windows):
+     return results
+ 
+ 
+-def markdown(method, windows, results):
++def markdown(method, windows, results, baseline_set="v1"):
+     lines = []
+-    lines.append("# " + method + " vs the strongest baseline per metric (windows: " + ", ".join(windows) + ")")
++    lines.append("# " + method + " vs the strongest baseline-" + baseline_set + " variant per metric (windows: " + ", ".join(windows) + ")")
+     lines.append("")
+     lines.append("Each scorecard row and metric is compared with the baseline variant that has the best mean on that metric; verdicts use the P2-6 interval rule (non-overlapping 95% intervals).")
+     lines.append("")
+@@ -126,6 +127,7 @@ def markdown(method, windows, results):
+ def main(arguments):
+     method = None
+     windows = ["A"]
++    baseline_set = "v1"
+     for argument in arguments:
+         if argument.startswith("--method="):
+             method = argument[len("--method="):]
+@@ -133,26 +135,32 @@ def main(arguments):
+             continue
+         elif argument.startswith("--windows="):
+             windows = argument[len("--windows="):].split(",")
++        elif argument.startswith("--baselines="):
++            baseline_set = argument[len("--baselines="):]
++            if baseline_set not in BASELINE_SETS:
++                raise ValueError("--baselines must be v1 or v2")
+         elif method is None and not argument.startswith("--"):
+             method = argument
+         else:
+             raise ValueError("unknown argument: " + argument)
+     if method is None:
+-        raise ValueError("usage: compare.py --method NAME [--windows=A] (Window B only for the final comparison)")
++        raise ValueError("usage: compare.py --method NAME [--windows=A] [--baselines=v1|v2] (Window B only for the final comparison)")
+     if "B" in windows:
+         print("note: Window B is the held-out test window; use it once, for the final comparison")
+-    results = compare(method, windows)
++    results = compare(method, windows, baseline_set)
+     columns = []
+     for column in ROW_COLUMNS:
+         columns.append(column)
+     for column in ["metric", "lower_is_better", "method", "method_value", "strongest_baseline", "baseline_value", "verdict"]:
+         columns.append(column)
+     suffix = method + "_" + "".join(windows)
++    if baseline_set != "v1":
++        suffix = suffix + "_vs_" + baseline_set
+     csv_path = os.path.join(harness.BENCHMARK_DIR, "compare_" + suffix + ".csv")
+     md_path = os.path.join(harness.BENCHMARK_DIR, "compare_" + suffix + ".md")
+     common.write_rows(csv_path, columns, results)
+     with open(md_path, "w") as handle:
+-        handle.write(markdown(method, windows, results))
++        handle.write(markdown(method, windows, results, baseline_set))
+     print("wrote", csv_path, "and", md_path, ":", len(results), "comparisons")
+ 
+ 
+diff --git a/benchmark/methods/__init__.py b/benchmark/methods/__init__.py
+index da4caee..86fa25a 100644
+--- a/benchmark/methods/__init__.py
++++ b/benchmark/methods/__init__.py
+@@ -2,10 +2,16 @@ from benchmark.methods.dtd_methods import DtdMethod
+ from benchmark.methods.median_only import MedianOnly
+ 
+ BASELINE_METHODS = ["dtd_aewma_raw", "dtd_aewma_norm", "dtd_static_mean"]
++BASELINE_METHODS_V2 = ["dtd_v2_aewma_raw", "dtd_v2_aewma_norm", "dtd_v2_static_mean", "dtd_v2_static_raw"]
++BASELINE_SETS = {"v1": BASELINE_METHODS, "v2": BASELINE_METHODS_V2}
+ METHODS = {
+     "dtd_aewma_raw": DtdMethod,
+     "dtd_aewma_norm": DtdMethod,
+     "dtd_static_mean": DtdMethod,
++    "dtd_v2_aewma_raw": DtdMethod,
++    "dtd_v2_aewma_norm": DtdMethod,
++    "dtd_v2_static_mean": DtdMethod,
++    "dtd_v2_static_raw": DtdMethod,
+     "median_only": MedianOnly,
+ }
+ 
+diff --git a/benchmark/methods/dtd_methods.py b/benchmark/methods/dtd_methods.py
+index 95f3377..c871505 100644
+--- a/benchmark/methods/dtd_methods.py
++++ b/benchmark/methods/dtd_methods.py
+@@ -3,15 +3,21 @@ import math
+ import numpy as np
+ 
+ from dtd import core
+-from dtd.simulation import consensus_set_among, penalty_rate, select_nodes, trust_reference_set, trust_scale
++from dtd.simulation import consensus_selection, consensus_set_among, penalty_rate, select_nodes, trust_reference_set, trust_scale
+ from iot.calibrate_real import calibrate_real, iot_params
+ 
+ VARIANTS = {
+     "dtd_aewma_raw": {"method": "aewma", "sigma_mode": "raw"},
+     "dtd_aewma_norm": {"method": "aewma", "sigma_mode": "normalized"},
+     "dtd_static_mean": {"method": "static", "sigma_mode": "raw"},
++    "dtd_v2_aewma_raw": {"method": "aewma", "sigma_mode": "raw", "mis_solver": "exact", "trust_average": "literal", "spec_profile": "paper_literal"},
++    "dtd_v2_aewma_norm": {"method": "aewma", "sigma_mode": "normalized", "mis_solver": "exact", "trust_average": "literal", "spec_profile": "paper_literal"},
++    "dtd_v2_static_mean": {"method": "static", "sigma_mode": "raw", "static_mode": "mean", "mis_solver": "exact", "trust_average": "literal", "spec_profile": "paper_literal"},
++    "dtd_v2_static_raw": {"method": "static", "sigma_mode": "raw", "static_mode": "raw", "mis_solver": "exact", "trust_average": "literal", "spec_profile": "paper_literal"},
+ }
+ 
++V2_KEYS = ["mis_solver", "trust_average", "static_mode", "spec_profile"]
++
+ 
+ class DtdMethod:
+     def __init__(self, name, options):
+@@ -27,6 +33,9 @@ class DtdMethod:
+         params["trust_target"] = self.trust_target
+         params["K"] = calibration["mu"] / (-math.log(self.trust_target))
+         params["lambda_penalty"] = 1.0 / params["K"]
++        for key in V2_KEYS:
++            if key in self.variant:
++                params[key] = self.variant[key]
+         self.params = params
+         self.calibration = calibration
+         n = train_reports.shape[1]
+@@ -83,14 +92,21 @@ class DtdMethod:
+             trust_weights = core.static_pair_weights(self.sums, self.pair_rounds, params["static_mode"])
+ 
+         conflict = core.build_conflict_matrix(trust_weights, params["theta"])
+-        consensus_set = consensus_set_among(conflict, active_nodes)
++        if params["mis_solver"] == "greedy":
++            consensus_set = consensus_set_among(conflict, active_nodes)
++        else:
++            consensus_set = consensus_selection(conflict, active_nodes, params["mis_solver"])["nodes"]
+         reference = trust_reference_set(params, consensus_set, self.n)
+-        averages = core.average_weights(trust_weights, reference)
++        if params["trust_average"] == "self_excluded":
++            averages = core.average_weights(trust_weights, reference)
++        else:
++            averages = core.trust_averages(trust_weights, reference, params["trust_average"])
+         new_scores = np.exp(-averages / self.K)
++        defined = len(reference) > 0 or params["trust_average"] == "self_excluded"
+ 
+         flagged = np.zeros(self.n, dtype=bool)
+         for node in range(self.n):
+-            if not has_data[node]:
++            if not has_data[node] or not defined:
+                 continue
+             self.scores[node] = new_scores[node]
+             if self.scores[node] < params["tau"]:
+diff --git a/benchmark/operating_curves.py b/benchmark/operating_curves.py
+index 4341dda..0bf40ad 100644
+--- a/benchmark/operating_curves.py
++++ b/benchmark/operating_curves.py
+@@ -42,11 +42,11 @@ def curve_points(lookup, method, x_config, y_config, y_metric):
+     return points
+ 
+ 
+-def draw_curves(ax, lookup, x_config, y_config, y_metric, label_static):
+-    for method in style.BASELINE_ORDER:
++def draw_curves(ax, lookup, x_config, y_config, y_metric, label_static, order):
++    for method in order:
+         points = curve_points(lookup, method, x_config, y_config, y_metric)
+         ax.plot(points["x"], points["y"], color=style.METHOD_COLORS[method], marker="o", markersize=6, linewidth=2, label=style.METHOD_LABELS[method])
+-        if not (method == "dtd_aewma_raw" or (method == "dtd_static_mean" and label_static)):
++        if not (method.endswith("aewma_raw") or (method.endswith("static_mean") and label_static)):
+             continue
+         labels = {}
+         order = []
+@@ -61,14 +61,14 @@ def draw_curves(ax, lookup, x_config, y_config, y_metric, label_static):
+             ax.annotate(labels[key]["text"], (labels[key]["x"], labels[key]["y"]), textcoords="offset points", xytext=(6, 4), fontsize=7, color=style.TEXT_SECONDARY)
+ 
+ 
+-def figure(rows, y_config, y_metric, ylabel, title, name):
++def figure(rows, y_config, y_metric, ylabel, title, name, order):
+     lookup = lookup_rows(rows)
+     grid = style.make_grid(1, 2, (12, 4.4))
+     for index in range(2):
+         panel = X_PANELS[index]
+         ax = grid["axes"][0][index]
+-        draw_curves(ax, lookup, panel["config"], y_config, y_metric, y_metric != "detection_rate")
+-        if y_metric == "detection_rate":
++        draw_curves(ax, lookup, panel["config"], y_config, y_metric, y_metric != "detection_rate", order)
++        if y_metric == "detection_rate" and order == style.BASELINE_ORDER:
+             ax.text(0.3, 0.2, "Static: no false flags and at most 1% detected at every target", transform=ax.transAxes, fontsize=8, color=style.TEXT_SECONDARY)
+         style.style_axes(ax, panel["title"], panel["xlabel"], ylabel)
+     grid["axes"][0][0].legend(loc="best", frameon=False, fontsize=8)
+@@ -78,8 +78,18 @@ def figure(rows, y_config, y_metric, ylabel, title, name):
+ 
+ def main():
+     rows = load_scorecard(OPERATING_PATH)
+-    figure(rows, "bias_+5s", "detection_rate", "attackers detected at δ = +5 s (%)", "Operating curve: detection of a 5 s bias vs false flags", "operating_curve.png")
+-    figure(rows, "drift_+20s_in_12h", "bias_at_detection_s", "bias at first detection (units of s)", "Operating curve: drift bias at detection vs false flags", "operating_curve_drift.png")
++    figure(rows, "bias_+5s", "detection_rate", "attackers detected at δ = +5 s (%)", "Operating curve: detection of a 5 s bias vs false flags", "operating_curve.png", style.BASELINE_ORDER)
++    figure(rows, "drift_+20s_in_12h", "bias_at_detection_s", "bias at first detection (units of s)", "Operating curve: drift bias at detection vs false flags", "operating_curve_drift.png", style.BASELINE_ORDER)
++    if has_method(rows, style.BASELINE_ORDER_V2[0]):
++        figure(rows, "bias_+5s", "detection_rate", "attackers detected at δ = +5 s (%)", "Operating curve, baseline-v2: detection of a 5 s bias vs false flags", "operating_curve_v2.png", style.BASELINE_ORDER_V2)
++        figure(rows, "drift_+20s_in_12h", "bias_at_detection_s", "bias at first detection (units of s)", "Operating curve, baseline-v2: drift bias at detection vs false flags", "operating_curve_drift_v2.png", style.BASELINE_ORDER_V2)
++
++
++def has_method(rows, method):
++    for row in rows:
++        if row["method"] == method:
++            return True
++    return False
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/benchmark/plot_style.py b/benchmark/plot_style.py
+index 03c3ee3..bb3d281 100644
+--- a/benchmark/plot_style.py
++++ b/benchmark/plot_style.py
+@@ -13,6 +13,10 @@ METHOD_COLORS = {
+     "median_only": "#8a8985",
+     "aewma": "#2a78d6",
+     "static": "#eb6834",
++    "dtd_v2_aewma_raw": "#2a78d6",
++    "dtd_v2_aewma_norm": "#1baf7a",
++    "dtd_v2_static_mean": "#eb6834",
++    "dtd_v2_static_raw": "#8a8985",
+ }
+ METHOD_LABELS = {
+     "dtd_aewma_raw": "AEWMA, raw σ",
+@@ -21,8 +25,13 @@ METHOD_LABELS = {
+     "median_only": "median only (no trust)",
+     "aewma": "AEWMA",
+     "static": "Static (mean)",
++    "dtd_v2_aewma_raw": "AEWMA, raw σ (v2)",
++    "dtd_v2_aewma_norm": "AEWMA, normalized σ (v2)",
++    "dtd_v2_static_mean": "Static, time-averaged (v2)",
++    "dtd_v2_static_raw": "Static, literal Eq. 2 sums (v2)",
+ }
+ BASELINE_ORDER = ["dtd_aewma_raw", "dtd_aewma_norm", "dtd_static_mean"]
++BASELINE_ORDER_V2 = ["dtd_v2_aewma_raw", "dtd_v2_aewma_norm", "dtd_v2_static_mean"]
+ TEXT_PRIMARY = "#1f1f1e"
+ TEXT_SECONDARY = "#5f5e5a"
+ REFERENCE_GRAY = "#8a8985"
+diff --git a/dtd/config.py b/dtd/config.py
+index b837af7..085a8f2 100644
+--- a/dtd/config.py
++++ b/dtd/config.py
+@@ -30,6 +30,66 @@ def default_params():
+     params["trust_reference"] = "consensus"
+     params["K_by_method"] = None
+     params["carry_forward_rounds"] = 3
++    params["spec_profile"] = "historical_v1"
++    params["mis_solver"] = "greedy"
++    params["trust_average"] = "self_excluded"
++    params["check_invariants"] = False
++    return params
++
++
++PROFILES = {}
++PROFILES["historical_v1"] = {
++    "overrides": {},
++    "description": "baseline-v1 exactly: greedy MIS (D3), self-excluded averaging with all-node fallback (D5), static time-averaged weights (D2 mean), gamma multiplies the std (D7 prose), raw sigma (D6)",
++}
++PROFILES["paper_literal"] = {
++    "overrides": {
++        "spec_profile": "paper_literal",
++        "mis_solver": "exact",
++        "trust_average": "literal",
++        "static_mode": "raw",
++        "gamma_mode": "variance",
++        "sigma_mode": "raw",
++        "remove_slashed": False,
++        "trust_reference": "consensus",
++        "K_by_method": None,
++    },
++    "description": "equations as written: exact maximum independent set (Def. 2), Eq. 1 with denominator |C_t| and w_ii = 0, Eq. 2 raw cumulative sums for static, Eq. 5 gamma multiplies the variance, Eq. 10 raw population sigma, no removal (Algorithm 1)",
++}
++PROFILES["paper_prose_gamma"] = {
++    "overrides": {
++        "spec_profile": "paper_prose_gamma",
++        "mis_solver": "exact",
++        "trust_average": "literal",
++        "static_mode": "raw",
++        "gamma_mode": "std",
++        "sigma_mode": "raw",
++        "remove_slashed": False,
++        "trust_reference": "consensus",
++        "K_by_method": None,
++    },
++    "description": "paper_literal except gamma multiplies the standard deviation, as the prose of Sec. 7.1 says (the only element where the paper itself gives two readings)",
++}
++
++PROFILE_ASSUMPTIONS = [
++    "K: not given by the paper; calibrated so calm honest trust is 0.9 (D1)",
++    "theta: not given; 3 x mu from the same calm run (D4)",
++    "lambda: not given; 1 / K (D10)",
++    "initial stake: not given; 1.0",
++    "delta, sigma_noise, ground truth: not given; 3.0, 0.02, N(2000, 5) (D8)",
++    "MIS tie-break: not given; lexicographically smallest node list among maximum sets",
++    "rounds start at 0; attack from round T_switch = 100 (D9)",
++]
++
++
++def profile_params(name):
++    if name not in PROFILES:
++        raise ValueError("unknown spec_profile: " + str(name))
++    params = default_params()
++    overrides = PROFILES[name]["overrides"]
++    for key in overrides:
++        params[key] = overrides[key]
++    params["spec_profile"] = name
+     return params
+ 
+ 
+diff --git a/dtd/core.py b/dtd/core.py
+index ce50e8f..986b712 100644
+--- a/dtd/core.py
++++ b/dtd/core.py
+@@ -142,6 +142,58 @@ def average_weights(weights, consensus_set):
+     return average_weights_reference(weights, consensus_set)
+ 
+ 
++def average_weights_literal_reference(weights, consensus_set):
++    n = weights.shape[0]
++    m = len(consensus_set)
++    averages = np.full(n, np.nan)
++    if m == 0:
++        return averages
++    for node in range(n):
++        total = 0.0
++        for other in consensus_set:
++            if other != node:
++                total = total + weights[node, other]
++        averages[node] = total / m
++    return averages
++
++
++def average_weights_literal_fast(weights, consensus_set):
++    n = weights.shape[0]
++    m = len(consensus_set)
++    if m == 0:
++        return np.full(n, np.nan)
++    selected = weights[:, np.array(consensus_set, dtype=int)]
++    for position in range(m):
++        selected[consensus_set[position], position] = 0.0
++    totals = np.cumsum(selected, axis=1)[:, m - 1]
++    return totals / m
++
++
++def average_weights_literal(weights, consensus_set):
++    if ENGINE["fast"]:
++        return average_weights_literal_fast(weights, consensus_set)
++    return average_weights_literal_reference(weights, consensus_set)
++
++
++def trust_averages(weights, reference_set, mode):
++    if mode == "self_excluded":
++        return average_weights(weights, reference_set)
++    if mode == "literal":
++        return average_weights_literal(weights, reference_set)
++    raise ValueError("unknown trust_average: " + str(mode))
++
++
++def check_weight_invariants(weights):
++    if not np.all(np.isfinite(weights)):
++        raise ValueError("weights must be finite")
++    if np.any(weights < 0.0):
++        raise ValueError("weights must be nonnegative")
++    if not np.array_equal(weights, weights.T):
++        raise ValueError("weights must be symmetric")
++    if np.any(np.diag(weights) != 0.0):
++        raise ValueError("weights must have a zero diagonal")
++
++
+ def compute_trust_scores(weights, consensus_set, K):
+     averages = average_weights(weights, consensus_set)
+     return np.exp(-averages / K)
+diff --git a/dtd/metrics.py b/dtd/metrics.py
+index 45d3774..def88c1 100644
+--- a/dtd/metrics.py
++++ b/dtd/metrics.py
+@@ -1,3 +1,8 @@
++import math
++
++import numpy as np
++
++
+ def time_to_detection(trust, node, T_switch, tau):
+     T = trust.shape[0]
+     for t in range(T_switch, T):
+@@ -71,3 +76,174 @@ def mean_trust_over(trust, nodes):
+             total = total + trust[t, node]
+         means.append(total / len(nodes))
+     return means
++
++
++def detection_record(flagged, node, start, end):
++    record = {}
++    record["at_risk_rounds"] = end - start + 1
++    record["detected"] = False
++    record["delay"] = None
++    record["censor_time"] = None
++    for t in range(start, end + 1):
++        if flagged[t, node]:
++            record["detected"] = True
++            record["delay"] = t - start + 1
++            return record
++    record["censor_time"] = end - start + 1
++    return record
++
++
++def detection_summary(records):
++    summary = {}
++    summary["count"] = len(records)
++    detected = []
++    for record in records:
++        if record["detected"]:
++            detected.append(record["delay"])
++    summary["detected"] = len(detected)
++    if len(records) == 0:
++        summary["detection_rate"] = None
++    else:
++        summary["detection_rate"] = 100.0 * len(detected) / len(records)
++    if len(detected) == 0:
++        summary["conditional_delay"] = None
++    else:
++        summary["conditional_delay"] = float(np.mean(detected))
++    return summary
++
++
++def present_mask(result):
++    if result.get("absent") is None:
++        return np.ones(result["flagged"].shape, dtype=bool)
++    return np.logical_not(result["absent"])
++
++
++def fpr_ever_flagged(flagged, present, honest, start, end):
++    eligible = 0
++    count = 0
++    for node in honest:
++        seen = False
++        hit = False
++        for t in range(start, end + 1):
++            if present[t, node]:
++                seen = True
++                if flagged[t, node]:
++                    hit = True
++        if seen:
++            eligible = eligible + 1
++            if hit:
++                count = count + 1
++    if eligible == 0:
++        return None
++    return 100.0 * count / eligible
++
++
++def fpr_end_flagged(flagged, present, honest, round_index):
++    eligible = 0
++    count = 0
++    for node in honest:
++        if present[round_index, node]:
++            eligible = eligible + 1
++            if flagged[round_index, node]:
++                count = count + 1
++    if eligible == 0:
++        return None
++    return 100.0 * count / eligible
++
++
++def fpr_node_rounds(flagged, present, honest, start, end):
++    eligible = 0
++    count = 0
++    for node in honest:
++        for t in range(start, end + 1):
++            if present[t, node]:
++                eligible = eligible + 1
++                if flagged[t, node]:
++                    count = count + 1
++    if eligible == 0:
++        return None
++    return 100.0 * count / eligible
++
++
++def node_recovery(trust, node, event_start, event_end, epsilon, hold):
++    record = {}
++    reference = float(trust[event_start - 1, node])
++    record["reference"] = reference
++    record["recovered"] = False
++    record["rounds"] = None
++    last = trust.shape[0] - 1
++    record["observed_rounds"] = last - event_end
++    for t in range(event_end + 1, last + 1):
++        if t + hold - 1 > last:
++            break
++        inside = True
++        for k in range(hold):
++            if abs(float(trust[t + k, node]) - reference) >= epsilon:
++                inside = False
++                break
++        if inside:
++            record["recovered"] = True
++            record["rounds"] = t - event_end
++            return record
++    return record
++
++
++def kaplan_meier(durations, observed):
++    times = []
++    for index in range(len(durations)):
++        if observed[index] and durations[index] not in times:
++            times.append(durations[index])
++    times.sort()
++    curve = []
++    survival = 1.0
++    for time_point in times:
++        at_risk = 0
++        events = 0
++        for index in range(len(durations)):
++            if durations[index] >= time_point:
++                at_risk = at_risk + 1
++            if observed[index] and durations[index] == time_point:
++                events = events + 1
++        survival = survival * (1.0 - events / at_risk)
++        curve.append({"time": time_point, "survival": survival, "at_risk": at_risk, "events": events})
++    return curve
++
++
++def restricted_mean(durations, observed, horizon):
++    curve = kaplan_meier(durations, observed)
++    total = 0.0
++    previous_time = 0
++    previous_survival = 1.0
++    for point in curve:
++        if point["time"] > horizon:
++            break
++        total = total + previous_survival * (point["time"] - previous_time)
++        previous_time = point["time"]
++        previous_survival = point["survival"]
++    total = total + previous_survival * (horizon - previous_time)
++    return total
++
++
++def paired_difference(first, second):
++    differences = []
++    for index in range(len(first)):
++        if first[index] is None or second[index] is None:
++            continue
++        differences.append(float(first[index]) - float(second[index]))
++    result = {}
++    result["n"] = len(differences)
++    if len(differences) == 0:
++        result["mean"] = None
++        result["ci_low"] = None
++        result["ci_high"] = None
++        return result
++    mean = float(np.mean(differences))
++    if len(differences) > 1:
++        std = float(np.std(differences, ddof=1))
++    else:
++        std = 0.0
++    half = 1.96 * std / math.sqrt(len(differences))
++    result["mean"] = mean
++    result["ci_low"] = mean - half
++    result["ci_high"] = mean + half
++    return result
+diff --git a/dtd/mis.py b/dtd/mis.py
+index a2010e2..85b5ac0 100644
+--- a/dtd/mis.py
++++ b/dtd/mis.py
+@@ -62,6 +62,187 @@ def greedy_mis(conflict):
+     return greedy_mis_reference(conflict)
+ 
+ 
++def neighbour_masks(conflict):
++    n = conflict.shape[0]
++    masks = []
++    for node in range(n):
++        mask = 0
++        for other in range(n):
++            if other != node and (conflict[node, other] or conflict[other, node]):
++                mask = mask | (1 << other)
++        masks.append(mask)
++    return masks
++
++
++def lowest_node(mask):
++    return (mask & (-mask)).bit_length() - 1
++
++
++def count_bits(mask):
++    return bin(mask).count("1")
++
++
++def mask_to_nodes(mask):
++    nodes = []
++    while mask:
++        node = lowest_node(mask)
++        nodes.append(node)
++        mask = mask & (mask - 1)
++    return nodes
++
++
++def isolated_in(candidates, masks):
++    isolated = 0
++    remaining = candidates
++    while remaining:
++        node = lowest_node(remaining)
++        remaining = remaining & (remaining - 1)
++        if masks[node] & candidates == 0:
++            isolated = isolated | (1 << node)
++    return isolated
++
++
++def clique_cover_bound(candidates, masks):
++    count = 0
++    remaining = candidates
++    while remaining:
++        node = lowest_node(remaining)
++        remaining = remaining & ~(1 << node)
++        joinable = remaining & masks[node]
++        while joinable:
++            member = lowest_node(joinable)
++            remaining = remaining & ~(1 << member)
++            joinable = joinable & masks[member]
++        count = count + 1
++    return count
++
++
++def highest_degree_node(candidates, masks):
++    best_node = -1
++    best_degree = -1
++    remaining = candidates
++    while remaining:
++        node = lowest_node(remaining)
++        remaining = remaining & (remaining - 1)
++        degree = count_bits(masks[node] & candidates)
++        if degree > best_degree:
++            best_degree = degree
++            best_node = node
++    return best_node
++
++
++def size_search(state, chosen_size, candidates):
++    state["calls"] = state["calls"] + 1
++    if state["calls"] > state["budget"]:
++        state["exhausted"] = True
++        return
++    forced = isolated_in(candidates, state["masks"])
++    chosen_size = chosen_size + count_bits(forced)
++    candidates = candidates & ~forced
++    if candidates == 0:
++        if chosen_size > state["best"]:
++            state["best"] = chosen_size
++        return
++    if chosen_size + clique_cover_bound(candidates, state["masks"]) <= state["best"]:
++        return
++    node = highest_degree_node(candidates, state["masks"])
++    rest = candidates & ~(1 << node)
++    size_search(state, chosen_size + 1, rest & ~state["masks"][node])
++    if state["exhausted"]:
++        return
++    size_search(state, chosen_size, rest)
++
++
++def first_set_search(state, chosen, chosen_size, candidates):
++    state["calls"] = state["calls"] + 1
++    if state["calls"] > state["budget"]:
++        state["exhausted"] = True
++        return
++    forced = isolated_in(candidates, state["masks"])
++    chosen = chosen | forced
++    chosen_size = chosen_size + count_bits(forced)
++    candidates = candidates & ~forced
++    if candidates == 0:
++        if chosen_size == state["target"]:
++            state["found"] = chosen
++        return
++    if chosen_size + clique_cover_bound(candidates, state["masks"]) < state["target"]:
++        return
++    node = lowest_node(candidates)
++    rest = candidates & ~(1 << node)
++    first_set_search(state, chosen | (1 << node), chosen_size + 1, rest & ~state["masks"][node])
++    if state["found"] is not None or state["exhausted"]:
++        return
++    first_set_search(state, chosen, chosen_size, rest)
++
++
++def exact_mis_search(conflict, budget):
++    n = conflict.shape[0]
++    result = {}
++    result["nodes"] = []
++    result["certified"] = True
++    result["calls"] = 0
++    if n == 0:
++        return result
++    masks = neighbour_masks(conflict)
++    everyone = (1 << n) - 1
++    state = {}
++    state["masks"] = masks
++    state["budget"] = budget
++    state["calls"] = 0
++    state["exhausted"] = False
++    state["best"] = len(greedy_mis_fast(conflict))
++    size_search(state, 0, everyone)
++    if state["exhausted"]:
++        result["nodes"] = greedy_mis_fast(conflict)
++        result["certified"] = False
++        result["calls"] = state["calls"]
++        return result
++    state["target"] = state["best"]
++    state["found"] = None
++    state["calls"] = 0
++    first_set_search(state, 0, 0, everyone)
++    result["calls"] = state["calls"]
++    if state["found"] is None:
++        result["nodes"] = greedy_mis_fast(conflict)
++        result["certified"] = False
++        return result
++    result["nodes"] = mask_to_nodes(state["found"])
++    return result
++
++
++EXACT_BUDGET = {"calls": 2000000}
++
++
++def exact_mis(conflict):
++    return exact_mis_search(conflict, EXACT_BUDGET["calls"])["nodes"]
++
++
++def brute_force_mis(conflict):
++    n = conflict.shape[0]
++    if n > 14:
++        raise ValueError("brute_force_mis is only meant for graphs with at most 14 nodes")
++    best = []
++    for mask in range(1 << n):
++        members = []
++        for node in range(n):
++            if mask & (1 << node):
++                members.append(node)
++        if len(members) < len(best) or not is_independent_set(conflict, members):
++            continue
++        if len(members) > len(best) or members < best:
++            best = members
++    return best
++
++
++def select_mis(conflict, solver):
++    if solver == "greedy":
++        return greedy_mis(conflict)
++    if solver == "exact":
++        return exact_mis(conflict)
++    raise ValueError("unknown mis_solver: " + str(solver))
++
++
+ def is_independent_set(conflict, node_set):
+     for a in node_set:
+         for b in node_set:
+diff --git a/dtd/simulation.py b/dtd/simulation.py
+index 061048f..d72aab8 100644
+--- a/dtd/simulation.py
++++ b/dtd/simulation.py
+@@ -4,7 +4,7 @@ import numpy as np
+ 
+ from dtd import core
+ from dtd.config import ENGINE, attacker_ids
+-from dtd.mis import greedy_mis
++from dtd.mis import EXACT_BUDGET, exact_mis_search, greedy_mis
+ 
+ 
+ def make_volatility_schedule(T, start, end, gamma):
+@@ -105,6 +105,27 @@ def consensus_set_among(conflict, active_nodes):
+     return consensus_set
+ 
+ 
++def consensus_selection(conflict, active_nodes, solver):
++    selection = {}
++    if solver == "greedy":
++        selection["nodes"] = consensus_set_among(conflict, active_nodes)
++        selection["certified"] = False
++        return selection
++    if solver != "exact":
++        raise ValueError("unknown mis_solver: " + str(solver))
++    if ENGINE["fast"]:
++        sub_conflict = sub_conflict_fast(conflict, active_nodes)
++    else:
++        sub_conflict = sub_conflict_reference(conflict, active_nodes)
++    search = exact_mis_search(sub_conflict, EXACT_BUDGET["calls"])
++    nodes = []
++    for local_index in search["nodes"]:
++        nodes.append(active_nodes[local_index])
++    selection["nodes"] = nodes
++    selection["certified"] = search["certified"]
++    return selection
++
++
+ def carry_forward(reports, available, max_carry):
+     T = reports.shape[0]
+     n = reports.shape[1]
+@@ -142,6 +163,8 @@ def run_engine(reports, available, params, method):
+     lambda_penalty = penalty_rate(params, method)
+     theta = params["theta"]
+     tau = params["tau"]
++    if K <= 0:
++        raise ValueError("K must be positive")
+ 
+     observed = carry_forward(reports, available, params["carry_forward_rounds"])
+     values = observed["values"]
+@@ -152,9 +175,14 @@ def run_engine(reports, available, params, method):
+     stake_history = np.zeros((T, n))
+     alpha_history = np.zeros(T)
+     sigma_history = np.zeros(T)
++    sigma_effective_history = np.zeros(T)
+     mis_size = np.zeros(T, dtype=int)
++    mis_certified = np.zeros(T, dtype=bool)
++    trust_defined = np.ones(T, dtype=bool)
+     consensus = np.zeros(T)
+     consensus_sets = []
++    solver = params["mis_solver"]
++    averaging = params["trust_average"]
+ 
+     weights = np.zeros((n, n))
+     sums = np.zeros((n, n))
+@@ -176,7 +204,8 @@ def run_engine(reports, available, params, method):
+             sigma = 0.0
+         else:
+             sigma = core.compute_volatility(select_nodes(round_reports, active_nodes))
+-        alpha = core.compute_alpha(core.effective_sigma(sigma, params), params["alpha_base"], params["beta"])
++        sigma_effective = core.effective_sigma(sigma, params)
++        alpha = core.compute_alpha(sigma_effective, params["alpha_base"], params["beta"])
+ 
+         if method == "aewma":
+             updated = core.update_aewma_weights(weights, round_reports, alpha)
+@@ -187,16 +216,28 @@ def run_engine(reports, available, params, method):
+             sums = core.keep_present_pairs(sums, updated, has_data)
+             pair_rounds = core.keep_present_pairs(pair_rounds, pair_rounds + 1.0, has_data)
+             trust_weights = core.static_pair_weights(sums, pair_rounds, params["static_mode"])
++        if params["check_invariants"]:
++            core.check_weight_invariants(trust_weights)
+ 
+         conflict = core.build_conflict_matrix(trust_weights, theta)
+-        consensus_set = consensus_set_among(conflict, active_nodes)
++        if solver == "greedy":
++            consensus_set = consensus_set_among(conflict, active_nodes)
++        else:
++            selection = consensus_selection(conflict, active_nodes, solver)
++            consensus_set = selection["nodes"]
++            mis_certified[t] = selection["certified"]
+ 
+         reference = trust_reference_set(params, consensus_set, n)
+-        averages = core.average_weights(trust_weights, reference)
++        if averaging == "self_excluded":
++            averages = core.average_weights(trust_weights, reference)
++        else:
++            averages = core.trust_averages(trust_weights, reference, averaging)
+         new_scores = np.exp(-averages / K)
++        if len(reference) == 0 and averaging == "literal":
++            trust_defined[t] = False
+ 
+         for node in range(n):
+-            if not has_data[node]:
++            if not has_data[node] or not trust_defined[t]:
+                 continue
+             scores[node] = new_scores[node]
+             if scores[node] < tau:
+@@ -210,6 +251,7 @@ def run_engine(reports, available, params, method):
+         stake_history[t] = stake
+         alpha_history[t] = alpha
+         sigma_history[t] = sigma
++        sigma_effective_history[t] = sigma_effective
+         mis_size[t] = len(consensus_set)
+         if len(consensus_set) == 0:
+             consensus[t] = float("nan")
+@@ -227,7 +269,12 @@ def run_engine(reports, available, params, method):
+     result["stake"] = stake_history
+     result["alpha"] = alpha_history
+     result["sigma"] = sigma_history
++    result["sigma_effective"] = sigma_effective_history
+     result["mis_size"] = mis_size
++    result["mis_certified"] = mis_certified
++    result["trust_defined"] = trust_defined
++    result["spec_profile"] = params["spec_profile"]
++    result["mis_solver"] = solver
+     result["consensus"] = consensus
+     result["consensus_sets"] = consensus_sets
+     result["ground_truth"] = None
+diff --git a/experiments/summarize.py b/experiments/summarize.py
+index 9766d1b..0d6b07e 100644
+--- a/experiments/summarize.py
++++ b/experiments/summarize.py
+@@ -402,25 +402,29 @@ def claims_e5(rows, e5):
+     for n in ["10", "20", "50", "100"]:
+         config = [n, attackers_by_n[n]]
+         method_pair_rows(rows, "TtD AEWMA at N = " + n, "E5", e5, config, "ttd_mean", "aewma", spec_range(1.7, 2.1), None, True, "paper gives 1.7-2.1 across N")
+-    for n in ["10", "100"]:
++    for n in ["10", "20", "100"]:
+         config = [n, attackers_by_n[n]]
+         if n == "10":
++            aewma_spec = None
++            static_spec = None
++            note = "the paper gives no FPR value for N = 10 (P6-9 corrects P2-7)"
++        elif n == "20":
+             aewma_spec = spec_value(0.4)
+             static_spec = spec_value(7.1)
+-            note = "paper range 0.4 -> 0.8 (static 7.1 -> 11.3); start value assumed to be the smallest N"
++            note = "paper p. 17: 0.4% (N = 20); static 7.1% at N = 20 (p. 18)"
+         else:
+             aewma_spec = spec_value(0.8)
+             static_spec = spec_value(11.3)
+-            note = "paper range end value assumed to be N = 100"
++            note = "paper p. 17-18: 0.8% and 11.3% at N = 100"
+         method_pair_rows(rows, "FPR at 5x, AEWMA, N = " + n + " (D12a, %)", "E5", e5, config, "fpr_ever_5x", "aewma", aewma_spec, None, True, note)
+         method_pair_rows(rows, "FPR at 5x, static, N = " + n + " (D12a, %)", "E5", e5, config, "fpr_ever_5x", "static", static_spec, None, True, note)
+ 
+-    small_n_fpr = e5[group_label("aewma", ["10", "2"]) + "|fpr_ever_5x"]
++    small_n_fpr = e5[group_label("aewma", ["20", "3"]) + "|fpr_ever_5x"]
+     large_n_fpr = e5[group_label("aewma", ["100", "15"]) + "|fpr_ever_5x"]
+     rows.append(claim_row(
+-        "AEWMA FPR at 5x rises with N: N = 100 vs N = 10 (D12a, %)", "E5", spec_text("0.4 -> 0.8 (rises)"), None, large_n_fpr,
+-        "N = 10", small_n_fpr, comparison_verdict(spec_text("x"), large_n_fpr, small_n_fpr, large_n_fpr, True), "",
+-        "direction-only claim; paper says the smaller network has the lower FPR",
++        "AEWMA FPR at 5x rises with N: N = 100 vs N = 20 (D12a, %)", "E5", spec_text("0.4 -> 0.8 (rises)"), None, large_n_fpr,
++        "N = 20", small_n_fpr, comparison_verdict(spec_text("x"), large_n_fpr, small_n_fpr, large_n_fpr, True), "",
++        "direction-only claim; paper p. 17: 0.4% (N = 20) to 0.8% (N = 100)",
+     ))
+ 
+ 
+diff --git a/narrative.md b/narrative.md
+index a6db2bc..674fc5e 100644
+--- a/narrative.md
++++ b/narrative.md
+@@ -151,8 +151,9 @@ Do not tune parameters to make these numbers match the paper. If Phase 2 confirm
+ | 3 | Ablations: find out what drives each result (shared vs per-method K, MIS vs all-nodes, σ raw vs normalized, both FPR definitions, static raw vs mean, heterogeneous noise, removing slashed nodes) | `PHASE3_REPORT.md` with one table per ablation |
+ | 4 | Move to IoT: a real sensor dataset (e.g. the Intel Berkeley Lab data) or a realistic synthetic sensor model; IoT attacks (bias, drift, on-off, collusion); same metrics | `PHASE4_REPORT.md` |
+ | 5 | Handoff to VAD-Trust: freeze the baseline, summarise the gaps found, prepare an explanation for the project guide | `BASELINE_SUMMARY.md` |
++| 6 | Paper-fidelity completion (DTD_FULL_IMPLEMENTATION_CHECKLIST.md): exact MIS, literal Eq. 1/Eq. 2, interpretation profiles, censoring-aware metrics, theory checks, E1–E6 rerun, baseline-v2, audit | `PHASE6_REPORT.md`, `PAPER_COVERAGE.md`, `THEORY_VALIDATION.md` |
+ 
+-The Solidity / on-chain part is out of scope (the project is simulation-only).
++**Out of scope (the project is simulation-only):** the Solidity contract and Listings 1–3 (Sec. 6), Ethereum / on-chain execution, the Table 2 gas-cost benchmarks, and the historical ETH/USD ingestion pipeline (Sec. 7.1). They are listed as OUT OF SCOPE in PAPER_COVERAGE.md, with reasons. What is evaluated instead: reproducible synthetic oracle reports (Phases 1–3 and 6), plus a separately labelled extension on Intel Berkeley Lab IoT data (Phases 4–5).
+ 
+ ---
+ 
+@@ -194,6 +195,7 @@ Expected magnitudes with the defaults: mean honest-honest pairwise disagreement
+ | 3 | done | 11 ablations, 17,140 runs. AEWMA's 5× FPR is reading-dependent (0% under variance γ, normalized σ or larger K); the paper's static 7.1% appears under no reading; TtD trends appear only with normalized σ; recovery speed vs honest stake lost is a trade-off under every reading; see PHASE3_REPORT.md |
+ | 4 | done | Intel Lab data, 48 sensors, 7 days, 1,806 runs (19.5 min compute after a 4–70× exact engine speed-up). No real sensor is flagged in normal operation; AEWMA beats static by hours to days on whitewashing, but attackers inflate σ_t in °C and slow AEWMA to 5–25 rounds; nothing below ≈ 8.7 μ (15 °C) is reliably caught (drift, on-off evade); a real 2-h spatial event flags ≈ 10% of honest sensors; see PHASE4_REPORT.md |
+ | 5 | done | Baseline frozen (`baseline/FROZEN.json`, `tests/test_frozen.py`, git tag `baseline-v1`); Window B prepared (8–15 Mar, 39 sensors, at 80% presence by Kashvi's choice); benchmark harness with B0–B5 on both windows, operating curves and `compare.py` (7,348 runs); all Phase 4 findings hold on Window B except "no false flags in normal operation"; see BASELINE_SUMMARY.md and README.md |
++| 6 | done | DTD_FULL_IMPLEMENTATION_CHECKLIST.md: profiles (`historical_v1`, `paper_literal`, `paper_prose_gamma`); exact MIS (always certified); literal Eq. 1 and Eq. 2; censoring-aware metrics; E1–E6 rerun under three profiles (about 30,000 runs); theory checks with counterexamples (Theorems 1, 2, 4 per node; Properties 1, 3; Eq. 3); sensitivity study; baseline-v2 frozen with IoT benchmark variants (8,308 runs); audit (recompute 15/15, mutation 11/11, clean install); 148 tests pass. Under the literal equations the FPR claim is not reproduced (both 0%, or opposite under prose γ) and detection/recovery claims hold; see PHASE6_REPORT.md |
+ 
+ ## 14. Findings so far (feeds Phase 5)
+ 
+@@ -247,8 +249,69 @@ Register it in `benchmark/methods/__init__.py`.
+ 
+ **Commands.** `benchmark/run_benchmark.py --methods=NAME --windows=A`, then `benchmark/scorecard.py`, then `benchmark/compare.py --method NAME`. See README.md.
+ 
++**Phase 6 addition.** baseline-v2 (`dtd_v2_*`, `baseline/FROZEN_V2.json`) implements the paper's equations literally: exact MIS and Eq. 1 with denominator |C_t|. On the IoT benchmark it behaves almost identically to v1. `compare.py --baselines=v2` compares against it. Kashvi decides which baseline VAD-Trust is judged against (P6-8), before any tuning.
++
+ ---
+ 
++## 16. Phase 6: paper-fidelity completion (DTD_FULL_IMPLEMENTATION_CHECKLIST.md)
++
++**What changed.**
++- **New and additive only.** `baseline-v1`, `baseline/FROZEN.json` and the default parameters are unchanged; `tests/test_frozen.py` still passes. The new behaviour sits behind explicit switches, grouped into profiles (`dtd/config.py` `PROFILES`):
++  - `historical_v1` = baseline-v1
++  - `paper_literal` = the equations as written (primary)
++  - `paper_prose_gamma` = paper_literal with γ on the std
++- **Where the results are.** All Phase 6 outputs are in `results/v2/`, `results/theory/` and `results/audit/`. The coverage matrix is `PAPER_COVERAGE.md`, the formal checks are `THEORY_VALIDATION.md`, and the estimand rules are `PAPER_VS_OURS_METHODS.md`. The report is `PHASE6_REPORT.md`.
++
++### 16.1 Decision matrix (D1–D15, revisited)
++
++"Impact" refers to one-at-a-time changes from `paper_literal` (`results/v2/sensitivity_influence.csv`; R = 50, E3 R = 30). The three paper conclusions tracked are:
++- **C1:** AEWMA detects faster than static (track B)
++- **C2:** AEWMA has a lower FPR at 5× than static (track B)
++- **C3:** AEWMA recovers from a flash crash in 3–5 rounds and static does not
++
++| ID | Paper text / location | Rule in paper_literal | Alternatives run | Impact (AEWMA vs static) | Test | Result file |
++|---|---|---|---|---|---|---|
++| D1 K | "K > 0 is a scaling constant" (p. 6), no value | K = μ/(−ln 0.9), μ from a calm AEWMA run (seed 1000), shared by all methods | target 0.8 / 0.95; authors' per-method K (Phase 3 A5b) | target 0.8 **flips C2** (AEWMA D12a at 5× 77% vs static 0%); target 0.95 slows static to 15 rounds | `tests/test_leakage.py` | sensitivity_influence.csv |
++| D2 static weights | Eq. 2 (p. 7) | literal raw sums = track A; time-averaged = track B (labelled not literal) | both always reported | track A flags 95% of honest nodes in calm conditions, so C1/C2 are meaningless there; all paper-like comparisons use track B | `tests/test_trust_spec.py` | results/v2/*/raw |
++| D3 MIS | "Maximum Independent Set" (Def. 2, p. 6) | exact maximum, lexicographic ties | greedy (v1) | no flips; E1/E2 identical, crash stake lost 74.3% vs 75.4%; runtime 0.020 vs 0.035 s per run | `tests/test_graph_spec.py` | sensitivity row mis_greedy |
++| D4 θ | not given | 3μ, fixed | 2μ, 5μ, 10μ | no flips; static delay 6.7 → 7.2 at 10μ | – | sensitivity rows theta_x* |
++| D5 Eq. 1 average | w̄ = (1/\|C_t\|) Σ_{j∈C_t} w_ij (p. 6) | literal, w_ii = 0; empty C_t leaves trust undefined | D5 self-excluded with fallback | no flips | `tests/test_trust_spec.py` | sensitivity row average_self_excluded |
++| D6 σ units | Eq. 10 (raw) vs "7σ_normal" (p. 19) | raw | normalized | **flips C3** (AEWMA recovery 7 rounds); AEWMA delay 4.95; crash stake lost 0% | – | sensitivity row sigma_normalized |
++| D7 γ | Eq. 5 variance ×γ (p. 8) vs "standard deviation increases by γ" (p. 15) | variance (Eq. 5) | std (prose) = profile paper_prose_gamma | **flips C2** (AEWMA 88% vs static 0% at 5×); recovery 4 instead of 3 | `tests/test_theory_checks.py` (Eq. 5) | results/v2/paper_prose_gamma |
++| D8 δ, noise | not given | δ = 3, σ_noise = 0.02, truth N(2000, 5) | δ 0.1/0.3/1.0; noise 0.01/0.05 | δ = 0.1 **flips C1** (neither method detects); noise changes only the static delay (3.0 / 17.0) | `tests/test_theorem2_counterexample.py` | sensitivity rows delta_*, noise_* |
++| D9 TtD | "rounds required for the trust score … to drop below τ" (p. 15) | first attacked round = 1; never-detected censored at 40 (not a delay) | v1 convention (never = 41) kept as `ttd_v1_convention` | none | `tests/test_metrics_contract.py` | detection_pooled.csv |
++| D10 λ | Eq. 12, λ not given | 1/K | ×0.5, ×2 | trust and flags unchanged; crash stake lost 59.9% / 75.4% / 83.6% | `tests/test_algorithm_round.py` | sensitivity rows lambda_* |
++| D11 removal | Algorithm 1 line 10 "Slash", no removal | no removal | remove_slashed (P1-7) | no flips; recovery 4 rounds | – | sensitivity row remove_slashed |
++| D12 FPR | "% of honest nodes incorrectly flagged" (p. 15), timing undefined | D12a/b/c all reported; D12c primary for rates across rounds; numeric verdicts only for D12a/b | – | – | `tests/test_metrics_contract.py` | paper_vs_ours_*.csv |
++| D13 truth | ETH/USD (Sec. 7.1), no dates | synthetic N(2000, 5) | – | trust depends only on pairwise differences | – | – |
++| D14 noise | "N(0, σ_noise)" for all honest nodes (p. 15) | homogeneous | heterogeneous [0.5, 2] | **flips C2** (AEWMA 0.6% D12a vs static 0%) | – | sensitivity row heterogeneous_noise |
++| D15 seeds | – | explicit seeds; identical reports for every method and profile | – | – | `tests/test_trust_spec.py` (report hashes) | – |
++
++**Which decisions matter.**
++- **C2 (the FPR claim) is the fragile one.** Under `paper_literal` it is not reproduced: both methods flag 0%, so there is "no clear difference". It turns into the opposite of the paper's claim under D7 (prose γ), D1 (calm target 0.8) or D14 (heterogeneous noise).
++- **C3 depends on D6:** normalized σ slows AEWMA's recovery to 7 rounds.
++- **C1 holds unless the attack is below the detection floor (D8).**
++- **D3, D4, D5, D10 and D11 flip nothing.**
++
++### 16.2 Limitations and unresolved contradictions
++
++- **Values the paper never gives:** K, θ, λ, δ, the noise parameters, the initial stake, the round indexing (Sec. 3.1 says t ∈ {1, …, T} and an attack "at T_switch + 1"; Sec. 7.1 says t ≥ T_switch) and the MIS tie-break.
++- **The FPR measurement is undefined** (window, per node vs per round), so no D12 estimand can be claimed equivalent to the paper's 7.1% and 0.4%.
++- **Volatility scaling is contradictory:** Eq. 5 (variance) vs Sec. 7.1 (std), and raw σ vs "7σ_normal" (D6).
++- **History normalization is contradictory:** Definition 4 assumes w ≈ t·μ_d with a 1/t effect, which needs time-averaged weights, but Eq. 1 with raw Eq. 2 sums and a fixed K drives all trust to 0.
++- **Fig. 2 orders trust before MIS; Algorithm 1 and Eq. 1 need C_t first.** Algorithm 1 is followed (P6-10).
++- **Mathematical counterexamples:** Theorem 2 (δ = 0.1), Theorem 1 (stationary mixture), Property 3 / Theorem 4 per node, Theorem 3 under prose γ, and Eq. 3 under literal Eq. 2. See THEORY_VALIDATION.md.
++- **Exact MIS is NP-hard.** Every round in every run here was certified optimal (synthetic N ≤ 100, IoT N = 48). The 2,000,000-call budget falls back to greedy and records the round as uncertified; that never happened.
++
++### 16.3 Provenance
++
++| Source | Used for |
++|---|---|
++| Research Square preprint v1 (this folder) | every numeric target and quote in v2 |
++| Published journal version (narrative Sec. 1) | not checked in this phase; not used in v2 (the v1 tables keep a separate `paper_published` column) |
++| Authors' repository (Sec. 5) | an account from the start of the project, not independently re-checked; no v2 result depends on it |
++| Intel Berkeley Lab data | Phases 4–5 and the v2 benchmark variants, an extension outside the paper |
++
+ ## 13. Decision log (append only)
+ 
+ | Date | Phase | Decision | Reason |
+@@ -316,3 +379,18 @@ Register it in `benchmark/methods/__init__.py`.
+ | 2026-10-30 | 5 | P5-10: git repository initialized; `.gitignore` excludes `data/raw/`, `.venv/`, caches and the paper PDF (the publisher's copy, so it is not published by accident); local git identity Kashvi Gupta; tag `baseline-v1` on the freeze commit; nothing pushed | PHASE5.md Part A |
+ | 2026-10-30 | 5 | P5-11: `load_dataset(name, window="A")`; `prepare_data.py` builds both windows and never rewrites existing prepared files (Window A arrays verified byte-identical after the change) | Window B without touching Window A |
+ | 2026-10-30 | 5 | P5-12: requirements pinned to the full installed set (`uv pip freeze`) | PHASE5.md Part A |
++| 2026-10-31 | 6 | P6-1: `spec_profile` selects one interpretation (`historical_v1`, `paper_literal`, `paper_prose_gamma`; `dtd/config.py`). New switches `mis_solver`, `trust_average` and `check_invariants` default to the v1 values, so `default_params()` and baseline-v1 behave exactly as before. Every v2 raw row records the profile and a configuration hash; resuming refuses rows with a different hash | DTD_FULL_IMPLEMENTATION_CHECKLIST.md Sec. 1 |
++| 2026-10-31 | 6 | P6-2: Definition 2 is implemented as an exact maximum independent set (`dtd/mis.py` `exact_mis_search`: branch and bound with a clique-cover bound and forced isolated nodes; first pass finds the size, second pass finds the lexicographically smallest maximum set). Budget 2,000,000 search calls, then greedy fallback recorded as uncertified (never happened). Greedy remains only in `historical_v1` | The audit counterexample shows greedy is maximal, not maximum (3 vs 4 nodes) |
++| 2026-10-31 | 6 | P6-3: literal Eq. 1 (`trust_average = "literal"`): w̄_i = Σ_{j∈C_t} w_ij / \|C_t\| with w_ii = 0, the same formula for members and non-members. A singleton member gets w̄ = 0. An empty C_t (all nodes absent or removed) leaves trust undefined: previous scores are held, no one is flagged, `trust_defined` = False | Paper p. 6 |
++| 2026-10-31 | 6 | P6-4: two static tracks, both always reported: A = literal Eq. 2 raw sums in both graph and trust; B = time-averaged (labelled not literal). The benchmark adds `dtd_v2_static_raw` and `dtd_v2_static_mean` | Checklist Sec. 2.3 |
++| 2026-10-31 | 6 | P6-5: `paper_literal` uses γ on the variance (Eq. 5); the Sec. 7.1 prose reading is the separate profile `paper_prose_gamma`, never mixed into the primary table | D7 |
++| 2026-10-31 | 6 | P6-6: v2 metrics: detection from `flagged` with censoring (`dtd/metrics.py` `detection_record`; a never-detected attacker is censored at 40, not a 41-round delay); D12a/b/c with present-node denominators, D12c primary; per-node recovery against the node's own trust at t_start − 1 (Eq. 8), with hold 1 and 3; Kaplan–Meier and the restricted mean for censored delays; paired per-seed differences for method and trend comparisons | Checklist Sec. 4 |
++| 2026-10-31 | 6 | P6-7: v2 verdicts are three separate columns (numeric level, direction, trend); estimands that differ from the paper's (D12c) are "not directly comparable"; only preprint targets are used | Checklist Sec. 7 |
++| 2026-10-31 | 6 | P6-8: baseline-v2 is a separate frozen record (`baseline/FROZEN_V2.json`, `tests/test_frozen_v2.py`) with four IoT variants (`dtd_v2_aewma_raw`, `dtd_v2_aewma_norm`, `dtd_v2_static_mean`, `dtd_v2_static_raw`). `FROZEN.json` and the `baseline-v1` tag are untouched. `compare.py` still compares with v1 by default; `--baselines=v2` compares with v2. Which baseline VAD-Trust is judged against is Kashvi's decision | Checklist Sec. 9 |
++| 2026-10-31 | 6 | P6-9: **corrects P2-7.** The paper places its E5 FPR endpoints explicitly: "0.4% (N = 20) to 0.8% (N = 100)" and static "7.1% at N = 20, increasing to 11.3% at N = 100" (pp. 17–18). `experiments/summarize.py` now uses N = 20 and gives N = 10 no target; `results/phase2/summary/paper_vs_ours.csv` was regenerated from unchanged raw files; the verdicts are unchanged (all still "contradicts"); erratum in PHASE2_REPORT.md | Mis-assignment found in the audit |
++| 2026-10-31 | 6 | P6-10: round order follows Algorithm 1 (MIS on this round's weights, then trust for all nodes from that C_t, then slash, then median). Fig. 2 shows trust before MIS, which would need the previous round's C_t; Eq. 1 defines trust from C_t of the same round | Fig. 2 vs Algorithm 1 |
++| 2026-10-31 | 6 | P6-11: E5 v2 adds N = 40 (\|A\| = 6) and N = 60 (\|A\| = 9), where 15% is an exact integer; N = 10 and N = 50 use 2 (20%) and 8 (16%) attackers as before | Checklist Sec. 6 |
++| 2026-10-31 | 6 | P6-12: theory-check conventions: Property 1 uses S at round 99 and α in the switch round (round 100); Theorem 2 uses α_min over rounds 100–139, w̄_pre = −K ln S_99 and ε̄ = mean honest disagreement over rounds 90–99; Theorem 3 is checked with both σ_normal readings (raw 0.0188, normalized 1); Property 2's c is reported as the smallest c that satisfies Eq. 7 rather than chosen | Checklist Sec. 3, so no constant is picked after seeing results |
++| 2026-10-31 | 6 | P6-13: `remove_slashed` semantics documented, not changed: removal takes effect from the next round; removed nodes leave σ_t, the MIS and the consensus; their weights, trust and stake keep updating (they cannot affect others, because trust averages over C_t). Removal stays off in every profile | Checklist Sec. 2.5; changing it would alter Phase 3 A8 |
++| 2026-10-31 | 6 | P6-14: the paper PDF was read for this phase with pypdf in a throwaway environment in the session scratchpad, not a project dependency | Needed exact wording of Eqs. 3–8 and 13–17 |
++| 2026-10-31 | 6 | P6-15: no PHASE5_REPORT.md exists; Phase 5 is documented by BASELINE_SUMMARY.md, README.md and Sections 14–15 of this file | Checklist Sec. 10 asks not to invent one |
+diff --git a/results/benchmark/compare_median_only_A.md b/results/benchmark/compare_median_only_A.md
+index 89f4e8a..f24c165 100644
+--- a/results/benchmark/compare_median_only_A.md
++++ b/results/benchmark/compare_median_only_A.md
+@@ -1,4 +1,4 @@
+-# median_only vs the strongest baseline per metric (windows: A)
++# median_only vs the strongest baseline-v1 variant per metric (windows: A)
+ 
+ Each scorecard row and metric is compared with the baseline variant that has the best mean on that metric; verdicts use the P2-6 interval rule (non-overlapping 95% intervals).
+ 
+diff --git a/results/benchmark/operating_points.csv b/results/benchmark/operating_points.csv
+index 22779ef..03a3825 100644
+--- a/results/benchmark/operating_points.csv
++++ b/results/benchmark/operating_points.csv
+@@ -89,3 +89,99 @@ dtd_static_mean,0.97,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,
+ dtd_static_mean,0.97,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.049173,32.635522,45.462824,30,0.068456,0.059098,0.077815,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
+ dtd_static_mean,0.97,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,35.555556,18.417256,52.693855,30,59.532407,53.836199,65.228616,30,123.204966,121.792903,124.617029,11,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.838085,22.532674,31.143497,30,0.061512,0.055637,0.067387,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
+ dtd_static_mean,0.97,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.8,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,1.769368,1.769368,1.769368,1,1.753603,1.753603,1.753603,1,,,,0,,,,0,,,,0,,,,0,,,,0,22.916667,22.916667,22.916667,1
++dtd_v2_aewma_norm,0.8,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,42.222222,28.591975,55.852469,30,40.80463,33.277808,48.331452,30,,,,0,1.733867,1.672486,1.795248,30,1.718553,1.657621,1.779486,30,83.941451,78.202401,89.680502,30,0.103041,0.092372,0.113709,30,,,,0,,,,0,,,,0,23.143219,22.472145,23.814293,30
++dtd_v2_aewma_norm,0.8,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,100.0,100.0,100.0,30,1.027778,0.716679,1.338877,30,,,,0,1.755445,1.69258,1.818309,30,1.739987,1.677607,1.802368,30,0.745417,0.420184,1.07065,30,0.070519,0.065781,0.075257,30,,,,0,,,,0,,,,0,23.007657,22.257265,23.758048,30
++dtd_v2_aewma_norm,0.8,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,0.315741,0.303091,0.32839,30,,,,0,1.756014,1.692012,1.820016,30,1.740537,1.67702,1.804054,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,22.962963,22.229566,23.69636,30
++dtd_v2_aewma_norm,0.8,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,2.72037,2.482781,2.95796,30,4.395062,3.999079,4.791044,30,1.633638,1.543633,1.723643,30,1.619161,1.529879,1.708443,30,3.165925,2.626968,3.704883,30,0.105577,0.099134,0.112019,30,,,,0,,,,0,,,,0,22.962923,22.229527,23.696319,30
++dtd_v2_aewma_norm,0.8,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,24.838329,22.875807,26.800851,30,2.174224,2.134631,2.213817,30,,,,0,16.443909,15.042203,17.845616,30,51.875,45.695175,58.054825,30,100.0,100.0,100.0,30,10.833333,8.934941,12.731725,30,59.264778,54.383475,64.14608,30
++dtd_v2_aewma_norm,0.85,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.472319,0.472319,0.472319,1,0.46752,0.46752,0.46752,1,,,,0,,,,0,,,,0,,,,0,,,,0,10.415489,10.415489,10.415489,1
++dtd_v2_aewma_norm,0.85,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,21.111111,10.04346,32.178762,30,49.143518,41.854637,56.4324,30,,,,0,0.455053,0.425173,0.484933,30,0.450474,0.420898,0.48005,30,83.941451,78.202401,89.680502,30,0.103041,0.092372,0.113709,30,,,,0,,,,0,,,,0,10.201928,9.724666,10.67919,30
++dtd_v2_aewma_norm,0.85,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,90.0,83.618626,96.381375,30,15.497222,11.203462,19.790982,30,,,,0,0.462382,0.431477,0.493287,30,0.457727,0.42713,0.488324,30,0.745417,0.420184,1.07065,30,0.070519,0.065781,0.075257,30,,,,0,,,,0,,,,0,10.363933,9.929203,10.798663,30
++dtd_v2_aewma_norm,0.85,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,0.481481,0.463333,0.49963,30,,,,0,0.460718,0.429763,0.491673,30,0.45608,0.425434,0.486726,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,10.357884,9.923098,10.79267,30
++dtd_v2_aewma_norm,0.85,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,3.636111,3.384625,3.887597,30,5.921296,5.502152,6.34044,30,0.420428,0.384111,0.456744,30,0.416194,0.380237,0.45215,30,3.165925,2.626968,3.704883,30,0.105577,0.099134,0.112019,30,,,,0,,,,0,,,,0,9.690727,9.116843,10.264612,30
++dtd_v2_aewma_norm,0.85,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,12.91081,11.472203,14.349416,30,0.690048,0.663088,0.717007,30,,,,0,16.443909,15.042203,17.845616,30,33.194444,28.431159,37.95773,30,90.0,79.081114,100.918886,30,10.233333,8.368736,12.09793,30,37.923536,33.907337,41.939734,30
++dtd_v2_aewma_norm,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,6.666667,1.813828,11.519505,30,59.532407,52.53776,66.527055,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,83.941451,78.202401,89.680502,30,0.103041,0.092372,0.113709,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,21.111111,10.04346,32.178762,30,49.360185,42.126387,56.593983,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.745417,0.420184,1.07065,30,0.070519,0.065781,0.075257,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.413889,1.20613,1.621648,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.616667,5.421664,5.81167,30,9.222222,8.897217,9.547228,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.165925,2.626968,3.704883,30,0.105577,0.099134,0.112019,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,2.011262,1.281144,2.74138,30,0.035525,0.023202,0.047848,30,,,,0,16.443909,15.042203,17.845616,30,8.402778,5.90718,10.898376,30,50.555556,32.940791,68.17032,30,9.3,7.639675,10.960325,30,7.886703,5.491104,10.282302,30
++dtd_v2_aewma_norm,0.95,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_norm,0.95,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,83.941451,78.202401,89.680502,30,0.103041,0.092372,0.113709,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.95,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.745417,0.420184,1.07065,30,0.070519,0.065781,0.075257,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.95,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.95,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,11.689815,11.401662,11.977968,30,19.344136,18.863881,19.824391,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.165925,2.626968,3.704883,30,0.105577,0.099134,0.112019,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.95,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.443909,15.042203,17.845616,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,7.8,6.324865,9.275135,30,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.97,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_norm,0.97,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,83.941451,78.202401,89.680502,30,0.103041,0.092372,0.113709,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.97,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.745417,0.420184,1.07065,30,0.070519,0.065781,0.075257,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.97,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.97,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,19.669444,19.45958,19.879308,30,32.643519,32.293745,32.993292,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.165925,2.626968,3.704883,30,0.105577,0.099134,0.112019,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.97,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.443909,15.042203,17.845616,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,6.466667,5.27896,7.654373,30,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.8,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,1.776679,1.776679,1.776679,1,1.760784,1.760784,1.760784,1,,,,0,,,,0,,,,0,,,,0,,,,0,22.916667,22.916667,22.916667,1
++dtd_v2_aewma_raw,0.8,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,42.222222,28.591975,55.852469,30,40.775,33.241385,48.308615,30,,,,0,1.737039,1.674879,1.7992,30,1.721641,1.659941,1.783341,30,84.005103,78.26808,89.742125,30,0.102712,0.09202,0.113405,30,,,,0,,,,0,,,,0,23.098597,22.445404,23.751791,30
++dtd_v2_aewma_raw,0.8,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,100.0,100.0,100.0,30,0.958333,0.648939,1.267728,30,,,,0,1.763763,1.701214,1.826313,30,1.748165,1.686097,1.810233,30,0.73924,0.405208,1.073273,30,0.067449,0.063026,0.071872,30,,,,0,,,,0,,,,0,22.962963,22.229566,23.69636,30
++dtd_v2_aewma_raw,0.8,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,0.278704,0.265019,0.292389,30,,,,0,1.76579,1.702782,1.828797,30,1.750202,1.687684,1.812719,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,22.962963,22.229566,23.69636,30
++dtd_v2_aewma_raw,0.8,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,2.696296,2.46055,2.932043,30,4.354938,3.962027,4.747849,30,1.660412,1.575512,1.745311,30,1.645704,1.561507,1.7299,30,3.137073,2.599121,3.675025,30,0.102352,0.096606,0.108098,30,,,,0,,,,0,,,,0,22.962962,22.229565,23.696359,30
++dtd_v2_aewma_raw,0.8,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,26.629832,24.631564,28.6281,30,2.210495,2.170263,2.250727,30,,,,0,16.527199,15.096243,17.958155,30,55.208333,48.259492,62.157175,30,100.0,100.0,100.0,30,10.066667,8.341689,11.791644,30,62.180356,56.740666,67.620046,30
++dtd_v2_aewma_raw,0.85,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.484017,0.484017,0.484017,1,0.479099,0.479099,0.479099,1,,,,0,,,,0,,,,0,,,,0,,,,0,10.415509,10.415509,10.415509,1
++dtd_v2_aewma_raw,0.85,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,21.111111,10.04346,32.178762,30,49.151852,41.86239,56.441313,30,,,,0,0.462071,0.431949,0.492193,30,0.457428,0.427616,0.48724,30,84.005103,78.26808,89.742125,30,0.102712,0.09202,0.113405,30,,,,0,,,,0,,,,0,10.268623,9.797636,10.739611,30
++dtd_v2_aewma_raw,0.85,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,90.0,83.618626,96.381375,30,15.313889,10.944254,19.683523,30,,,,0,0.469297,0.438253,0.50034,30,0.464578,0.433849,0.495306,30,0.73924,0.405208,1.073273,30,0.067449,0.063026,0.071872,30,,,,0,,,,0,,,,0,10.433319,10.008644,10.857994,30
++dtd_v2_aewma_raw,0.85,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,0.438889,0.421891,0.455886,30,,,,0,0.469036,0.437499,0.500573,30,0.464317,0.433094,0.495541,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,10.363708,9.929015,10.798401,30
++dtd_v2_aewma_raw,0.85,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,3.606482,3.354741,3.858222,30,5.871914,5.452347,6.29148,30,0.431761,0.395825,0.467697,30,0.42742,0.391841,0.462998,30,3.137073,2.599121,3.675025,30,0.102352,0.096606,0.108098,30,,,,0,,,,0,,,,0,9.700961,9.129503,10.27242,30
++dtd_v2_aewma_raw,0.85,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,14.412958,12.906209,15.919707,30,0.725696,0.698,0.753392,30,,,,0,16.527199,15.096243,17.958155,30,37.013889,31.477466,42.550311,30,93.333333,84.254504,102.412162,30,9.4,7.767974,11.032026,30,40.961947,36.305784,45.61811,30
++dtd_v2_aewma_raw,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,6.666667,1.813828,11.519505,30,59.530556,52.535602,66.525509,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,84.005103,78.26808,89.742125,30,0.102712,0.09202,0.113405,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,21.111111,10.04346,32.178762,30,49.35,42.114395,56.585605,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.73924,0.405208,1.073273,30,0.067449,0.063026,0.071872,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.317593,1.109239,1.525947,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.574074,5.377541,5.770608,30,9.151234,8.823679,9.47879,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.137073,2.599121,3.675025,30,0.102352,0.096606,0.108098,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,2.659594,1.832639,3.486549,30,0.046769,0.032832,0.060706,30,,,,0,16.527199,15.096243,17.958155,30,10.694444,8.033457,13.355432,30,55.0,37.200517,72.799483,30,8.833333,7.26341,10.403256,30,10.059059,7.51907,12.599048,30
++dtd_v2_aewma_raw,0.95,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_raw,0.95,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,84.005103,78.26808,89.742125,30,0.102712,0.09202,0.113405,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.95,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.73924,0.405208,1.073273,30,0.067449,0.063026,0.071872,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.95,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.95,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,11.60463,11.314925,11.894335,30,19.20216,18.719319,19.685002,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.137073,2.599121,3.675025,30,0.102352,0.096606,0.108098,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.95,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.527199,15.096243,17.958155,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,7.433333,6.105381,8.761285,30,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.97,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_raw,0.97,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,84.005103,78.26808,89.742125,30,0.102712,0.09202,0.113405,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.97,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.73924,0.405208,1.073273,30,0.067449,0.063026,0.071872,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.97,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.97,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,19.5,19.28668,19.71332,30,32.361111,32.005577,32.716645,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.137073,2.599121,3.675025,30,0.102352,0.096606,0.108098,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.97,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.527199,15.096243,17.958155,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,6.1,5.077659,7.122341,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.8,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.8,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.093663,0.083388,0.103939,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.8,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,1.111111,-1.066667,3.288889,30,64.063889,56.613489,71.514289,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,87.644586,80.906121,94.383052,30,0.094244,0.083623,0.104865,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.8,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,56.666667,39.754102,73.579231,30,44.67963,41.90108,47.458179,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.8,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,98.888889,96.711111,101.066667,30,22.336111,21.610838,23.061384,30,37.068673,35.869204,38.268142,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.92721,22.619112,31.235307,30,0.06155,0.055692,0.067408,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.8,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,224.454545,65.742208,383.166883,11,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.85,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.85,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.093663,0.083388,0.103939,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.85,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,87.644586,80.906121,94.383052,30,0.094244,0.083623,0.104865,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.85,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,20.0,8.030759,31.969241,30,61.267593,54.860906,67.674279,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.85,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,96.666667,90.133333,103.2,30,27.399074,26.554149,28.243999,30,45.61622,44.170064,47.062376,29,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.92721,22.619112,31.235307,30,0.06155,0.055692,0.067408,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.85,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,93.466667,56.888401,130.044932,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.093663,0.083388,0.103939,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,87.644586,80.906121,94.383052,30,0.094244,0.083623,0.104865,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,82.222222,68.664157,95.780287,30,35.480556,34.355068,36.606043,30,59.065741,57.318558,60.812924,25,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.92721,22.619112,31.235307,30,0.06155,0.055692,0.067408,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.95,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.95,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.093663,0.083388,0.103939,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.95,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,87.644586,80.906121,94.383052,30,0.094244,0.083623,0.104865,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.95,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.95,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,51.111111,33.189159,69.033063,30,49.387963,46.517526,52.2584,30,89.31713,87.419847,91.214412,16,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.92721,22.619112,31.235307,30,0.06155,0.055692,0.067408,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.95,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.97,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.97,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.093663,0.083388,0.103939,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.97,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,87.644586,80.906121,94.383052,30,0.094244,0.083623,0.104865,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.97,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.97,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,35.555556,18.417256,52.693855,30,59.532407,53.836199,65.228616,30,123.204966,121.792903,124.617029,11,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.92721,22.619112,31.235307,30,0.06155,0.055692,0.067408,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.97,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_raw,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,97.894306,97.894306,97.894306,1,97.916667,97.916667,97.916667,1,,,,0,,,,0,,,,0,,,,0,,,,0,97.916667,97.916667,97.916667,1
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.11719,-0.112503,0.346884,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.292976,-0.281257,0.867209,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.585952,-0.562514,1.734419,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.010802,-0.01037,0.031975,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,4.260361,-4.089947,12.61067,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,97.916184,97.915704,97.916664,30,97.916667,97.916667,97.916667,30,,,,0,20.778248,18.9682,22.588295,30,97.916667,97.916667,97.916667,30,100.0,100.0,100.0,30,1.0,1.0,1.0,30,97.916667,97.916667,97.916667,30
+diff --git a/results/benchmark/scorecard.csv b/results/benchmark/scorecard.csv
+index 4ef0d34..7061fcc 100644
+--- a/results/benchmark/scorecard.csv
++++ b/results/benchmark/scorecard.csv
+@@ -173,6 +173,238 @@ dtd_static_mean,0.9,B,B4,temperature,collusion_A13,collusion,1.0,10.0,,,,13,30,0
+ dtd_static_mean,0.9,B,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,4.230186,4.229187,4.231184,30,0.0,0.0,0.0,30,,,,0,1.0,1.0,1.0,30,0.0,0.0,0.0,30
+ dtd_static_mean,0.9,B,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,13.030316,12.25539,13.805243,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.833333,2.303553,51.363113,30,0.0,0.0,0.0,30
+ dtd_static_mean,0.9,B,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,1.186561,1.089283,1.283839,30,0.0,0.0,0.0,30,,,,0,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_norm,0.9,A,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,6.666667,1.813828,11.519505,30,59.532407,52.53776,66.527055,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,83.941451,78.202401,89.680502,30,0.103041,0.092372,0.113709,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,21.111111,10.04346,32.178762,30,49.360185,42.126387,56.593983,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.745417,0.420184,1.07065,30,0.070519,0.065781,0.075257,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.413889,1.20613,1.621648,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.594444,0.577208,0.611681,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.113345,0.082529,0.14416,30,0.09636,0.091527,0.101194,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,2.477773,1.175489,3.780057,30,0.138463,0.125415,0.151511,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.575,0.56484,0.58516,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.100378,0.067637,0.13312,30,0.196281,0.177742,0.21482,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,92.584901,90.332941,94.836861,30,0.104439,0.095507,0.11337,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,3.333333,-0.306295,6.972962,30,62.448148,55.42307,69.473226,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.838299,2.213533,5.463064,30,0.072927,0.067888,0.077966,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.638889,1.256796,2.020982,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.120427,0.091601,0.149254,30,0.081513,0.076752,0.086274,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.623148,0.608225,0.638072,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.113345,0.082529,0.14416,30,0.096873,0.091923,0.101822,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,8.888889,2.676329,15.101448,30,57.971296,50.819161,65.123432,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.511613,0.338202,0.685023,30,0.136957,0.124463,0.149451,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.565741,0.552563,0.578918,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.105908,0.073417,0.138399,30,0.197636,0.178947,0.216326,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.616667,5.421664,5.81167,30,9.222222,8.897217,9.547228,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.165925,2.626968,3.704883,30,0.105577,0.099134,0.112019,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,20.072222,19.020649,21.123796,30,8.328704,7.890548,8.766859,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,11.499492,9.468388,13.530596,30,0.08422,0.078769,0.089671,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,6.103704,5.862839,6.344569,30,10.033951,9.632509,10.435393,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.146843,2.747496,3.54619,30,0.104755,0.098386,0.111124,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,21.507407,20.998994,22.015821,30,8.926697,8.714858,9.138536,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.772699,10.861993,14.683405,30,0.085171,0.079478,0.090864,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.993519,5.819193,6.167844,30,9.850309,9.559766,10.140851,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.122515,2.76044,3.484591,30,0.217601,0.194317,0.240884,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,21.575,21.094237,22.055763,30,8.954861,8.754543,9.155179,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.481191,10.686052,14.276329,30,0.161274,0.146401,0.176146,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,23.333333,12.414447,34.252219,30,48.975926,41.725314,56.226538,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,40.99621,38.974082,43.018337,30,0.065885,0.061456,0.070313,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,6.666667,1.813828,11.519505,30,59.515741,52.522542,66.508939,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,83.428655,81.396872,85.460438,30,0.058579,0.055174,0.061984,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,96.941056,95.438757,98.443355,30,0.031841,0.02881,0.034872,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.413889,1.20613,1.621648,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.147855,0.1155,0.180211,30,0.082686,0.077877,0.087495,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,100.0,100.0,100.0,30,1.955903,1.744098,2.167708,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.335067,0.258564,0.41157,30,0.125174,0.11591,0.134439,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B4,temperature,collusion_A16,collusion,1.0,10.0,,,,16,30,100.0,100.0,100.0,30,2.290625,2.14086,2.44039,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.519895,0.437114,0.602677,30,0.161676,0.145893,0.177459,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,5.27076,5.267557,5.273964,30,0.0,0.0,0.0,30,,,,0,1.033333,0.968,1.098667,30,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,2.011262,1.281144,2.74138,30,0.035525,0.023202,0.047848,30,,,,0,16.443909,15.042203,17.845616,30,8.402778,5.90718,10.898376,30,50.555556,32.940791,68.17032,30,9.3,7.639675,10.960325,30,7.886703,5.491104,10.282302,30
++dtd_v2_aewma_norm,0.9,A,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,2.200153,1.980389,2.419918,30,0.0,0.0,0.0,30,,,,0,8.733333,7.062977,10.40369,30,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.232024,0.232024,0.232024,1,0.231884,0.231884,0.231884,1,,,,0,,,,0,,,,0,,,,0,,,,0,7.691659,7.691659,7.691659,1
++dtd_v2_aewma_norm,0.9,B,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,1.111111,-1.066667,3.288889,30,63.933333,56.432056,71.434611,30,,,,0,0.241119,0.229114,0.253125,30,0.240983,0.228983,0.252982,30,85.981542,81.517133,90.445951,30,0.130881,0.120626,0.141135,30,,,,0,,,,0,,,,0,7.777192,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,18.888889,10.205984,27.571793,30,59.616667,52.118446,67.114887,30,,,,0,0.242488,0.230087,0.25489,30,0.242351,0.229955,0.254747,30,1.129304,0.499354,1.759254,30,0.095888,0.090416,0.10136,30,,,,0,,,,0,,,,0,7.777193,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.719444,1.414704,2.024185,30,,,,0,0.242569,0.230153,0.254985,30,0.242432,0.230021,0.254843,30,0.214242,0.172512,0.255972,30,0.116036,0.110339,0.121733,30,,,,0,,,,0,,,,0,7.777193,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.753704,0.738769,0.768639,30,,,,0,0.242489,0.23017,0.254808,30,0.242351,0.230038,0.254664,30,0.159231,0.128853,0.189608,30,0.141422,0.136198,0.146645,30,,,,0,,,,0,,,,0,7.777215,7.295947,8.258483,30
++dtd_v2_aewma_norm,0.9,B,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,4.444444,0.320325,8.568564,30,62.902778,55.466953,70.338602,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.362203,1.916068,4.808338,30,0.190554,0.17331,0.207798,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.609259,0.591376,0.627143,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.125282,0.097584,0.15298,30,0.235829,0.218516,0.253141,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.242166,0.22993,0.254403,30,0.242029,0.229798,0.25426,30,91.889856,89.483185,94.296528,30,0.127848,0.115211,0.140485,30,,,,0,,,,0,,,,0,7.777193,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,3.333333,-0.306295,6.972962,30,63.333333,56.02314,70.643526,30,,,,0,0.243616,0.2307,0.256532,30,0.243479,0.230567,0.25639,30,4.343772,2.869197,5.818347,30,0.09684,0.09077,0.10291,30,,,,0,,,,0,,,,0,7.777216,7.295948,8.258484,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.955556,1.591596,2.319515,30,,,,0,0.24273,0.230297,0.255164,30,0.242593,0.230165,0.255021,30,0.2191,0.175342,0.262858,30,0.115079,0.109657,0.120502,30,,,,0,,,,0,,,,0,7.777212,7.295945,8.25848,30
++dtd_v2_aewma_norm,0.9,B,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.775,0.750603,0.799397,30,,,,0,0.242408,0.230113,0.254704,30,0.242271,0.229981,0.25456,30,0.185123,0.143545,0.2267,30,0.142945,0.137489,0.148401,30,,,,0,,,,0,,,,0,7.777215,7.295947,8.258483,30
++dtd_v2_aewma_norm,0.9,B,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,16.666667,7.946174,25.38716,30,59.943519,52.476393,67.410644,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.36231,0.45364,2.27098,30,0.185288,0.169511,0.201066,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.597222,0.585331,0.609113,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.126323,0.099986,0.15266,30,0.235868,0.219946,0.25179,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.974074,5.846406,6.101743,30,9.817901,9.605121,10.030682,30,0.240797,0.228854,0.25274,30,0.24066,0.228723,0.252598,30,3.26415,2.628824,3.899476,30,0.154444,0.14688,0.162007,30,,,,0,,,,0,,,,0,7.777192,7.295928,8.258456,30
++dtd_v2_aewma_norm,0.9,B,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,20.863889,20.290594,21.437184,30,8.658565,8.419692,8.897438,30,0.240072,0.228131,0.252014,30,0.239936,0.228001,0.25187,30,12.215027,10.33064,14.099413,30,0.128179,0.123259,0.133099,30,,,,0,,,,0,,,,0,7.777048,7.295806,8.258291,30
++dtd_v2_aewma_norm,0.9,B,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,6.023148,5.877805,6.168492,30,9.899691,9.657452,10.14193,30,0.242005,0.229724,0.254286,30,0.241868,0.229592,0.254144,30,3.616697,3.14282,4.090575,30,0.155777,0.148833,0.16272,30,,,,0,,,,0,,,,0,7.777193,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,21.271296,20.829869,21.712724,30,8.828318,8.64439,9.012246,30,0.241119,0.229124,0.253114,30,0.240983,0.228993,0.252972,30,12.984093,10.34736,15.620826,30,0.126244,0.121134,0.131355,30,,,,0,,,,0,,,,0,7.777191,7.295927,8.258455,30
++dtd_v2_aewma_norm,0.9,B,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.858333,5.738358,5.978309,30,9.625,9.425041,9.824959,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.393774,2.938791,3.848756,30,0.267239,0.250363,0.284115,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,21.376852,21.00043,21.753274,30,8.872299,8.715457,9.029142,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.430493,10.470625,14.390361,30,0.23544,0.222582,0.248299,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_norm,0.9,B,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,13.333333,5.285812,21.380855,30,60.363889,53.019928,67.70785,30,,,,0,0.242166,0.229865,0.254468,30,0.242029,0.229733,0.254325,30,44.457523,42.798661,46.116385,30,0.096012,0.090762,0.101261,30,,,,0,,,,0,,,,0,7.777193,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,1.111111,-1.066667,3.288889,30,63.930556,56.428151,71.43296,30,,,,0,0.241361,0.229327,0.253395,30,0.241224,0.229196,0.253252,30,78.705104,76.134478,81.27573,30,0.085409,0.081246,0.089572,30,,,,0,,,,0,,,,0,7.777192,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.240072,0.228131,0.252014,30,0.239936,0.228001,0.25187,30,97.491711,96.315908,98.667515,30,0.04775,0.044787,0.050713,30,,,,0,,,,0,,,,0,7.777049,7.295807,8.258292,30
++dtd_v2_aewma_norm,0.9,B,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.719444,1.414704,2.024185,30,,,,0,0.242569,0.230153,0.254985,30,0.242432,0.230021,0.254843,30,0.214242,0.172512,0.255972,30,0.116036,0.110339,0.121733,30,,,,0,,,,0,,,,0,7.777193,7.295928,8.258457,30
++dtd_v2_aewma_norm,0.9,B,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,100.0,100.0,100.0,30,2.389236,2.194431,2.584042,30,,,,0,0.247545,0.226355,0.268736,30,0.247405,0.226226,0.268585,30,0.435752,0.355042,0.516461,30,0.175008,0.160583,0.189432,30,,,,0,,,,0,,,,0,8.276089,7.693162,8.859017,30
++dtd_v2_aewma_norm,0.9,B,B4,temperature,collusion_A13,collusion,1.0,10.0,,,,13,30,100.0,100.0,100.0,30,2.782906,2.548391,3.017421,30,,,,0,0.212348,0.170049,0.254646,30,0.212264,0.16998,0.254549,30,0.60985,0.496198,0.723502,30,0.203346,0.184806,0.221886,30,,,,0,,,,0,,,,0,8.690227,5.962596,11.417857,30
++dtd_v2_aewma_norm,0.9,B,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.15803,-0.151709,0.467769,30,0.231364,0.230344,0.232383,30,,,,0,4.230846,4.23051,4.231182,30,0.512821,-0.185551,1.211192,30,,,,0,1.0,1.0,1.0,30,7.691358,7.690723,7.691993,30
++dtd_v2_aewma_norm,0.9,B,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,1.171652,0.680872,1.662433,30,0.250326,0.233504,0.267147,30,,,,0,14.047198,12.826633,15.267763,30,5.811966,4.092285,7.531647,30,45.833333,27.928214,63.738453,30,10.9,8.691392,13.108608,30,11.52068,10.002844,13.038516,30
++dtd_v2_aewma_norm,0.9,B,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.186428,-0.178971,0.551827,30,0.232999,0.230326,0.235672,30,,,,0,1.773933,1.597189,1.950677,30,0.512821,-0.185551,1.211192,30,,,,0,10.066667,8.278839,11.854495,30,7.691681,7.691638,7.691723,30
++dtd_v2_aewma_raw,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_raw,0.9,A,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,6.666667,1.813828,11.519505,30,59.530556,52.535602,66.525509,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,84.005103,78.26808,89.742125,30,0.102712,0.09202,0.113405,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,21.111111,10.04346,32.178762,30,49.35,42.114395,56.585605,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.73924,0.405208,1.073273,30,0.067449,0.063026,0.071872,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.317593,1.109239,1.525947,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.556481,0.540499,0.572463,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.10336,0.071315,0.135404,30,0.094651,0.089831,0.099471,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,2.607276,1.420235,3.794316,30,0.152722,0.140508,0.164937,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,1.137037,1.121831,1.152243,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.268421,0.204296,0.332547,30,0.21694,0.196779,0.237101,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,92.594467,90.345543,94.843391,30,0.104889,0.095793,0.113985,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,4.444444,0.320325,8.568564,30,61.906481,54.911134,68.901829,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.83366,2.199286,5.468033,30,0.070112,0.065417,0.074808,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.532407,1.14626,1.918555,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.110344,0.079901,0.140788,30,0.078411,0.073708,0.083115,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.57037,0.557924,0.582817,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.110344,0.079901,0.140788,30,0.093541,0.088956,0.098126,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,6.666667,1.813828,11.519505,30,59.536111,52.543285,66.528937,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.725699,0.601486,0.849913,30,0.150654,0.137956,0.163352,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,1.112963,1.090518,1.135409,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.258093,0.205957,0.310229,30,0.216284,0.195238,0.237331,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.574074,5.377541,5.770608,30,9.151234,8.823679,9.47879,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.137073,2.599121,3.675025,30,0.102352,0.096606,0.108098,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,20.007407,18.953364,21.061451,30,8.301697,7.862513,8.740882,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,11.449771,9.427503,13.472039,30,0.080935,0.0759,0.08597,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,6.061111,5.819463,6.30276,30,9.962963,9.560215,10.365711,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.106489,2.710967,3.502012,30,0.102395,0.096534,0.108256,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,21.45463,20.941782,21.967477,30,8.904707,8.69102,9.118393,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.724559,10.841035,14.608083,30,0.082803,0.077283,0.088324,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,6.472222,6.297793,6.646652,30,10.648148,10.357432,10.938864,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.523151,3.123864,3.922438,30,0.218128,0.197959,0.238297,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,22.313889,21.756854,22.870924,30,9.262731,9.030634,9.494829,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.882462,11.034766,14.730157,30,0.188176,0.168753,0.207598,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,23.333333,12.414447,34.252219,30,48.951852,41.696604,56.2071,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,35.915298,34.262638,37.567958,30,0.062466,0.058243,0.066689,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,7.777778,1.765892,13.789663,30,58.950926,51.75626,66.145592,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,82.726807,80.77846,84.675155,30,0.055912,0.05256,0.059265,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,1.111111,-1.066667,3.288889,30,63.318519,56.01238,70.624657,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,96.608091,95.128346,98.087837,30,0.030442,0.027421,0.033462,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.317593,1.109239,1.525947,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.140432,0.114484,0.16638,30,0.079339,0.074635,0.084043,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,100.0,100.0,100.0,30,1.783333,1.578019,1.988648,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.290213,0.232175,0.348251,30,0.123248,0.113591,0.132905,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B4,temperature,collusion_A16,collusion,1.0,10.0,,,,16,30,100.0,100.0,100.0,30,2.091493,1.952812,2.230175,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.470127,0.383332,0.556922,30,0.160223,0.14413,0.176316,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,5.270532,5.264142,5.276922,30,0.0,0.0,0.0,30,,,,0,1.066667,0.936,1.197333,30,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,2.659594,1.832639,3.486549,30,0.046769,0.032832,0.060706,30,,,,0,16.527199,15.096243,17.958155,30,10.694444,8.033457,13.355432,30,55.0,37.200517,72.799483,30,8.833333,7.26341,10.403256,30,10.059059,7.51907,12.599048,30
++dtd_v2_aewma_raw,0.9,A,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,2.349825,2.129765,2.569884,30,0.0,0.0,0.0,30,,,,0,8.3,6.70755,9.89245,30,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.247641,0.247641,0.247641,1,0.247492,0.247492,0.247492,1,,,,0,,,,0,,,,0,,,,0,,,,0,7.692292,7.692292,7.692292,1
++dtd_v2_aewma_raw,0.9,B,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,1.111111,-1.066667,3.288889,30,63.927778,56.424243,71.431313,30,,,,0,0.256909,0.243912,0.269906,30,0.256763,0.243773,0.269754,30,86.050014,81.613012,90.487017,30,0.132268,0.121358,0.143179,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,20.0,11.364311,28.635689,30,59.383333,51.79884,66.967827,30,,,,0,0.257151,0.24407,0.270231,30,0.257005,0.24393,0.270079,30,1.122746,0.434162,1.81133,30,0.089033,0.0828,0.095266,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.240741,0.914781,1.566701,30,,,,0,0.257312,0.244188,0.270436,30,0.257166,0.244048,0.270284,30,0.10818,0.079966,0.136394,30,0.10483,0.099363,0.110297,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.496296,0.481591,0.511001,30,,,,0,0.258278,0.244884,0.271672,30,0.258132,0.244744,0.27152,30,0.058204,0.028994,0.087414,30,0.13087,0.125554,0.136186,30,,,,0,,,,0,,,,0,7.777765,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,4.444444,0.320325,8.568564,30,63.55463,56.126229,70.98303,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.153809,1.826357,4.481262,30,0.209615,0.192043,0.227187,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,100.0,100.0,100.0,30,1.175,1.157075,1.192925,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.292011,0.244425,0.339597,30,0.258001,0.241184,0.274817,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.257231,0.244139,0.270324,30,0.257085,0.243999,0.270172,30,91.864123,89.475787,94.252459,30,0.125495,0.11193,0.139061,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,3.333333,-0.306295,6.972962,30,63.325,56.01091,70.63909,30,,,,0,0.257956,0.244624,0.271289,30,0.25781,0.244483,0.271137,30,4.611153,3.045625,6.176682,30,0.089354,0.083588,0.09512,30,,,,0,,,,0,,,,0,7.777765,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.380556,1.112214,1.648897,30,,,,0,0.257392,0.244255,0.27053,30,0.257246,0.244115,0.270378,30,0.123836,0.096377,0.151295,30,0.105458,0.099289,0.111627,30,,,,0,,,,0,,,,0,7.777765,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,0.506481,0.488268,0.524695,30,,,,0,0.258359,0.244925,0.271792,30,0.258213,0.244785,0.27164,30,0.072059,0.041687,0.102431,30,0.131301,0.126062,0.13654,30,,,,0,,,,0,,,,0,7.777765,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,14.444444,5.76154,23.127349,30,61.109259,53.550075,68.668443,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.557659,0.724467,2.390851,30,0.203191,0.186982,0.219399,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,100.0,100.0,100.0,30,1.15463,1.139936,1.169323,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,0.286441,0.243671,0.329212,30,0.257452,0.240752,0.274153,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.747222,5.617294,5.87715,30,9.439815,9.223268,9.656361,30,0.256506,0.243596,0.269417,30,0.256361,0.243457,0.269265,30,3.106238,2.493967,3.71851,30,0.155698,0.150098,0.161298,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,20.525926,19.969939,21.081913,30,8.517747,8.286086,8.749408,30,0.256023,0.243194,0.268852,30,0.255878,0.243055,0.2687,30,12.034231,10.166355,13.902106,30,0.119245,0.115037,0.123453,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,5.797222,5.659187,5.935257,30,9.523148,9.29309,9.753206,30,0.257714,0.244375,0.271053,30,0.257568,0.244235,0.270902,30,3.47663,3.022135,3.931125,30,0.156858,0.151136,0.16258,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,20.993519,20.559415,21.427622,30,8.712577,8.531701,8.893454,30,0.25699,0.243928,0.270051,30,0.256844,0.243788,0.2699,30,12.874319,10.186813,15.561825,30,0.118839,0.113478,0.124201,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,100.0,100.0,100.0,30,6.333333,6.213084,6.453582,30,10.416667,10.216252,10.617082,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,3.737976,3.230039,4.245912,30,0.266635,0.248597,0.284672,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,100.0,100.0,100.0,30,21.881481,21.54235,22.220613,30,9.082562,8.941257,9.223867,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.737499,10.722229,14.752769,30,0.250478,0.236433,0.264523,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_aewma_raw,0.9,B,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,17.777778,9.066667,26.488889,30,59.383333,52.154009,66.612658,30,,,,0,0.257231,0.244119,0.270343,30,0.257085,0.243979,0.270191,30,25.94446,25.158645,26.730275,30,0.083867,0.078389,0.089345,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,1.111111,-1.066667,3.288889,30,63.928704,56.425546,71.431861,30,,,,0,0.25699,0.243967,0.270012,30,0.256844,0.243827,0.26986,30,75.640263,73.304552,77.975974,30,0.081244,0.076236,0.086253,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,1.111111,-1.066667,3.288889,30,63.934259,56.433357,71.435162,30,,,,0,0.255782,0.242962,0.268601,30,0.255636,0.242823,0.268449,30,95.73998,94.514797,96.965162,30,0.041524,0.038727,0.04432,30,,,,0,,,,0,,,,0,7.777761,7.296427,8.259095,30
++dtd_v2_aewma_raw,0.9,B,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,100.0,100.0,100.0,30,1.240741,0.914781,1.566701,30,,,,0,0.257312,0.244188,0.270436,30,0.257166,0.244048,0.270284,30,0.10818,0.079966,0.136394,30,0.10483,0.099363,0.110297,30,,,,0,,,,0,,,,0,7.777764,7.29643,8.259099,30
++dtd_v2_aewma_raw,0.9,B,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,100.0,100.0,100.0,30,1.635764,1.449007,1.82252,30,,,,0,0.267005,0.245602,0.288408,30,0.266853,0.245461,0.288245,30,0.246253,0.196243,0.296263,30,0.163661,0.148276,0.179047,30,,,,0,,,,0,,,,0,8.38691,7.811784,8.962035,30
++dtd_v2_aewma_raw,0.9,B,B4,temperature,collusion_A13,collusion,1.0,10.0,,,,13,30,100.0,100.0,100.0,30,1.953633,1.711592,2.195673,30,,,,0,0.231194,0.188306,0.274082,30,0.231105,0.18823,0.27398,30,0.33783,0.283418,0.392241,30,0.197855,0.177662,0.218048,30,,,,0,,,,0,,,,0,8.693633,5.962258,11.425008,30
++dtd_v2_aewma_raw,0.9,B,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.205807,-0.197574,0.609188,30,0.247938,0.247064,0.248812,30,,,,0,4.229896,4.228235,4.231558,30,0.512821,-0.185551,1.211192,30,,,,0,1.033333,0.968,1.098667,30,7.692293,7.692292,7.692294,30
++dtd_v2_aewma_raw,0.9,B,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,3.731667,2.586075,4.87726,30,0.320346,0.291888,0.348803,30,,,,0,13.985256,12.752254,15.218258,30,12.735043,9.400684,16.069402,30,61.666667,44.285561,79.047772,30,8.266667,6.641872,9.891462,30,17.65852,14.822783,20.494257,30
++dtd_v2_aewma_raw,0.9,B,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.171514,-0.164653,0.507681,30,0.247938,0.247296,0.24858,30,,,,0,2.499942,2.282051,2.717832,30,0.512821,-0.185551,1.211192,30,,,,0,7.866667,6.613826,9.119507,30,7.69229,7.692284,7.692295,30
++dtd_v2_static_mean,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.9,A,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.093663,0.083388,0.103939,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,87.644586,80.906121,94.383052,30,0.094244,0.083623,0.104865,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,50.0,31.801857,68.198143,30,51.437037,47.907372,54.966702,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,15.443333,12.649438,18.237229,30,0.055157,0.049227,0.061087,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,93.627883,88.880218,98.375547,30,0.205924,0.172788,0.23906,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,46.666667,28.509009,64.824324,30,52.632407,48.845524,56.419291,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,19.093143,15.030759,23.155527,30,0.122466,0.10629,0.138642,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.090492,0.083448,0.097536,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,82.441033,74.186036,90.69603,30,0.079597,0.070593,0.088601,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,35.307282,28.692081,41.922484,30,0.061594,0.055701,0.067488,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,47.777778,29.869519,65.686036,30,52.318518,48.614274,56.022763,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,15.062733,12.189813,17.935653,30,0.056461,0.050937,0.061985,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,91.513526,86.372359,96.654692,30,0.194145,0.174126,0.214164,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,50.0,31.801857,68.198143,30,51.996296,48.357886,55.634707,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,19.155073,15.29798,23.012166,30,0.118501,0.107569,0.129433,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,82.222222,68.664157,95.780287,30,35.480556,34.355068,36.606043,30,59.065741,57.318558,60.812924,25,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.92721,22.619112,31.235307,30,0.06155,0.055692,0.067408,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,32.222222,15.800266,48.644178,30,61.093518,54.838437,67.3486,30,32.532618,31.990008,33.075227,11,0.0,0.0,0.0,30,0.0,0.0,0.0,30,59.696419,51.415368,67.977471,30,0.077157,0.06747,0.086845,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,81.111111,67.571152,94.651071,30,35.664815,34.57148,36.75815,30,59.436111,57.776095,61.096127,25,0.0,0.0,0.0,30,0.0,0.0,0.0,30,26.358501,22.102628,30.614375,30,0.059873,0.053924,0.065821,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,31.111111,14.555258,47.666964,30,61.380556,55.030146,67.730965,30,32.987269,32.664914,33.309623,10,0.0,0.0,0.0,30,0.0,0.0,0.0,30,57.304283,49.134913,65.473653,30,0.070338,0.063241,0.077436,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,81.111111,67.571152,94.651071,30,35.823148,34.725342,36.920954,30,59.75463,58.086456,61.422804,25,0.0,0.0,0.0,30,0.0,0.0,0.0,30,29.366734,24.366184,34.367284,30,0.134523,0.116322,0.152724,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,30.0,13.920205,46.079795,30,61.45,55.074195,67.825805,30,33.003472,32.637259,33.369686,10,0.0,0.0,0.0,30,0.0,0.0,0.0,30,62.733845,54.311073,71.156616,30,0.169141,0.147892,0.19039,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,77.657142,69.239157,86.075126,30,0.055499,0.05224,0.058759,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.031691,0.0293,0.034082,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.011675,0.00938,0.013971,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.215855,32.722204,45.709505,30,0.068704,0.059233,0.078175,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,0.0,0.0,0.0,30,63.780555,55.427696,72.133415,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,48.674492,39.267932,58.081051,30,0.186078,0.15724,0.214915,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B4,temperature,collusion_A16,collusion,1.0,10.0,,,,16,30,0.0,0.0,0.0,30,56.272222,49.294558,63.249886,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,59.998256,50.770255,69.226257,30,0.568461,0.504291,0.63263,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,5.272615,5.271593,5.273637,30,0.0,0.0,0.0,30,,,,0,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,16.024515,15.267039,16.781991,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,A,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,1.382246,1.281285,1.483208,30,0.0,0.0,0.0,30,,,,0,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.9,B,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,0.0,0.0,0.0,1
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.112464,0.101273,0.123655,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,64.403124,55.291742,73.514506,30,0.098726,0.087388,0.110064,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,25.015971,20.129631,29.902311,30,0.083188,0.07435,0.092026,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,58.888889,41.822308,75.95547,30,42.576852,39.858797,45.294906,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,11.732922,9.300399,14.165444,30,0.072719,0.066462,0.078976,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,66.139023,56.192751,76.085294,30,0.245823,0.211134,0.280513,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,56.666667,39.183536,74.149798,30,43.29537,40.463337,46.127404,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,11.497833,8.857315,14.13835,30,0.17058,0.152892,0.188268,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,99.975998,99.934812,100.017185,30,0.115167,0.09964,0.130693,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,58.773078,50.801699,66.744458,30,0.101159,0.089979,0.112339,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,24.566789,19.479204,29.654374,30,0.08277,0.074213,0.091326,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,56.666667,39.754102,73.579231,30,43.035185,40.254945,45.815425,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,12.073012,9.51147,14.634553,30,0.075586,0.06887,0.082303,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,74.438094,66.048717,82.827472,30,0.259493,0.222894,0.296092,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,57.777778,40.928184,74.627371,30,43.110185,40.348906,45.871464,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,11.261806,8.929011,13.5946,30,0.166925,0.149692,0.184158,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,93.333333,84.254504,102.412162,30,31.906481,30.654119,33.158844,30,53.126653,51.078702,55.174605,28,0.0,0.0,0.0,30,0.0,0.0,0.0,30,22.826148,19.102458,26.549839,30,0.080832,0.072745,0.08892,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,38.888889,21.707702,56.070076,30,58.072222,52.847984,63.29646,30,29.187144,28.68979,29.684497,13,0.0,0.0,0.0,30,0.0,0.0,0.0,30,50.289356,42.482268,58.096444,30,0.092713,0.083231,0.102194,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,93.333333,84.254504,102.412162,30,31.986111,30.780605,33.191617,30,53.268849,51.313803,55.223895,28,0.0,0.0,0.0,30,0.0,0.0,0.0,30,22.646084,18.823999,26.468168,30,0.081336,0.073456,0.089217,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,40.0,22.169534,57.830466,30,58.234259,52.964239,63.50428,30,29.52064,29.125234,29.916046,12,0.0,0.0,0.0,30,0.0,0.0,0.0,30,48.495149,41.52431,55.465987,30,0.094245,0.085529,0.102961,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,93.333333,84.254504,102.412162,30,32.112037,30.867699,33.356375,30,53.493717,51.46404,55.523394,28,0.0,0.0,0.0,30,0.0,0.0,0.0,30,23.412774,18.954605,27.870943,30,0.184358,0.164085,0.204631,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,36.666667,19.696182,53.637151,30,58.485185,53.128628,63.841743,30,29.724151,29.279064,30.169239,12,0.0,0.0,0.0,30,0.0,0.0,0.0,30,51.596657,43.0556,60.137713,30,0.22271,0.196594,0.248826,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,55.354427,45.658341,65.050512,30,0.07247,0.066218,0.078722,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,93.128687,87.52246,98.734914,30,0.050673,0.046051,0.055296,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.01983,0.015872,0.023788,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,25.015971,20.129631,29.902311,30,0.083188,0.07435,0.092026,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,0.0,0.0,0.0,30,63.780555,55.427696,72.133415,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,39.644741,29.925967,49.363516,30,0.213491,0.169719,0.257264,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B4,temperature,collusion_A13,collusion,1.0,10.0,,,,13,30,0.0,0.0,0.0,30,61.788889,53.469812,70.107966,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,45.436814,34.496709,56.376918,30,0.41214,0.321534,0.502746,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,4.230186,4.229187,4.231184,30,0.0,0.0,0.0,30,,,,0,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,12.996534,12.213287,13.779781,30,0.0,0.0,0.0,30,0.0,0.0,0.0,30,20.866667,-1.542874,43.276207,30,0.0,0.0,0.0,30
++dtd_v2_static_mean,0.9,B,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,,,,0,1.175733,1.08143,1.270035,30,0.0,0.0,0.0,30,,,,0,1.0,1.0,1.0,30,0.0,0.0,0.0,30
++dtd_v2_static_raw,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,97.894306,97.894306,97.894306,1,97.916667,97.916667,97.916667,1,,,,0,,,,0,,,,0,,,,0,,,,0,97.916667,97.916667,97.916667,1
++dtd_v2_static_raw,0.9,A,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,97.894306,97.894306,97.894306,1,97.916667,97.916667,97.916667,1,,,,0,,,,0,,,,0,,,,0,,,,0,97.916667,97.916667,97.916667,1
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.11719,-0.112503,0.346884,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.292976,-0.281257,0.867209,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.585952,-0.562514,1.734419,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,1.171905,-1.125028,3.468838,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.645009,-0.619208,1.909226,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,2.580035,-2.476833,7.636902,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.11719,-0.112503,0.346884,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.292976,-0.281257,0.867209,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.585952,-0.562514,1.734419,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,1.171905,-1.125028,3.468838,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.645009,-0.619208,1.909226,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,2.580035,-2.476833,7.636902,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.010802,-0.01037,0.031975,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,4.260361,-4.089947,12.61067,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.002701,-0.002593,0.007994,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,1.06509,-1.022487,3.152667,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.010802,-0.01037,0.031975,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,4.260361,-4.089947,12.61067,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.002701,-0.002593,0.007994,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,1.06509,-1.022487,3.152667,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.010802,-0.01037,0.031975,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,9.379501,-9.004321,27.763322,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,0.002701,-0.002593,0.007994,30,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,2.344875,-2.25108,6.94083,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.292976,-0.281257,0.867209,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.146488,-0.140629,0.433605,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.053675,-0.051528,0.158878,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,98.888889,96.711111,101.066667,30,1.060185,-0.841345,2.961715,30,,,,0,97.828887,97.682149,97.975626,30,97.851852,97.706667,97.997037,30,3.333333,-3.2,9.866667,30,0.585952,-0.562514,1.734419,30,,,,0,,,,0,,,,0,97.851852,97.706667,97.997037,30
++dtd_v2_static_raw,0.9,A,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,98.333333,96.786789,99.879878,30,1.155902,0.088206,2.223599,30,,,,0,97.809783,97.49711,98.122456,30,97.833333,97.524024,98.142642,30,13.333333,0.960975,25.705692,30,2.343809,0.168926,4.518693,30,,,,0,,,,0,,,,0,97.833333,97.524024,98.142642,30
++dtd_v2_static_raw,0.9,A,B4,temperature,collusion_A16,collusion,1.0,10.0,,,,16,30,98.125,97.08257,99.16743,30,1.169965,0.527658,1.812273,30,,,,0,97.790428,97.263948,98.316908,30,97.8125,97.291285,98.333715,30,30.0,13.321126,46.678874,30,5.273571,2.341663,8.205478,30,,,,0,,,,0,,,,0,97.8125,97.291285,98.333715,30
++dtd_v2_static_raw,0.9,A,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,97.916184,97.915704,97.916664,30,97.916667,97.916667,97.916667,30,,,,0,5.273571,5.273571,5.273571,30,97.916667,97.916667,97.916667,30,,,,0,1.0,1.0,1.0,30,97.916667,97.916667,97.916667,30
++dtd_v2_static_raw,0.9,A,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,97.916184,97.915704,97.916664,30,97.916667,97.916667,97.916667,30,,,,0,20.778248,18.9682,22.588295,30,97.916667,97.916667,97.916667,30,100.0,100.0,100.0,30,1.0,1.0,1.0,30,97.916667,97.916667,97.916667,30
++dtd_v2_static_raw,0.9,A,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,97.916304,97.915782,97.916827,30,97.916667,97.916667,97.916667,30,,,,0,7.237358,6.604981,7.869734,30,97.916667,97.916667,97.916667,30,,,,0,1.0,1.0,1.0,30,97.916667,97.916667,97.916667,30
++dtd_v2_static_raw,0.9,B,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,97.432122,97.432122,97.432122,1,97.435897,97.435897,97.435897,1,,,,0,,,,0,,,,0,,,,0,,,,0,97.435897,97.435897,97.435897,1
++dtd_v2_static_raw,0.9,B,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,97.432122,97.432122,97.432122,1,97.435897,97.435897,97.435897,1,,,,0,,,,0,,,,0,,,,0,,,,0,97.435897,97.435897,97.435897,1
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.188041,-0.068038,0.44412,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_+5s,bias,1.0,5.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.470103,-0.170095,1.1103,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_+10s,bias,1.0,10.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.940205,-0.340189,2.2206,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_+20s,bias,1.0,20.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,1.880411,-0.680378,4.4412,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,humidity,bias_+5s,bias,1.0,5.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,1.209417,-0.437597,2.856431,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,humidity,bias_+20s,bias,1.0,20.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,4.837669,-1.750386,11.425724,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_-2s,bias,-1.0,2.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.188041,-0.068038,0.44412,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_-5s,bias,-1.0,5.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.470103,-0.170095,1.1103,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_-10s,bias,-1.0,10.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.940205,-0.340189,2.2206,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,temperature,bias_-20s,bias,-1.0,20.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,1.880411,-0.680378,4.4412,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,humidity,bias_-5s,bias,-1.0,5.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,1.209417,-0.437597,2.856431,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B1,humidity,bias_-20s,bias,-1.0,20.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,4.837669,-1.750386,11.425724,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B2,temperature,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,0.012346,-0.011852,0.036543,30,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,5.722507,-2.226984,13.671997,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B2,temperature,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,0.003086,-0.002963,0.009136,30,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,1.430627,-0.556746,3.417999,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B2,temperature,drift_-20s_in_12h,drift,-1.0,20.0,12,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,0.012346,-0.011852,0.036543,30,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,5.722507,-2.226984,13.671997,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B2,temperature,drift_-20s_in_48h,drift,-1.0,20.0,48,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,0.003086,-0.002963,0.009136,30,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,1.430627,-0.556746,3.417999,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B2,humidity,drift_+20s_in_12h,drift,1.0,20.0,12,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,0.012346,-0.011852,0.036543,30,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,14.722099,-5.729285,35.173484,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B2,humidity,drift_+20s_in_48h,drift,1.0,20.0,48,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,0.003086,-0.002963,0.009136,30,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,3.680525,-1.432321,8.793371,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B3,temperature,on_off_k1_m1,on_off,1.0,10.0,,1,1,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.470002,-0.170064,1.110069,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B3,temperature,on_off_k1_m3,on_off,1.0,10.0,,1,3,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.231228,-0.08371,0.546166,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B3,temperature,on_off_k1_m10,on_off,1.0,10.0,,1,10,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.090737,-0.032839,0.214313,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B4,temperature,collusion_A3,collusion,1.0,10.0,,,,3,30,97.777778,94.751502,100.804054,30,1.71574,-0.540878,3.972359,30,,,,0,97.403612,97.151053,97.656171,30,97.407407,97.155217,97.659597,30,6.666667,-2.412162,15.745496,30,0.940205,-0.340189,2.2206,30,,,,0,,,,0,,,,0,97.407407,97.155217,97.659597,30
++dtd_v2_static_raw,0.9,B,B4,temperature,collusion_A8,collusion,1.0,10.0,,,,8,30,98.333333,96.786789,99.879878,30,1.178472,0.1131,2.243844,30,,,,0,97.200344,96.800671,97.600018,30,97.204301,96.805193,97.60341,30,13.333333,0.960975,25.705692,30,1.880411,0.135527,3.625294,30,,,,0,,,,0,,,,0,97.204301,96.805193,97.60341,30
++dtd_v2_static_raw,0.9,B,B4,temperature,collusion_A13,collusion,1.0,10.0,,,,13,30,97.692308,96.409317,98.975298,30,1.423077,0.618274,2.22788,30,,,,0,97.304342,96.662048,97.946635,30,97.307692,96.666197,97.949187,30,30.0,13.321126,46.678874,30,4.230924,1.878689,6.583159,30,,,,0,,,,0,,,,0,97.307692,96.666197,97.949187,30
++dtd_v2_static_raw,0.9,B,B5,temperature,event_common_mode,common_mode,1.0,3.0,,,,0,30,,,,0,,,,0,,,,0,97.429877,97.421641,97.438112,30,97.435897,97.435897,97.435897,30,,,,0,4.230924,4.230924,4.230924,30,97.435897,97.435897,97.435897,30,,,,0,1.0,1.0,1.0,30,97.435897,97.435897,97.435897,30
++dtd_v2_static_raw,0.9,B,B5,temperature,event_gradient,gradient,1.0,20.0,,,,0,30,,,,0,,,,0,,,,0,97.429877,97.421641,97.438112,30,97.435897,97.435897,97.435897,30,,,,0,16.789785,15.388364,18.191206,30,97.435897,97.435897,97.435897,30,100.0,100.0,100.0,30,1.0,1.0,1.0,30,97.435897,97.435897,97.435897,30
++dtd_v2_static_raw,0.9,B,B5,temperature,event_noise_burst,noise_burst,1.0,5.0,,,,0,30,,,,0,,,,0,,,,0,97.421198,97.399083,97.443313,30,97.435897,97.435897,97.435897,30,,,,0,6.019115,5.634723,6.403507,30,97.435897,97.435897,97.435897,30,,,,0,1.0,1.0,1.0,30,97.435897,97.435897,97.435897,30
+ median_only,0.9,A,B0,temperature,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,,,,0
+ median_only,0.9,A,B0,humidity,no_attack,none,1.0,0.0,,,,0,1,,,,0,,,,0,,,,0,0.0,0.0,0.0,1,0.0,0.0,0.0,1,,,,0,,,,0,,,,0,,,,0,,,,0,,,,0
+ median_only,0.9,A,B1,temperature,bias_+2s,bias,1.0,2.0,,,,3,30,0.0,0.0,0.0,30,64.066667,56.615,71.518333,30,,,,0,0.0,0.0,0.0,30,0.0,0.0,0.0,30,100.0,100.0,100.0,30,0.092742,0.082043,0.103441,30,,,,0,,,,0,,,,0,,,,0
+diff --git a/results/phase2/summary/paper_vs_ours.csv b/results/phase2/summary/paper_vs_ours.csv
+index 4d094d6..ea6328f 100644
+--- a/results/phase2/summary/paper_vs_ours.csv
++++ b/results/phase2/summary/paper_vs_ours.csv
+@@ -21,11 +21,13 @@ TtD AEWMA at N = 10,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.53,6.431,6.629,same dire
+ TtD AEWMA at N = 20,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.673,6.595,6.751,same direction,,paper gives 1.7-2.1 across N
+ TtD AEWMA at N = 50,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.635,6.583,6.687,same direction,,paper gives 1.7-2.1 across N
+ TtD AEWMA at N = 100,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.637,6.603,6.672,same direction,,paper gives 1.7-2.1 across N
+-"FPR at 5x, AEWMA, N = 10 (D12a, %)",E5,0.4,,92.6,90.304,94.896,50,static,0.0,0.0,0.0,contradicts,,paper range 0.4 -> 0.8 (static 7.1 -> 11.3); start value assumed to be the smallest N
+-"FPR at 5x, static, N = 10 (D12a, %)",E5,7.1,,0.0,0.0,0.0,50,aewma,92.6,90.304,94.896,contradicts,,paper range 0.4 -> 0.8 (static 7.1 -> 11.3); start value assumed to be the smallest N
+-"FPR at 5x, AEWMA, N = 100 (D12a, %)",E5,0.8,,72.56,71.233,73.887,50,static,0.0,0.0,0.0,contradicts,,paper range end value assumed to be N = 100
+-"FPR at 5x, static, N = 100 (D12a, %)",E5,11.3,,0.0,0.0,0.0,50,aewma,72.56,71.233,73.887,contradicts,,paper range end value assumed to be N = 100
+-"AEWMA FPR at 5x rises with N: N = 100 vs N = 10 (D12a, %)",E5,0.4 -> 0.8 (rises),,72.56,71.233,73.887,50,N = 10,92.6,90.304,94.896,contradicts,,direction-only claim; paper says the smaller network has the lower FPR
++"FPR at 5x, AEWMA, N = 10 (D12a, %)",E5,,,92.6,90.304,94.896,50,static,0.0,0.0,0.0,,,the paper gives no FPR value for N = 10 (P6-9 corrects P2-7)
++"FPR at 5x, static, N = 10 (D12a, %)",E5,,,0.0,0.0,0.0,50,aewma,92.6,90.304,94.896,,,the paper gives no FPR value for N = 10 (P6-9 corrects P2-7)
++"FPR at 5x, AEWMA, N = 20 (D12a, %)",E5,0.4,,85.9,83.648,88.152,50,static,0.0,0.0,0.0,contradicts,,paper p. 17: 0.4% (N = 20); static 7.1% at N = 20 (p. 18)
++"FPR at 5x, static, N = 20 (D12a, %)",E5,7.1,,0.0,0.0,0.0,50,aewma,85.9,83.648,88.152,contradicts,,paper p. 17: 0.4% (N = 20); static 7.1% at N = 20 (p. 18)
++"FPR at 5x, AEWMA, N = 100 (D12a, %)",E5,0.8,,72.56,71.233,73.887,50,static,0.0,0.0,0.0,contradicts,,paper p. 17-18: 0.8% and 11.3% at N = 100
++"FPR at 5x, static, N = 100 (D12a, %)",E5,11.3,,0.0,0.0,0.0,50,aewma,72.56,71.233,73.887,contradicts,,paper p. 17-18: 0.8% and 11.3% at N = 100
++"AEWMA FPR at 5x rises with N: N = 100 vs N = 20 (D12a, %)",E5,0.4 -> 0.8 (rises),,72.56,71.233,73.887,50,N = 20,85.9,83.648,88.152,contradicts,,direction-only claim; paper p. 17: 0.4% (N = 20) to 0.8% (N = 100)
+ TtD AEWMA at |A| = 3,E6,1.7,,1.0,1.0,1.0,100,static,6.617,6.563,6.67,same direction,,
+ TtD AEWMA at |A| = 5,E6,2.3,,1.0,1.0,1.0,100,static,6.616,6.571,6.661,same direction,,
+ TtD AEWMA at |A| = 7,E6,3.1,,1.0,1.0,1.0,100,static,6.626,6.588,6.664,same direction,,

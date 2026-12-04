@@ -1,0 +1,4 @@
+N 20 aewma seconds per 140-round run: 0.0246 | report generation 0.002
+N 20 static seconds per 140-round run: 0.0089 | report generation 0.002
+N 100 aewma seconds per 140-round run: 0.1536 | report generation 0.0086
+N 100 static seconds per 140-round run: 0.017 | report generation 0.0086

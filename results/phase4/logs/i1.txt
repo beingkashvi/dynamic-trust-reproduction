@@ -1,0 +1,23 @@
+i1 : 630 runs, 0 already in /Users/kashvi/Desktop/dtd/results/phase4/raw/i1_bias.csv
+  progress 30 of 630 skipped 0 elapsed s 21.5
+  progress 60 of 630 skipped 0 elapsed s 43.6
+  progress 90 of 630 skipped 0 elapsed s 61.1
+  progress 120 of 630 skipped 0 elapsed s 83.2
+  progress 150 of 630 skipped 0 elapsed s 106.2
+  progress 180 of 630 skipped 0 elapsed s 125.0
+  progress 210 of 630 skipped 0 elapsed s 146.3
+  progress 240 of 630 skipped 0 elapsed s 166.9
+  progress 270 of 630 skipped 0 elapsed s 183.4
+  progress 300 of 630 skipped 0 elapsed s 202.8
+  progress 330 of 630 skipped 0 elapsed s 220.9
+  progress 360 of 630 skipped 0 elapsed s 235.8
+  progress 390 of 630 skipped 0 elapsed s 253.1
+  progress 420 of 630 skipped 0 elapsed s 269.7
+  progress 450 of 630 skipped 0 elapsed s 283.4
+  progress 480 of 630 skipped 0 elapsed s 300.0
+  progress 510 of 630 skipped 0 elapsed s 316.5
+  progress 540 of 630 skipped 0 elapsed s 330.2
+  progress 570 of 630 skipped 0 elapsed s 347.4
+  progress 600 of 630 skipped 0 elapsed s 364.0
+  progress 630 of 630 skipped 0 elapsed s 378.1
+i1 finished in 378.1 s

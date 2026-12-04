@@ -1,0 +1,13 @@
+E2 FPR vs volatility K: 0.2089 theta: 0.066
+e2_fpr_volatility : 1000 runs, 0 already in the raw CSV
+  progress 10 %  ( 100 of 1000 , skipped 0 , elapsed s 8.3 )
+  progress 20 %  ( 200 of 1000 , skipped 0 , elapsed s 16.5 )
+  progress 30 %  ( 300 of 1000 , skipped 0 , elapsed s 24.4 )
+  progress 40 %  ( 400 of 1000 , skipped 0 , elapsed s 32.7 )
+  progress 50 %  ( 500 of 1000 , skipped 0 , elapsed s 40.3 )
+  progress 60 %  ( 600 of 1000 , skipped 0 , elapsed s 48.9 )
+  progress 70 %  ( 700 of 1000 , skipped 0 , elapsed s 56.0 )
+  progress 80 %  ( 800 of 1000 , skipped 0 , elapsed s 64.2 )
+  progress 90 %  ( 900 of 1000 , skipped 0 , elapsed s 71.1 )
+  progress 100 %  ( 1000 of 1000 , skipped 0 , elapsed s 79.4 )
+e2_fpr_volatility finished in 79.4 s

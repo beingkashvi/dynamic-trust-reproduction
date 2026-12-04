@@ -1,0 +1,6 @@
+sample,profile,overrides,schedule,designated_attackers,report_matrix_sha256,csv_sha256
+e1_design_seed0,journal_raw_beta__variance_gamma,{},None,"[17, 18, 19]",b1539e094b38662432918589214474c118f518de0da8132181bb0f35f0ef1363,2c43d8b2a0f11028fe9bcc30f356a0dee030139c033e3154dbba3b135ed85ddb
+e2_primary_std_gamma5_seed0,journal_raw_beta__std_gamma,{'attacker_state': 'active'},"{'start': 100, 'end': 139, 'gamma': 5}","[17, 18, 19]",ab594c1525f425539509018155f02348538f6206fef65ab6d89d64ede6d9deb1,fe9d76ba03c67d9369da57fd80daae2e6851c0ccf3115e9ab0258b06a015f3bf
+e2_primary_variance_gamma5_seed0,journal_raw_beta__variance_gamma,{'attacker_state': 'active'},"{'start': 100, 'end': 139, 'gamma': 5}","[17, 18, 19]",4478f69af75769d0be00a802869c3dc14c0eed109fb777e2bdd47dcaccd6f628,07120cc223babe376a4bdf1f11d838ea3c7a73aee7f77ee180956cea5cbc1f46
+e3_crash_variance_gamma50_seed0,journal_raw_beta__variance_gamma,{'attacker_state': 'none'},"{'start': 75, 'end': 85, 'gamma': 50}",[],5e2c3102d13fc00c664cae588c51a69c8d6a801e7e6e54a4538b1675c59a066d,60c9606c6381e8be07f572815afd848cf27ef4eccbe14663b24c11f1ca18ff5d
+e3_crash_std_gamma50_seed0,journal_raw_beta__std_gamma,{'attacker_state': 'none'},"{'start': 75, 'end': 85, 'gamma': 50}",[],b1dcede689c859aeddbd89b0a83ad14ae689da6ff03ae99e903e48e3c94c3616,57f8474ceb6d1ddd7510f350957d7fa37c1410831c5371bfe50708a3ed34127e

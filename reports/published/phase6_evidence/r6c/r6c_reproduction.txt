@@ -1,0 +1,17 @@
+=== R6c-1: start=0.06, delta=0.39, target=3.96 ===
+float (target-start)/delta: 10.0
+exact ratio on the float inputs: 23418718062326579/2341871806232658
+exact ratio < 10: True
+naive floor+1: 11
+exact quotient + 1: 10
+exact first k with start + k*delta > target: 10
+round-by-round float accumulation: 10
+=== Exact equality and neighbours: start=0.5, delta=0.25 ===
+target just below 1.0: naive 2, exact 2, loop 2
+target 1.0, equality: naive 3, exact 3, loop 3
+target just above 1.0: naive 3, exact 3, loop 3
+=== Decimal grid: start=i/100, delta=j/100, target=start+k*delta in floats ===
+cases: 24780
+naive floor+1 differs from exact: 7618
+exact quotient + 1 differs from exact loop: 0
+round-by-round float accumulation differs from exact: 8515

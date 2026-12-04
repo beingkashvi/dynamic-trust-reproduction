@@ -1,0 +1,159 @@
+{
+ "name": "B_raw",
+ "profile": "journal_raw_beta__variance_gamma",
+ "method": "aewma",
+ "overrides": {
+  "N": 4,
+  "T": 2,
+  "first_malicious_round": 2,
+  "attacker_state": "none",
+  "K_aewma": 0.5,
+  "K_static": 2.0,
+  "sigma_normal": 0.25,
+  "mu_d": 0.08333333333333333,
+  "theta": 0.25,
+  "calibration": {
+   "source": "golden trace, values set by hand"
+  }
+ },
+ "reports": [
+  [
+   0.0,
+   0.1,
+   1.0,
+   1.1
+  ],
+  [
+   0.0,
+   0.1,
+   1.0,
+   1.1
+  ]
+ ],
+ "rounds": [
+  {
+   "sigma": 0.5024937810560445,
+   "sigma_normal": 0.25,
+   "beta_effective": 1.0,
+   "beta_star": 0.25,
+   "alpha": 0.5324481272978788,
+   "theta": 0.25,
+   "edges": 4,
+   "mis_order": [
+    0,
+    1
+   ],
+   "mis_members": [
+    0,
+    1
+   ],
+   "averages": [
+    0.026622406364893943,
+    0.026622406364893943,
+    0.5058257209329848,
+    0.5590705336627728
+   ],
+   "trust": [
+    0.9481478654000061,
+    0.9481478654000061,
+    0.3636179894869595,
+    0.3268868908950017
+   ],
+   "flagged": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "penalty": [
+    0.0,
+    0.0,
+    0.6363820105130404,
+    0.6731131091049982
+   ],
+   "stake": [
+    1.0,
+    1.0,
+    0.36361798948695956,
+    0.3268868908950018
+   ],
+   "consensus": 0.05,
+   "weights_upper": {
+    "0-1": 0.053244812729787885,
+    "0-2": 0.5324481272978788,
+    "0-3": 0.5856929400276668,
+    "1-2": 0.47920331456809095,
+    "1-3": 0.5324481272978788,
+    "2-3": 0.053244812729787885
+   }
+  },
+  {
+   "sigma": 0.5024937810560445,
+   "sigma_normal": 0.25,
+   "beta_effective": 1.0,
+   "beta_star": 0.25,
+   "alpha": 0.5324481272978788,
+   "theta": 0.25,
+   "edges": 4,
+   "mis_order": [
+    0,
+    1
+   ],
+   "mis_members": [
+    0,
+    1
+   ],
+   "averages": [
+    0.039069762316636975,
+    0.039069762316636975,
+    0.7423254840161023,
+    0.8204650086493764
+   ],
+   "trust": [
+    0.9248353802239139,
+    0.9248353802239139,
+    0.22658141103238358,
+    0.19379972135973833
+   ],
+   "flagged": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "penalty": [
+    0.0,
+    0.0,
+    0.28122891235224584,
+    0.26353630252339927
+   ],
+   "stake": [
+    1.0,
+    1.0,
+    0.08238907713471372,
+    0.06335058837160251
+   ],
+   "consensus": 0.05,
+   "weights_upper": {
+    "0-1": 0.07813952463327395,
+    "0-2": 0.7813952463327394,
+    "0-3": 0.8595347709660134,
+    "1-2": 0.7032557216994655,
+    "1-3": 0.7813952463327394,
+    "2-3": 0.07813952463327395
+   }
+  }
+ ],
+ "derivation": [
+  "both rounds: x = [0.0, 0.1, 1.0, 1.1]; mean 0.55; squared deviations 0.3025, 0.2025, 0.2025, 0.3025; sigma = sqrt(0.2525) = 0.502494",
+  "pair differences d: (0,1) 0.1, (0,2) 1.0, (0,3) 1.1, (1,2) 0.9, (1,3) 1.0, (2,3) 0.1",
+  "alpha = 0.8 / (1 + beta sigma): raw beta 1 gives 0.532448; normalized beta 1/0.25 = 4 gives 0.265784",
+  "round 0 weights = alpha d. raw: every cross pair >= 0.479 >= 0.25 and within pairs 0.053 < 0.25, so K(2,2); all degrees 2; take 0, drop 0, 2, 3; take 1: order [0, 1]",
+  "round 0 normalized: (1,2) = 0.9 x 0.265784 = 0.239 < 0.25, so edges (0,2), (0,3), (1,3); degrees 2, 1, 1, 2; take 1 (lowest of 1, 2), drop 1 and 3; then 0 (edge 0-2, both degree 1), drop 0 and 2: order [1, 0]",
+  "C = {0, 1} in every case; Eq. 1 literal, |C| = 2: averages 0.05 w-scale, 0.05, 0.95, 1.05 times the weight scale; consensus = (0.0 + 0.1) / 2 = 0.05",
+  "S = exp(-average / 0.5); with lambda = 1/K the new stake is stake x S when flagged",
+  "round 1: same reports and alpha; weight = (1 - alpha) alpha d + alpha d = alpha (2 - alpha) d; all cross pairs above 0.25 in both modes, K(2,2), order [0, 1]",
+  "raw: round 0 flags nodes 2 (S 0.3636) and 3 (S 0.3269); round 1 flags both again (S 0.2266, 0.1938), stake multiplies by S each time",
+  "normalized: round 0 no flags (S 0.6035, 0.5723); round 1 flags node 3 only (S 0.3799); node 2 S 0.4166 stays above tau"
+ ]
+}

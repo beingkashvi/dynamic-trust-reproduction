@@ -1,0 +1,187 @@
+Phase 2 R2b validation: no E1-E6 run is made; all tampering is on temporary copies
+
+=== Identities and things that must not have moved
+  git {'commit': 'bb0d94cefbc0dcb49edeb09de1d447b4b875fc89', 'dirty': True}
+  raw source hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+  analysis hash ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+  OK   raw source hash is still the F2b value
+  OK   frozen baseline equals the current raw source hash
+  OK   frozen baseline equals the current analysis hash
+  OK   analysis hash moved from F2b, as reporting code changed
+  OK   registry code expands to the frozen JSON (1,171 cells)
+  OK   EXPERIMENT_REGISTRY.json unchanged from F2
+  OK   PRE_REGISTERED_EXPERIMENTS.yaml unchanged from F2
+  OK   runner.py unchanged from F2b
+  OK   golden traces unchanged since commit bb0d94c
+  OK   APPROVALS.json approves no stage
+  results/published holds ['.DS_Store', 'phase1_diagnostics', 'phase2_samples', 'smoke_R2_clean', 'smoke_R2_resumed', 'smoke_R2b_clean', 'smoke_R2b_resumed']
+  OK   no E1-E6 or A29 run folder exists
+
+=== R2b-1: official summary and release check refuse an unverified PDF (real smoke records, isolated copies)
+  --- PDF missing : official summary
+REFUSED: no official summary was produced or accepted.
+   published PDF is missing: /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/absent.pdf
+  OK   official summary exits 2 with the PDF missing
+  OK   no official output written with the PDF missing
+  --- PDF missing : release check
+PASS stage is registered | phase3
+PASS APPROVALS.json is valid | approved_stages = []
+FAIL stage is approved | phase3
+FAIL work is committed (clean tree) | commit bb0d94cefbc0dcb49edeb09de1d447b4b875fc89, dirty True
+PASS raw_source_hash equals the frozen baseline | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS analysis_hash equals the frozen baseline | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS registry_sha256 equals the frozen baseline | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS registry_yaml_sha256 equals the frozen baseline | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS registry code expands to the frozen JSON | True
+FAIL published PDF bytes match the pinned hash | published PDF is missing: /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/absent.pdf
+PASS free disk at least twice the storage estimate | 3440 MB free, 380 MB needed
+NOT READY: 3 check(s) failed; do not run this stage
+  OK   release_check --stage phase3 is NOT READY with the PDF missing
+  OK   with every other condition good, the PDF alone blocks the release: ['published PDF bytes match the pinned hash']
+REFUSED: no official summary was produced or accepted.
+   published PDF is missing: /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/absent.pdf
+  OK   analysis metadata cannot bypass the check with the PDF missing
+  --- PDF one byte changed : official summary
+REFUSED: no official summary was produced or accepted.
+   published PDF bytes hash to 743db5e1e8198f489bbef85ee81acd210e6fd44c2654e55bf8833b338467dcda, pinned hash is 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+  OK   official summary exits 2 with the PDF one byte changed
+  OK   no official output written with the PDF one byte changed
+  --- PDF one byte changed : release check
+PASS stage is registered | phase3
+PASS APPROVALS.json is valid | approved_stages = []
+FAIL stage is approved | phase3
+FAIL work is committed (clean tree) | commit bb0d94cefbc0dcb49edeb09de1d447b4b875fc89, dirty True
+PASS raw_source_hash equals the frozen baseline | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS analysis_hash equals the frozen baseline | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS registry_sha256 equals the frozen baseline | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS registry_yaml_sha256 equals the frozen baseline | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS registry code expands to the frozen JSON | True
+FAIL published PDF bytes match the pinned hash | published PDF bytes hash to 743db5e1e8198f489bbef85ee81acd210e6fd44c2654e55bf8833b338467dcda, pinned hash is 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS free disk at least twice the storage estimate | 3439 MB free, 380 MB needed
+NOT READY: 3 check(s) failed; do not run this stage
+  OK   release_check --stage phase3 is NOT READY with the PDF one byte changed
+  OK   with every other condition good, the PDF alone blocks the release: ['published PDF bytes match the pinned hash']
+REFUSED: no official summary was produced or accepted.
+   published PDF bytes hash to 743db5e1e8198f489bbef85ee81acd210e6fd44c2654e55bf8833b338467dcda, pinned hash is 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+  OK   analysis metadata cannot bypass the check with the PDF one byte changed
+  --- real PDF, release check (NOT READY is expected: no approval, uncommitted work)
+PASS stage is registered | phase3
+PASS APPROVALS.json is valid | approved_stages = []
+FAIL stage is approved | phase3
+FAIL work is committed (clean tree) | commit bb0d94cefbc0dcb49edeb09de1d447b4b875fc89, dirty True
+PASS raw_source_hash equals the frozen baseline | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS analysis_hash equals the frozen baseline | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS registry_sha256 equals the frozen baseline | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS registry_yaml_sha256 equals the frozen baseline | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS registry code expands to the frozen JSON | True
+PASS published PDF bytes match the pinned hash | SHA-256 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS free disk at least twice the storage estimate | 3439 MB free, 380 MB needed
+NOT READY: 2 check(s) failed; do not run this stage
+  OK   today's release check stays NOT READY
+  OK   the real PDF verifies
+  OK   the real reference PDF was not altered: 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+
+=== R2b-2: a rerun verifies an existing official summary first (real smoke records, isolated copy)
+written /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343
+validated records: 41 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+  OK   first official summary is written
+  tables: ['SMOKE_cells.csv', 'SMOKE_graph_degeneracy.csv', 'SMOKE_paired_fpr.csv', 'SMOKE_scoring_windows.csv', 'summary_manifest.json']
+identical /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343
+validated records: 41 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+  OK   untouched rerun is idempotent and reported identical
+  OK   untouched rerun changes no byte
+  --- edit_table
+REFUSED: no official summary was produced or accepted.
+   table edited after generation: SMOKE_cells.csv
+  OK   edit_table: rerun exits 2, not identical
+  OK   edit_table: refused rerun overwrites nothing
+  --- delete_table
+REFUSED: no official summary was produced or accepted.
+   table missing: SMOKE_paired_fpr.csv
+  OK   delete_table: rerun exits 2, not identical
+  OK   delete_table: refused rerun overwrites nothing
+  --- delete_manifest
+REFUSED: no official summary was produced or accepted.
+   /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343: summary_manifest.json is missing
+  OK   delete_manifest: rerun exits 2, not identical
+  OK   delete_manifest: refused rerun overwrites nothing
+  --- corrupt_manifest
+REFUSED: no official summary was produced or accepted.
+   /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343: summary_manifest.json is malformed
+  OK   corrupt_manifest: rerun exits 2, not identical
+  OK   corrupt_manifest: refused rerun overwrites nothing
+  --- add_unexpected_table
+REFUSED: no official summary was produced or accepted.
+   unexpected file in the official summary folder: SMOKE_extra.csv
+  OK   add_unexpected_table: rerun exits 2, not identical
+  OK   add_unexpected_table: refused rerun overwrites nothing
+  --- rehash_edited_table
+REFUSED: no official summary was produced or accepted.
+   official summary /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343 already exists and differs in tables; refusing to overwrite
+  OK   rehash_edited_table: rerun exits 2, not identical
+  OK   rehash_edited_table: refused rerun overwrites nothing
+  --- remove_table_and_its_manifest_entry
+REFUSED: no official summary was produced or accepted.
+   official summary /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343 already exists and differs in tables; refusing to overwrite
+  OK   remove_table_and_its_manifest_entry: rerun exits 2, not identical
+  OK   remove_table_and_its_manifest_entry: refused rerun overwrites nothing
+  --- manifest_records_failed_validation
+REFUSED: no official summary was produced or accepted.
+   summary manifest does not record a passed validation with a verified PDF
+  OK   manifest_records_failed_validation: rerun exits 2, not identical
+  OK   manifest_records_failed_validation: refused rerun overwrites nothing
+identical /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmpy5r6fazq/tamper/official/SMOKE/analysis_A2-smoke__ba3f93a4a343
+validated records: 41 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+  OK   restored summary is accepted again
+  --- F2b summary A1-smoke, read-only check against the F2c analysis code
+  REFUSED: ['stale summary: it was produced by analysis code ada54e8c8586, current analysis code is ba3f93a4a343']
+  OK   the F2b summary, kept as evidence, is refused as stale under the new analysis hash
+
+=== R2b-3: paired tables come from validated records (tiny two-arm fixture of integrity tests)
+  OK   control: the records now on disk give different paired rows, so a re-read would be visible
+  OK   paired FPR table is byte-equal to the clean build, ignoring the replacement
+  OK   paired TtD table is byte-equal to the clean build, ignoring the replacement
+  OK   first-pass file hashes are kept for the manifest input digest
+  paired FPR table built from validated records:
+experiment,aewma_cell,static_cell,run_label,beta_mode,beta_value,gamma_mode,attacker_state,identity_policy,schedule,metric,scoring_window,scoring_role,denominator_per_run,seeds,seeds_defined,mean_aewma,mean_static,paired_mean_difference,paired_sd,paired_ci_low,paired_ci_high,improvement_pct,improvement_status,preexisting_flags_aewma,preexisting_flags_static,baseline_graph_degenerate_runs_aewma,baseline_graph_degenerate_runs_static
+SMOKE,SMOKE-734750899e,SMOKE-298be154e7,SMOKE - NON-HEADLINE;attack,raw,1.0,std,active,highest,"{""end"": 25, ""gamma"": 4, ""start"": 10}",fpr:ever_pct,event,PRIMARY,6,4,4,0.0,0.0,0.0,0.0,0.0,0.0,,UNDEFINED_ZERO_COMPARATOR,0,0,0,4
+SMOKE,SMOKE-734750899e,SMOKE-298be154e7,SMOKE - NON-HEADLINE;attack,raw,1.0,std,active,highest,"{""end"": 25, ""gamma"": 4, ""start"": 10}",fpr:end_pct,event,PRIMARY,6,4,4,0.0,0.0,0.0,0.0,0.0,0.0,,UNDEFINED_ZERO_COMPARATOR,0,0,0,4
+SMOKE,SMOKE-734750899e,SMOKE-298be154e7,SMOKE - NON-HEADLINE;attack,raw,1.0,std,active,highest,"{""end"": 25, ""gamma"": 4, ""start"": 10}",fpr:node_round_pct,event,PRIMARY,6,4,4,0.0,0.0,0.0,0.0,0.0,0.0,,UNDEFINED_ZERO_COMPARATOR,0,0,0,4
+SMOKE,SMOKE-734750899e,SMOKE-298be154e7,SMOKE - NON-HEADLINE;attack,raw,1.0,std,active,highest,"{""end"": 25, ""gamma"": 4, ""start"": 10}",fpr:honest_stake_lost_cumulative_pct,event,PRIMARY,6,4,4,0.0,0.0,0.0,0.0,0.0,0.0,,UNDEFINED_ZERO_COMPARATOR,0,0,0,4
+
+  OK   official tables build with the unvalidated read path disabled
+  --verify says: ['stale summary: raw records changed after the summary was generated']
+  OK   --verify afterwards reports that the raw records changed
+  corrupt input: ['SMOKE-734750899e seed 90002: malformed record file (BadGzipFile)']
+  OK   corrupt input at the validation step still fails closed
+
+=== Memory for retained comparison views (estimate from smoke records; no experiment was run)
+  measured cell SMOKE-e429ef245c trials 10 nodes 20
+  retained bytes per record: 3537
+  uncompressed JSON bytes per full record: 14892 ; per view: 860
+  estimate = runs x bytes per record x (cell nodes / smoke nodes), per summarised experiment; records of other sizes were not measured
+  E1 paired cells 27 runs retained 2700 estimated MB 9.1
+  E2 paired cells 450 runs retained 45000 estimated MB 151.8
+  E3 paired cells 42 runs retained 4200 estimated MB 14.2
+  E4 paired cells 410 runs retained 20500 estimated MB 69.2
+  E5 paired cells 120 runs retained 6000 estimated MB 44.0
+  E6 paired cells 27 runs retained 2700 estimated MB 9.1
+
+=== Identities and things that must not have moved
+  git {'commit': 'bb0d94cefbc0dcb49edeb09de1d447b4b875fc89', 'dirty': True}
+  raw source hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+  analysis hash ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+  OK   raw source hash is still the F2b value
+  OK   frozen baseline equals the current raw source hash
+  OK   frozen baseline equals the current analysis hash
+  OK   analysis hash moved from F2b, as reporting code changed
+  OK   registry code expands to the frozen JSON (1,171 cells)
+  OK   EXPERIMENT_REGISTRY.json unchanged from F2
+  OK   PRE_REGISTERED_EXPERIMENTS.yaml unchanged from F2
+  OK   runner.py unchanged from F2b
+  OK   golden traces unchanged since commit bb0d94c
+  OK   APPROVALS.json approves no stage
+  results/published holds ['.DS_Store', 'phase1_diagnostics', 'phase2_samples', 'smoke_R2_clean', 'smoke_R2_resumed', 'smoke_R2b_clean', 'smoke_R2b_resumed']
+  OK   no E1-E6 or A29 run folder exists
+
+failures: 0

@@ -1,0 +1,2 @@
+experiments compared: 7 | totals: {'cells': 1171, 'runs': 88390} | labels documented: 12
+problems: 0

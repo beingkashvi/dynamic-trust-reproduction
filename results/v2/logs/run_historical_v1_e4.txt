@@ -1,0 +1,6 @@
+historical_v1 K: 0.208866 theta: 0.066019 lambda: 4.787749
+profile: historical_v1 - baseline-v1 exactly: greedy MIS (D3), self-excluded averaging with all-node fallback (D5), static time-averaged weights (D2 mean), gamma multiplies the std (D7 prose), raw sigma (D6)
+config hash: a59cdadf0766bd33
+historical_v1 e4 : 6000 runs, 0 already done
+historical_v1 e4 finished: 6000 new runs in 246.4 s
+run_v2 total time (s): 248.2

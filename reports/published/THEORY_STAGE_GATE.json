@@ -1,0 +1,12 @@
+{
+ "purpose": "Versioned authorization record for analytical stages, read by theory_published/release_gate.py. It authorizes no simulation: experiments/published/runner.py and release_check.py keep refusing every stage named here.",
+ "gate_version": 1,
+ "theory_stages": ["phase6"],
+ "phase5_closing_commit": "3d7c1b0232ee66600959dae878d1675bbf583c89",
+ "phase5_execution_commit": "e5e63b24ae3e83a84b75b7bc7e5522835c3ac1ae",
+ "phase5_report": "reports/published/PHASE5_RESULTS.md",
+ "phase5_report_sha256": "eb8c21f8812a2c3c1a1d664913d18bae27c9160e0e31456f1850e382f05733a2",
+ "phase5_closing_files": ["reports/published/PHASE5_REVIEW_RESPONSE.md", "reports/published/PHASE5_RESULTS_ERRATA.md", "reports/published/PHASE5_INDEPENDENT_REVIEW.md", "reports/published/phase5_evidence/README.md"],
+ "phase5_archive": "/Users/kashvi/Desktop/dtd_snapshots/phase5_journal_R2_phase5_20261105/journal_R2_phase5.tar",
+ "phase5_archive_sha256": "0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe"
+}

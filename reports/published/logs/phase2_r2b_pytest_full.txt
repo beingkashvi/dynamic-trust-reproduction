@@ -1,0 +1,149 @@
+2026-11-05T08:19:24Z
+branch: published-reproduction  HEAD: bb0d94cefbc0dcb49edeb09de1d447b4b875fc89  raw source hash: 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839  analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 46%]
+........................................................................ [ 62%]
+........................................................................ [ 77%]
+........................................................................ [ 93%]
+..............................                                           [100%]
+==================================== PASSES ====================================
+_______________ test_full_completed_cells_aggregate_successfully _______________
+----------------------------- Captured stdout call -----------------------------
+written /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_full_completed_cells_aggr0/results/run/official/SMOKE/analysis_T1__ba3f93a4a343
+validated records: 8 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+_________________ test_official_summary_needs_a_version_label __________________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   official summaries need --analysis-version made of letters, digits, dot, underscore or dash
+REFUSED: no official summary was produced or accepted.
+   official summaries need --analysis-version made of letters, digits, dot, underscore or dash
+______________ test_replay_catches_a_self_consistent_metric_edit _______________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   SMOKE-734750899e seed 90000: stored record differs from a fresh replay of this seed
+REFUSED: no official summary was produced or accepted.
+   SMOKE-734750899e seed 90003: stored record differs from a fresh replay of this seed
+_____________ test_stale_records_from_an_older_engine_are_refused ______________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   SMOKE-734750899e: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-734750899e seed 90000: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-734750899e seed 90001: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-734750899e seed 90002: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-734750899e seed 90003: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-298be154e7: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-298be154e7 seed 90000: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-298be154e7 seed 90001: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-298be154e7 seed 90002: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+   SMOKE-298be154e7 seed 90003: wrong source hash (563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 vs expected eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+_______ test_changed_code_or_registry_needs_explicit_versioned_metadata ________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   official analysis under changed code or registry needs explicit versioned analysis metadata (--analysis-metadata): simulation source hash differs from the frozen baseline
+written /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_changed_code_or_registry_0/results/run/official/SMOKE/analysis_T2__ba3f93a4a343
+validated records: 8 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+REFUSED: no official summary was produced or accepted.
+   analysis metadata declares version OTHER but the run asked for T3
+REFUSED: no official summary was produced or accepted.
+   analysis metadata is missing reason
+   analysis metadata is missing raw_source_hash
+   analysis metadata is missing registry_sha256
+   analysis metadata is missing analysis_hash
+_____________________ test_registry_change_needs_metadata ______________________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   official analysis under changed code or registry needs explicit versioned analysis metadata (--analysis-metadata): experiments/published/registry.py no longer expands to the frozen EXPERIMENT_REGISTRY.json
+_____________ test_partial_preview_is_labelled_and_never_official ______________
+----------------------------- Captured stdout call -----------------------------
+INCOMPLETE — NOT A REPRODUCTION RESULT
+wrote /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_partial_preview_is_labell0/results/run/preview/SMOKE with 1 problem(s) listed
+____________ test_preview_excludes_records_with_a_wrong_source_hash ____________
+----------------------------- Captured stdout call -----------------------------
+INCOMPLETE — NOT A REPRODUCTION RESULT
+wrote /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_preview_excludes_records_0/results/run/preview/SMOKE with 1 problem(s) listed
+___________ test_preview_does_not_touch_an_existing_official_summary ___________
+----------------------------- Captured stdout call -----------------------------
+written /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_preview_does_not_touch_an0/results/run/official/SMOKE/analysis_T1__ba3f93a4a343
+validated records: 8 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+INCOMPLETE — NOT A REPRODUCTION RESULT
+wrote /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_preview_does_not_touch_an0/results/run/preview/SMOKE with 0 problem(s) listed
+_____ test_interrupted_then_resumed_run_validates_and_matches_a_clean_run ______
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   SMOKE-734750899e seed 90002: missing record
+   SMOKE-734750899e seed 90003: missing record
+   SMOKE-298be154e7: whole cell is missing
+written /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_interrupted_then_resumed_0/results/run/official/SMOKE/analysis_T1__ba3f93a4a343
+validated records: 8 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+_______ test_malformed_approvals_file_stops_the_runner_before_any_write ________
+----------------------------- Captured stdout call -----------------------------
+cells: 1 | runs: 100 | run directory: /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_malformed_approvals_file_0/results/x
+cells: 1 | runs: 100 | run directory: /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_malformed_approvals_file_0/results/x
+______________ test_analysis_metadata_cannot_bypass_the_pdf_check ______________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   published PDF is missing: /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_analysis_metadata_cannot_0/absent.pdf
+____________________ test_verify_mode_refuses_a_missing_pdf ____________________
+----------------------------- Captured stdout call -----------------------------
+written /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_verify_mode_refuses_a_mis0/results/run/official/SMOKE/analysis_T1__ba3f93a4a343
+validated records: 8 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+REFUSED: no official summary was produced or accepted.
+   published PDF is missing: /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_verify_mode_refuses_a_mis0/absent.pdf
+_____________ test_corrupt_input_at_validation_still_fails_closed ______________
+----------------------------- Captured stdout call -----------------------------
+REFUSED: no official summary was produced or accepted.
+   SMOKE-734750899e seed 90002: malformed record file (BadGzipFile)
+__ test_official_manifest_maps_the_registry_source_hash_to_the_authorized_one __
+----------------------------- Captured stdout call -----------------------------
+written /private/var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/pytest-of-kashvi/pytest-48/test_official_manifest_maps_th0/results/run/official/SMOKE/analysis_T1__ba3f93a4a343
+validated records: 8 | analysis hash: ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+___________________ test_interlock_refuses_unapproved_stages ___________________
+----------------------------- Captured stdout call -----------------------------
+cells: 1 | runs: 100 | run directory: /Users/kashvi/Desktop/dtd/results/published/never_21050
+______________ test_e1_through_labelled_path_matches_phase2_rows _______________
+----------------------------- Captured stdout call -----------------------------
+E1 whitewashing K: 0.2089 theta: 0.066
+check / default / e1_whitewashing : 20 runs, 0 already in check_e1_whitewashing.csv
+  progress 10 %  ( 2 of 20 , skipped 0 , elapsed s 0.0 )
+  progress 20 %  ( 4 of 20 , skipped 0 , elapsed s 0.1 )
+  progress 30 %  ( 6 of 20 , skipped 0 , elapsed s 0.1 )
+  progress 40 %  ( 8 of 20 , skipped 0 , elapsed s 0.2 )
+  progress 50 %  ( 10 of 20 , skipped 0 , elapsed s 0.2 )
+  progress 60 %  ( 12 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 70 %  ( 14 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 80 %  ( 16 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 90 %  ( 18 of 20 , skipped 0 , elapsed s 0.4 )
+  progress 100 %  ( 20 of 20 , skipped 0 , elapsed s 0.4 )
+check / default / e1_whitewashing finished in 0.4 s
+__________________ test_clean_and_resumed_runs_are_identical ___________________
+----------------------------- Captured stdout call -----------------------------
+clean e2 : 8 runs, 0 already done
+clean e2 finished: 8 new runs in 0.3 s
+resumed e2 : 4 runs, 0 already done
+resumed e2 finished: 4 new runs in 0.1 s
+resumed e2 : 8 runs, 4 already done
+resumed e2 finished: 4 new runs in 0.1 s
+resumed e2 : 8 runs, 8 already done
+resumed e2 finished: 0 new runs in 0.0 s
+_______________ test_rows_from_another_configuration_are_refused _______________
+----------------------------- Captured stdout call -----------------------------
+guarded e2 : 8 runs, 0 already done
+guarded e2 finished: 8 new runs in 0.3 s
+_______________________ test_duplicate_rows_are_refused ________________________
+----------------------------- Captured stdout call -----------------------------
+dup e2 : 8 runs, 0 already done
+dup e2 finished: 8 new runs in 0.3 s
+___________________ test_every_row_records_profile_and_hash ____________________
+----------------------------- Captured stdout call -----------------------------
+labels e2 : 8 runs, 0 already done
+labels e2 finished: 8 new runs in 0.3 s
+462 passed in 80.46s (0:01:20)
+real 80.71
+user 75.83
+sys 3.69
+exit code: 0
+--- legacy only (everything outside tests/published)
+148 passed in 67.12s (0:01:07)
+--- journal only (tests/published)
+314 passed in 18.32s

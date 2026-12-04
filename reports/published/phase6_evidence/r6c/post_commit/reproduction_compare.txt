@@ -1,0 +1,3 @@
+commit b5bbcd31fe4cc22daea88ec5a56d76b4adf37376
+R6c reproducer IDENTICAL to archive
+R6b reproducer IDENTICAL to archive

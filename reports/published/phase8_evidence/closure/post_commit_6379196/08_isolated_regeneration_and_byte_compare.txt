@@ -1,0 +1,51 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:07:29Z
+command isolated regeneration from git archive of HEAD
+----
+lrwxr-xr-x@ 1 kashvi  wheel   54 Nov  7 21:37 journal_R2 -> /Users/kashvi/Desktop/dtd/results/published/journal_R2
+lrwxr-xr-x@ 1 kashvi  wheel   61 Nov  7 21:37 journal_R2_phase4 -> /Users/kashvi/Desktop/dtd/results/published/journal_R2_phase4
+lrwxr-xr-x@ 1 kashvi  wheel   61 Nov  7 21:37 journal_R2_phase5 -> /Users/kashvi/Desktop/dtd/results/published/journal_R2_phase5
+isolated tree /private/tmp/claude-501/-Users-kashvi-Desktop-dtd/87fdcfb7-eed8-48a3-816d-5d8f01a04080/scratchpad/p8close/iso (raw-record folders are read-only symlinks to the originals)
+---- committed outputs are moved aside inside the isolated copy before regeneration
+---- aggregate
+Independent aggregation of the official journal reproduction records (Phase 8)
+Reads raw seed records directly; statistics from final_published/stats.py; does not import the project's summarizer.
+journal_R2 E1: cells 31, records 3100, paired TtD rows 18, paired FPR rows 72, scoring-window rows 124
+journal_R2 E2: cells 490, records 49000, paired TtD rows 180, paired FPR rows 1200, scoring-window rows 2580
+journal_R2 A29: cells 3, records 90, paired TtD rows 0, paired FPR rows 0, scoring-window rows 12
+journal_R2_phase4 E3: cells 50, records 5000, paired TtD rows 0, paired FPR rows 112, scoring-window rows 250
+journal_R2_phase4 E4: cells 450, records 22500, paired TtD rows 400, paired FPR rows 1600, scoring-window rows 2620
+journal_R2_phase5 E5: cells 120, records 6000, paired TtD rows 48, paired FPR rows 320, scoring-window rows 576
+journal_R2_phase5 E6: cells 27, records 2700, paired TtD rows 18, paired FPR rows 72, scoring-window rows 108
+total cells 1171, total records 88390
+official files hash-checked against manifests: 32
+cross-experiment repeated configurations: 86 cell pairs, seeds equal 4530, seeds different 0
+checks passed 86550 failed 0
+aggregate exit 0
+---- compare
+comparison rows 110 claim rows 65
+compare exit 0
+---- figures
+wrote fig_final_ttd_vs_paper.png
+wrote fig_final_fpr_e5_both_readings.png
+wrote fig_final_e3_recovery_and_stake.png
+wrote fig_final_e4_beta_sensitivity.png
+figures exit 0
+---- byte comparison of regenerated outputs against the committed outputs
+IDENTICAL FINAL_COMPARISON_TABLES.csv 456e14cc5bafadc5103431724f31a9e9162fb28ce786c9122519d081f21576e2
+IDENTICAL FINAL_CLAIM_VERDICT_MATRIX.csv af47da0b025a3804019b6eea830de373fb4f6eb4e9b03ebc6bb63440d95e3aea
+IDENTICAL derived/recomputed_cells.csv cbde8f7265cde288cdef54e3ad8f64dc2804966c8cbf0e6f6a6152dd3d2f429b
+IDENTICAL derived/independent_aggregation.txt f4bcb0b0d8174f2671a1606a233bee6cff61456516aac73c7fc50611236efe01
+IDENTICAL derived/official_file_hashes.csv 7afcddb4b666128aaf5dce6e736037f1071514750a85fd8b0c989cb581c3544c
+IDENTICAL figures/fig_final_e3_recovery_and_stake.png 5933d20231e3849b17effb6a25af61c7133f87f6c8d719eef4c62a4f37a21f25
+IDENTICAL figures/fig_final_e4_beta_sensitivity.png 52b70936819f4d9ab52983861d209b1fb3c35df02593f68d0925f735909f8874
+IDENTICAL figures/fig_final_fpr_e5_both_readings.png d978a05b923ad3a72c9f7646c83361feec0694d8ad7e349c542f6cb7cda79c77
+IDENTICAL figures/fig_final_ttd_vs_paper.png 80954ff64ceb01b16e3a5b09f4b5ecfffc96aae9fb11a4ed18fea65e906b48e7
+---- counts from the regenerated aggregation log
+total cells 1171, total records 88390
+official files hash-checked against manifests: 32
+cross-experiment repeated configurations: 86 cell pairs, seeds equal 4530, seeds different 0
+checks passed 86550, failed 0
+---- working tree after isolated run
+---- end of status

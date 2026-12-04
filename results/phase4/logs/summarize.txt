@@ -1,0 +1,11 @@
+summarized i1 : 630 rows, 21 groups
+summarized i2 : 180 rows, 6 groups
+summarized i3 : 360 rows, 12 groups
+summarized i4 : 360 rows, 12 groups
+summarized i5 : 270 rows, 9 groups
+wrote i1_static_inertia.csv
+i1 rows 630 compute s 377.71668
+i2 rows 180 compute s 123.806593
+i3 rows 360 compute s 239.442486
+i4 rows 360 compute s 245.709204
+i5 rows 270 compute s 178.006259

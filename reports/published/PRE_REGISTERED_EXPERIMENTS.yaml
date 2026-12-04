@@ -1,0 +1,139 @@
+# Preregistered experiment registry, version 2 (2026-11-05), Phase 2 protocol revision.
+# Replaces design grid v1 (archived unchanged at archive/PRE_REGISTERED_EXPERIMENTS_v1.yaml, SHA-256 06c6bd05...36d6, freeze F1).
+# The executable source of every cell is experiments/published/registry.py; the expanded cell list is EXPERIMENT_REGISTRY.json.
+# Written before any E1-E6 run under journal settings. No condition below was chosen by closeness to a published number.
+registry_version: 2
+status: "frozen at F2 together with PHASE2_PROTOCOL.md; execution gated by APPROVALS.json"
+reference_pdf_sha256: "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de"
+assumption_register: "ASSUMPTION_REGISTER.md frozen v1 (F1), unchanged"
+executable_registry: "experiments/published/registry.py"
+expanded_registry: "EXPERIMENT_REGISTRY.json"
+
+changes_from_v1:
+  - id: J2-1
+    change: "E2 volatility_schedule and fpr_scoring_window are separate named constructs. Every run is scored on a predeclared set of windows (rule below) while its report stream stays fixed. The v1 equal-window cells are kept unchanged as each cell's primary scoring window."
+    reason: "Phase 1 review section 4: changing exposure and scoring window together does not isolate the measurement window."
+  - id: J2-2
+    change: "Mandatory graph-degeneracy fields in every run record and every summary row, including baseline_graph_degenerate (definition below)."
+    reason: "Phase 1 review section 3; register rule C2."
+  - id: J2-3
+    change: "Identity stress (random, lowest) added to E6; sensitivity cells for A-06 (self-excluded average) added to E1 and the E2 primary cell; stake-only A-15 sensitivities (lambda = 1, slash once) and the A-25 crash-window sensitivity added to E3; a normalized-beta and a static extra audit added beside the named A-29 audit."
+    reason: "These alternatives were already declared in the frozen register (A-06, A-15, A-25, A-28, A-29) but missing from grid v1; Phase 1 review sections 3 and 6."
+  - id: J2-4
+    change: "Static cells are run once per gamma reading (they do not depend on beta); their alpha and beta fields are labelled diagnostic_not_applied."
+    reason: "The static weight update never uses alpha (Phase 1 review section 5.5); avoids duplicated identical runs."
+  - id: J2-5
+    change: "Five-way TtD accounting, fresh and conditional FPR, pre-existing flags, stake loss and E3 harm metrics are fixed metric contracts (PHASE2_PROTOCOL.md section 6)."
+    reason: "Phase 1 review sections 4 and 8; register A-14, A-23, A-26."
+
+constructs:
+  volatility_schedule:
+    fields: [start, end, gamma]
+    rule: "inclusive integer rounds 0 <= start <= end <= T-1; gamma finite and > 0; anything else is rejected (no silent clipping)"
+    affects: "honest reports only (A-32): honest SD x gamma (std reading) or x sqrt(gamma) (variance reading); malicious reports are exactly y_t + delta"
+  fpr_scoring_window:
+    fields: [start, end, denominator, estimands]
+    denominator: "honest_counted = non-designated nodes (active, dormant) or all N (none)"
+    estimands: [ever_pct, end_pct, node_round_pct, preexisting_count, fresh_pct, conditional_pct, honest_stake_lost_window_pct, honest_stake_lost_cumulative_pct, slashed_nodes_in_window]
+    preexisting_rule: "honest nodes flagged in round start-1 are pre-existing; ever_pct counts them, fresh_pct and conditional_pct exclude them"
+    windows_computed_for_every_run:
+      event: "[schedule.start, schedule.end] if a schedule exists"
+      pre_event: "[0, schedule.start - 1] if schedule.start >= 1"
+      post_event: "[schedule.end + 1, T - 1] if schedule.end < T - 1"
+      post_switch: "[first_malicious_round, T - 1] if attackers are active"
+      pre_switch: "[0, first_malicious_round - 1] if attackers are active"
+      full_run: "[0, T - 1]"
+      endpoint: "[T - 1, T - 1]"
+    primary_window: "event for E2, E3, E4 and E5 FPR cells; post_switch for E1, E4 detection, E5 TtD, E6"
+    scoring_window_sensitivity: "all non-primary windows of the same run, labelled SCORING-WINDOW-SENSITIVITY in summaries; exposure is identical because the report stream is identical"
+
+baseline_graph_degenerate:
+  definition: "true if any round in [0, baseline_last] has a complete conflict graph or a single-node consensus set; baseline_last = min(first_malicious_round if attackers active, schedule.start if scheduled, T) - 1; undefined (null) if baseline_last < 0"
+  reported_with: [frac_rounds_complete_graph, frac_rounds_singleton_mis, singleton_ids, node0_designated, singleton_attacker_rounds, attacker_in_mis_rounds_post_switch, baseline honest flags, attacker pre-switch flags]
+
+labels:
+  PRIMARY-BY-PROVENANCE: "preregistered main assumption chosen by textual provenance; never described as the paper's confirmed design"
+  MANDATORY-ALTERNATIVE: "required factorial alternative (A-12, A-13)"
+  TEXTUAL-ANCHOR: "gamma reading named by the section describing the experiment (E2/E4/E5 std, E3 variance)"
+  CROSS-READING: "the other gamma reading, reported equally visibly"
+  SENSITIVITY: "predeclared alternative assumption"
+  "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION": "theta multipliers 2/5/10, K-scaled and elapsed-rounds-scaled theta, time-averaged static; never replaces a primary result"
+  AUDIT-A29-NAMED: "the single named scenario for the 4,200-round greedy claim"
+  AUDIT-EXTRA: "additional audits beside the named one"
+  E4-GRID: "beta x gamma sweep cell"
+  E4-STATIC-REFERENCE: "static reference for the E4 grid (beta-independent)"
+  E4-DETECTION: "detection latency per beta value"
+  EXTENSION: "not claimed by the paper"
+
+seeds:
+  trial_seeds: "seed_start .. seed_start + trials - 1; seed_start = 0 for every E1-E6 and A29 cell"
+  pairing: "within an experiment, cells sharing N, attacker state, identity policy, first malicious round, attack noise, schedule and gamma reading draw identical reports for a seed; every paired comparison checks report_hash equality and stops on a mismatch"
+  calibration_seed: 900000
+  smoke_seeds: "90000 and above; smoke cells are calm, non-headline and never summarised as results"
+
+experiments:
+  E1:
+    paper: "Fig. 3, Table 4 TtD"
+    design: {N: 20, n_attackers: 3, attacker_state: active, identity: highest, first_malicious_round: 100, T: 140, schedule: null}
+    trials: 100
+    primary: "AEWMA raw beta, AEWMA normalized beta, static (3 cells)"
+    sensitivities: "first malicious round 101; noisy attacks; identity random; identity lowest; self-excluded average (each x 3 methods); trial-prefix sigma_normal (normalized AEWMA)"
+    diagnostics: "theta x2, x5, x10 (x 3 methods); static K-scaled and elapsed-rounds-scaled theta; time-averaged static"
+    cells: 31
+    runs: 3100
+  A29:
+    paper: "Sec. 4.3, 4,200-round greedy optimal-size claim"
+    named: "E1 design, AEWMA raw beta, seeds 0-29, exact MIS audit every round"
+    extra: "normalized-beta AEWMA; static"
+    rule: "size agreement counted only in certified exact rounds; uncertified rounds counted separately; membership differences reported even when sizes match; exact solver budget 2,000,000 calls"
+    cells: 3
+    runs: 90
+  E2:
+    paper: "Fig. 4, Table 4 FPR"
+    factorial: "gamma {1..5} x schedule {[100,139], [75,85], [0,139]} x attacker_state {active, dormant, none} x {AEWMA raw, AEWMA normalized, static} x gamma reading {std (anchor), variance (cross)}"
+    primary_cell: "active x [100,139]"
+    on_primary_cell: "theta x2/x5/x10 (all methods), static K-scaled and elapsed-rounds-scaled, time-averaged static (DIAGNOSTIC); identity random and lowest, self-excluded average, trial-prefix sigma_normal (SENSITIVITY)"
+    trials: 100
+    cells: 490
+    runs: 49000
+  E3:
+    paper: "Fig. 5, recovery, Theorem 4"
+    design: {N: 20, attacker_state: none, crash: [75, 85], gamma: 50, T: 140, epsilon: 0.01, plot_rounds: [0, 119]}
+    cells_detail: "6 primary (AEWMA raw/normalized, static) x (variance anchor, std cross); theta x2/x5/x10; lambda = 1; slash once; crash 75-84; static K-scaled, elapsed-rounds-scaled, time-averaged; trial-prefix sigma_normal"
+    trials: 100
+    cells: 50
+    runs: 5000
+  E4:
+    paper: "Fig. 6"
+    grid: "beta or beta* in {0.1..2.0} (20) x gamma {1..5} x beta reading {raw, normalized} x gamma reading {std anchor, variance cross}, AEWMA, E2 primary cell design"
+    static_reference: "static per gamma reading and gamma (10 cells)"
+    detection: "beta or beta* in {0.1..2.0} x beta reading, E1 design (40 cells)"
+    trials: 50
+    cells: 450
+    runs: 22500
+  E5:
+    paper: "Sec. 7.4 scalability"
+    primary: "N {10, 20, 50, 100} with 2, 3, 8, 15 attackers (half up); TtD E1 design x 3 methods; FPR at gamma 5, window [100,139], attacker_state {active, dormant, none} x {AEWMA raw/normalized, static} x gamma reading"
+    sensitivity: "floor rounding at N = 10 (1) and 50 (7): TtD and active FPR"
+    extension: "N = 40 (6) and 60 (9): TtD and active FPR, outside the headline table"
+    trials: 50
+    cells: 120
+    runs: 6000
+  E6:
+    paper: "Sec. 7.4 coordinated attackers"
+    design: "|A| in {3, 5, 7}, N = 20, E1 design"
+    cells_detail: "3 methods x 3 counts (PRIMARY-BY-PROVENANCE) + identity random and lowest (SENSITIVITY)"
+    trials: 100
+    cells: 27
+    runs: 2700
+
+totals: {cells: 1171, runs: 88390}
+
+execution:
+  interlock: "experiments/published/runner.py refuses every non-smoke cell whose stage is not listed in APPROVALS.json (currently none)"
+  stages:
+    phase3: [E1, A29, E2]
+    phase4: [E3, E4]
+    phase5: [E5, E6]
+  rule: "no factorial cell is omitted; a stage runs its complete cell list; interruption is resumed, never restarted under the same run id with different code"
+  storage: "results/published/<run_id>/raw_trials/<experiment>/<cell_id>/seed_NNNNNN.json.gz (deterministic gzip, atomic write, keyed by registry version, cell id, config hash, journal source hash, PDF hash)"

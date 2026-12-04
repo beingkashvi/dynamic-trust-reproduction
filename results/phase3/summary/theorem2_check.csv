@@ -1,0 +1,157 @@
+ablation,config,experiment,setting,runs,ttd_mean,bound_mean,share_ttd_within_bound
+default,default,e1,,50,1.0,1.0,100.0
+default,default,e4,beta=0.1 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.2 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.3 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.4 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.5 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.6 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.7 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.8 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=0.9 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.0 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.1 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.2 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.3 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.4 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.5 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.6 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.7 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.8 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=1.9 gamma=1,50,1.0,1.0,100.0
+default,default,e4,beta=2.0 gamma=1,50,1.0,1.0,100.0
+default,default,e6,n_attackers=3,50,1.0,1.0,100.0
+default,default,e6,n_attackers=5,50,1.0,1.0,100.0
+default,default,e6,n_attackers=7,50,1.0,1.0,100.0
+A2,sigma_normalized,e1,,50,4.953333,4.9,86.0
+A2,sigma_normalized,e4,beta=0.1 gamma=1,50,1.0,1.0,100.0
+A2,sigma_normalized,e4,beta=0.2 gamma=1,50,1.0,1.0,100.0
+A2,sigma_normalized,e4,beta=0.3 gamma=1,50,2.0,2.0,100.0
+A2,sigma_normalized,e4,beta=0.4 gamma=1,50,2.0,2.0,100.0
+A2,sigma_normalized,e4,beta=0.5 gamma=1,50,2.946667,2.926667,94.0
+A2,sigma_normalized,e4,beta=0.6 gamma=1,50,3.0,3.0,100.0
+A2,sigma_normalized,e4,beta=0.7 gamma=1,50,3.26,3.126667,60.0
+A2,sigma_normalized,e4,beta=0.8 gamma=1,50,4.0,3.986667,96.0
+A2,sigma_normalized,e4,beta=0.9 gamma=1,50,4.0,4.0,100.0
+A2,sigma_normalized,e4,beta=1.0 gamma=1,50,4.953333,4.9,86.0
+A2,sigma_normalized,e4,beta=1.1 gamma=1,50,5.0,5.0,100.0
+A2,sigma_normalized,e4,beta=1.2 gamma=1,50,5.6,5.353333,36.0
+A2,sigma_normalized,e4,beta=1.3 gamma=1,50,5.986667,5.98,98.0
+A2,sigma_normalized,e4,beta=1.4 gamma=1,50,6.12,6.02,72.0
+A2,sigma_normalized,e4,beta=1.5 gamma=1,50,6.953333,6.886667,82.0
+A2,sigma_normalized,e4,beta=1.6 gamma=1,50,7.0,7.0,100.0
+A2,sigma_normalized,e4,beta=1.7 gamma=1,50,7.8,7.526667,40.0
+A2,sigma_normalized,e4,beta=1.8 gamma=1,50,7.993333,7.98,96.0
+A2,sigma_normalized,e4,beta=1.9 gamma=1,50,8.393333,8.08,28.0
+A2,sigma_normalized,e4,beta=2.0 gamma=1,50,8.953333,8.886667,80.0
+A2,sigma_normalized,e6,n_attackers=3,50,4.953333,4.9,86.0
+A2,sigma_normalized,e6,n_attackers=5,50,5.812,5.588,34.0
+A2,sigma_normalized,e6,n_attackers=7,50,5.997143,5.988571,94.0
+A3,theta_x2,e1,,50,1.0,1.0,100.0
+A3,theta_x5,e1,,50,1.0,1.0,100.0
+A3,theta_x10,e1,,50,1.0,1.0,100.0
+A4,trust_all,e1,,50,1.0,1.0,100.0
+A5a,target_0.8,e1,,50,1.0,1.0,100.0
+A5a,target_0.95,e1,,50,1.0,1.0,100.0
+A5b,authors_K,e1,,50,1.0,1.0,100.0
+A5b,authors_K,e6,n_attackers=3,50,1.0,1.0,100.0
+A5b,authors_K,e6,n_attackers=5,50,1.0,1.0,100.0
+A5b,authors_K,e6,n_attackers=7,50,1.0,1.0,100.0
+A6,static_raw,e1,,50,1.0,1.0,100.0
+A7,heterogeneous,e1,,50,1.0,1.0,100.0
+A9,delta_0.1,e1,,50,41.0,3.086667,0.0
+A9,delta_0.3,e1,,50,1.02,1.0,94.0
+A9,delta_1.0,e1,,50,1.0,1.0,100.0
+A9,delta_0.1,e4,beta=0.1 gamma=1,50,41.0,3.0,0.0
+A9,delta_0.1,e4,beta=0.2 gamma=1,50,41.0,3.0,0.0
+A9,delta_0.1,e4,beta=0.3 gamma=1,50,41.0,3.0,0.0
+A9,delta_0.1,e4,beta=0.4 gamma=1,50,41.0,3.0,0.0
+A9,delta_0.1,e4,beta=0.5 gamma=1,50,41.0,3.0,0.0
+A9,delta_0.1,e4,beta=0.6 gamma=1,50,41.0,3.0,0.0
+A9,delta_0.1,e4,beta=0.7 gamma=1,50,41.0,3.006667,0.0
+A9,delta_0.1,e4,beta=0.8 gamma=1,50,41.0,3.026667,0.0
+A9,delta_0.1,e4,beta=0.9 gamma=1,50,41.0,3.046667,0.0
+A9,delta_0.1,e4,beta=1.0 gamma=1,50,41.0,3.086667,0.0
+A9,delta_0.1,e4,beta=1.1 gamma=1,50,41.0,3.126667,0.0
+A9,delta_0.1,e4,beta=1.2 gamma=1,50,41.0,3.173333,0.0
+A9,delta_0.1,e4,beta=1.3 gamma=1,50,41.0,3.233333,0.0
+A9,delta_0.1,e4,beta=1.4 gamma=1,50,41.0,3.313333,0.0
+A9,delta_0.1,e4,beta=1.5 gamma=1,50,41.0,3.36,0.0
+A9,delta_0.1,e4,beta=1.6 gamma=1,50,41.0,3.42,0.0
+A9,delta_0.1,e4,beta=1.7 gamma=1,50,41.0,3.44,0.0
+A9,delta_0.1,e4,beta=1.8 gamma=1,50,41.0,3.473333,0.0
+A9,delta_0.1,e4,beta=1.9 gamma=1,50,41.0,3.533333,0.0
+A9,delta_0.1,e4,beta=2.0 gamma=1,50,41.0,3.613333,0.0
+A9,delta_0.3,e4,beta=0.1 gamma=1,50,1.0,1.0,100.0
+A9,delta_0.3,e4,beta=0.2 gamma=1,50,1.0,1.0,100.0
+A9,delta_0.3,e4,beta=0.3 gamma=1,50,1.0,1.0,100.0
+A9,delta_0.3,e4,beta=0.4 gamma=1,50,1.0,1.0,100.0
+A9,delta_0.3,e4,beta=0.5 gamma=1,50,1.006667,1.0,98.0
+A9,delta_0.3,e4,beta=0.6 gamma=1,50,1.006667,1.0,98.0
+A9,delta_0.3,e4,beta=0.7 gamma=1,50,1.006667,1.0,98.0
+A9,delta_0.3,e4,beta=0.8 gamma=1,50,1.006667,1.0,98.0
+A9,delta_0.3,e4,beta=0.9 gamma=1,50,1.013333,1.0,96.0
+A9,delta_0.3,e4,beta=1.0 gamma=1,50,1.02,1.0,94.0
+A9,delta_0.3,e4,beta=1.1 gamma=1,50,1.02,1.0,94.0
+A9,delta_0.3,e4,beta=1.2 gamma=1,50,1.026667,1.0,92.0
+A9,delta_0.3,e4,beta=1.3 gamma=1,50,1.026667,1.0,92.0
+A9,delta_0.3,e4,beta=1.4 gamma=1,50,1.04,1.0,88.0
+A9,delta_0.3,e4,beta=1.5 gamma=1,50,1.04,1.0,88.0
+A9,delta_0.3,e4,beta=1.6 gamma=1,50,1.066667,1.0,80.0
+A9,delta_0.3,e4,beta=1.7 gamma=1,50,1.093333,1.0,72.0
+A9,delta_0.3,e4,beta=1.8 gamma=1,50,1.106667,1.0,70.0
+A9,delta_0.3,e4,beta=1.9 gamma=1,50,1.113333,1.0,68.0
+A9,delta_0.3,e4,beta=2.0 gamma=1,50,1.146667,1.0,58.0
+A9,delta_1.0,e4,beta=0.1 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.2 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.3 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.4 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.5 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.6 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.7 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.8 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=0.9 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.0 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.1 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.2 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.3 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.4 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.5 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.6 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.7 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.8 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=1.9 gamma=1,50,1.0,1.0,100.0
+A9,delta_1.0,e4,beta=2.0 gamma=1,50,1.0,1.0,100.0
+A9,delta_0.1,e6,n_attackers=3,50,41.0,3.086667,0.0
+A9,delta_0.1,e6,n_attackers=5,50,41.0,3.128,0.0
+A9,delta_0.1,e6,n_attackers=7,50,41.0,3.174286,0.0
+A9,delta_0.3,e6,n_attackers=3,50,1.02,1.0,94.0
+A9,delta_0.3,e6,n_attackers=5,50,1.024,1.0,88.0
+A9,delta_0.3,e6,n_attackers=7,50,1.034286,1.0,80.0
+A9,delta_1.0,e6,n_attackers=3,50,1.0,1.0,100.0
+A9,delta_1.0,e6,n_attackers=5,50,1.0,1.0,100.0
+A9,delta_1.0,e6,n_attackers=7,50,1.0,1.0,100.0
+A11,variance_normalized,e1,,50,4.953333,4.9,86.0
+A11,variance_normalized,e4,beta=0.1 gamma=1,50,1.0,1.0,100.0
+A11,variance_normalized,e4,beta=0.2 gamma=1,50,1.0,1.0,100.0
+A11,variance_normalized,e4,beta=0.3 gamma=1,50,2.0,2.0,100.0
+A11,variance_normalized,e4,beta=0.4 gamma=1,50,2.0,2.0,100.0
+A11,variance_normalized,e4,beta=0.5 gamma=1,50,2.946667,2.926667,94.0
+A11,variance_normalized,e4,beta=0.6 gamma=1,50,3.0,3.0,100.0
+A11,variance_normalized,e4,beta=0.7 gamma=1,50,3.26,3.126667,60.0
+A11,variance_normalized,e4,beta=0.8 gamma=1,50,4.0,3.986667,96.0
+A11,variance_normalized,e4,beta=0.9 gamma=1,50,4.0,4.0,100.0
+A11,variance_normalized,e4,beta=1.0 gamma=1,50,4.953333,4.9,86.0
+A11,variance_normalized,e4,beta=1.1 gamma=1,50,5.0,5.0,100.0
+A11,variance_normalized,e4,beta=1.2 gamma=1,50,5.6,5.353333,36.0
+A11,variance_normalized,e4,beta=1.3 gamma=1,50,5.986667,5.98,98.0
+A11,variance_normalized,e4,beta=1.4 gamma=1,50,6.12,6.02,72.0
+A11,variance_normalized,e4,beta=1.5 gamma=1,50,6.953333,6.886667,82.0
+A11,variance_normalized,e4,beta=1.6 gamma=1,50,7.0,7.0,100.0
+A11,variance_normalized,e4,beta=1.7 gamma=1,50,7.8,7.526667,40.0
+A11,variance_normalized,e4,beta=1.8 gamma=1,50,7.993333,7.98,96.0
+A11,variance_normalized,e4,beta=1.9 gamma=1,50,8.393333,8.08,28.0
+A11,variance_normalized,e4,beta=2.0 gamma=1,50,8.953333,8.886667,80.0
+A11,variance_normalized,e6,n_attackers=3,50,4.953333,4.9,86.0
+A11,variance_normalized,e6,n_attackers=5,50,5.812,5.588,34.0
+A11,variance_normalized,e6,n_attackers=7,50,5.997143,5.988571,94.0

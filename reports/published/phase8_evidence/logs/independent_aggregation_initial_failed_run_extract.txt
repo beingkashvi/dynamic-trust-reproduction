@@ -1,0 +1,130 @@
+Phase 8 independent aggregation: original failing run (preserved extract)
+
+Provenance: the first full aggregation run wrote its log to the session scratchpad folder agg1/, which was later
+overwritten by the corrected run. The full original log file therefore no longer exists. What survives is the console
+output that the assistant session captured at the time. The three blocks below are copied verbatim, byte for byte, from
+the Claude Code session transcript 87fdcfb7-eed8-48a3-816d-5d8f01a04080.jsonl (transcript lines 7735-7748). Each block
+gives the command as issued, its timestamp (UTC) and its output as captured. Block 1's command first edited
+final_published/aggregate.py to handle blank official columns and no-attacker records, keying both on designated
+attackers (the definition later found wrong), printed part of the source, and then ran the full aggregation; it is kept
+whole so that nothing is cut from the record. The line "Shell cwd was reset ..." in block 2 is a message from the
+session's shell tool, not from the aggregator.
+This extract is project-generated evidence, not an independent execution.
+
+Summary of what the blocks show: "checks passed 86658 failed 1146". The failures were 114 cells x 10 count and TtD
+checks (1,140; dormant-attacker cells keyed on designated rather than truly malicious attackers) plus 2 paired-TtD
+comparisons x 3 checks (6; both against E2-c0df62f165, paired without the identical-eligible-set rule). After both
+definitions were aligned to PHASE2_PROTOCOL.md the result was "checks passed 86550 failed 0"
+(independent_aggregation.txt). The total number of checks differs (87,804 vs 86,550) because the corrected
+aggregator applies a different set of checks to the affected cells; that difference was not itemised at the time and is
+not reconstructed here.
+
+===== block 1: command issued 2026-11-07T13:12:19.551Z =====
+cd /Users/kashvi/Desktop/dtd
+.venv/bin/python - <<'EOF'
+import re
+p='final_published/aggregate.py'; s=open(p).read()
+s=re.sub(r'count_matches\(official\[([^\]]+)\], ', r'count_matches(official, \1, ', s)
+s=re.sub(r'\), official\[([^\]]+)\]\)', r'), official.get(\1))', s)
+old='''def count_matches(text, value, row):
+    if text == "":
+        return row["designated_attackers"] == 0 or value is None
+    return int(text) == value
+'''
+new='''def count_matches(official, column, value, row):
+    text = official.get(column)
+    if text is None or text == "":
+        return row["designated_attackers"] == 0 or value is None
+    return int(text) == value
+'''
+assert s.count(old)==1; s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+sed -n 318,330p final_published/aggregate.py
+grep -n "compare_summary(log, label, official, \"fresh" final_published/aggregate.py
+.venv/bin/python - <<'EOF'
+p='final_published/aggregate.py'; s=open(p).read()
+a='''    compare_summary(log, label, official, "fresh_ttd_run_mean", row["_ttd"])
+    compare_summary(log, label, official, "fresh_ttd_per_attacker", row["_ttd_attacker"])
+'''
+b='''    if row["designated_attackers"] > 0:
+        compare_summary(log, label, official, "fresh_ttd_run_mean", row["_ttd"])
+        compare_summary(log, label, official, "fresh_ttd_per_attacker", row["_ttd_attacker"])
+    else:
+        log.check(label + " no attacker records have no detection", row["runs_no_attackers"] == row["trials"], row["runs_no_attackers"])
+'''
+assert s.count(a)==1; s=s.replace(a,b); open(p,'w').write(s)
+EOF
+time .venv/bin/python -m final_published.run_phase8 --part aggregate --out /private/tmp/claude-501/-Users-kashvi-Desktop-dtd/87fdcfb7-eed8-48a3-816d-5d8f01a04080/scratchpad/agg1 2>&1 | tail -20
+===== block 1: output captured 2026-11-07T13:14:44.008Z =====
+def check_cell_against_official(log, row, official):
+    label = row["cell_id"]
+    log.check(label + " official status", official["validation_status"] == "OFFICIAL — VALIDATED COMPLETE", official["validation_status"])
+    log.check(label + " trials_found", count_matches(official, "trials_found", row["trials"], row), official.get("trials_found"))
+    log.check(label + " source and pdf hash", official["source_hash"] == RAW_SOURCE_HASH and official["pdf_sha256"] == PDF_SHA256 and official["analysis_hash"] == ANALYSIS_HASH, "")
+    for key in ["complete", "partial_censored", "none_eligible", "no_attackers"]:
+        log.check(label + " runs_status_" + key, count_matches(official, "runs_status_" + key, row["runs_" + key], row), official.get("runs_status_" + key))
+    log.check(label + " total_preflag_any_count", count_matches(official, "total_preflag_any_count", row["attackers_preflagged"], row), official.get("total_preflag_any_count"))
+    log.check(label + " total_censored_count", count_matches(official, "total_censored_count", row["attackers_censored"], row), official.get("total_censored_count"))
+    compare_summary(log, label, official, "fresh_ttd_run_mean", row["_ttd"])
+    compare_summary(log, label, official, "fresh_ttd_per_attacker", row["_ttd_attacker"])
+329:    compare_summary(log, label, official, "fresh_ttd_run_mean", row["_ttd"])
+330:    compare_summary(log, label, official, "fresh_ttd_per_attacker", row["_ttd_attacker"])
+Independent aggregation of the official journal reproduction records (Phase 8)
+Reads raw seed records directly; statistics from final_published/stats.py; does not import the project's summarizer.
+journal_R2 E1: cells 31, records 3100, paired TtD rows 18, paired FPR rows 72, scoring-window rows 124
+journal_R2 E2: cells 490, records 49000, paired TtD rows 180, paired FPR rows 1200, scoring-window rows 2580
+journal_R2 A29: cells 3, records 90, paired TtD rows 0, paired FPR rows 0, scoring-window rows 12
+journal_R2_phase4 E3: cells 50, records 5000, paired TtD rows 0, paired FPR rows 112, scoring-window rows 250
+journal_R2_phase4 E4: cells 450, records 22500, paired TtD rows 400, paired FPR rows 1600, scoring-window rows 2620
+journal_R2_phase5 E5: cells 120, records 6000, paired TtD rows 48, paired FPR rows 320, scoring-window rows 576
+journal_R2_phase5 E6: cells 27, records 2700, paired TtD rows 18, paired FPR rows 72, scoring-window rows 108
+total cells 1171, total records 88390
+official files hash-checked against manifests: 32
+cross-experiment repeated configurations: 86 cell pairs, seeds equal 4530, seeds different 0
+checks passed 86658 failed 1146
+.venv/bin/python -m final_published.run_phase8 --part aggregate --out  2>&1  110.64s user 11.09s system 89% cpu 2:15.62 total
+tail -20  0.00s user 0.00s system 0% cpu 2:15.62 total
+
+===== block 2: command issued 2026-11-07T13:14:48.542Z =====
+cd /private/tmp/claude-501/-Users-kashvi-Desktop-dtd/87fdcfb7-eed8-48a3-816d-5d8f01a04080/scratchpad/agg1
+grep "^FAIL" independent_aggregation.txt | sed -E 's/^FAIL [A-Za-z0-9]+-[0-9a-f]+ //; s/\|.*//' | sed -E 's/E[0-9A]+-[0-9a-f]+//g' | sort | uniq -c | sort -rn | head -30
+grep "^FAIL" independent_aggregation.txt | head -5
+===== block 2: output captured 2026-11-07T13:14:53.924Z =====
+ 114 total_preflag_any_count 
+ 114 total_censored_count 
+ 114 runs_status_partial_censored 
+ 114 runs_status_none_eligible 
+ 114 runs_status_no_attackers 
+ 114 runs_status_complete 
+ 114 fresh_ttd_run_mean_n_undefined 
+ 114 fresh_ttd_run_mean_n 
+ 114 fresh_ttd_per_attacker_n_undefined 
+ 114 fresh_ttd_per_attacker_n 
+   2 FAIL paired ttd  vs  seeds comparable 
+   2 FAIL paired ttd  vs  difference 
+   2 FAIL paired ttd  vs  ci 
+FAIL E2-7228dd1664 runs_status_complete | 
+FAIL E2-7228dd1664 runs_status_partial_censored | 
+FAIL E2-7228dd1664 runs_status_none_eligible | 
+FAIL E2-7228dd1664 runs_status_no_attackers | 
+FAIL E2-7228dd1664 total_preflag_any_count |
+Shell cwd was reset to /Users/kashvi/Desktop/dtd
+
+===== block 3: command issued 2026-11-07T13:14:59.776Z =====
+cd /private/tmp/claude-501/-Users-kashvi-Desktop-dtd/87fdcfb7-eed8-48a3-816d-5d8f01a04080/scratchpad/agg1
+grep "^FAIL paired" independent_aggregation.txt
+grep "E2-7228dd1664" recomputed_cells.csv | cut -c1-300
+cd /Users/kashvi/Desktop/dtd
+grep -h "E2-c0df62f165" results/published/journal_R2/official/E2/analysis_A1__ba3f93a4a343/E2_paired_ttd.csv | head -3
+===== block 3: output captured 2026-11-07T13:14:59.838Z =====
+FAIL paired ttd E2-eda406831f vs E2-c0df62f165 seeds comparable | 17 vs 78
+FAIL paired ttd E2-eda406831f vs E2-c0df62f165 difference | -0.25490196078431365
+FAIL paired ttd E2-eda406831f vs E2-c0df62f165 ci | 
+FAIL paired ttd E2-2107608c72 vs E2-c0df62f165 seeds comparable | 5 vs 33
+FAIL paired ttd E2-2107608c72 vs E2-c0df62f165 difference | 9.133333333333335
+FAIL paired ttd E2-2107608c72 vs E2-c0df62f165 ci | 
+E2,E2-7228dd1664,MANDATORY-ALTERNATIVE;TEXTUAL-ANCHOR,aewma,journal_raw_beta__std_gamma,raw,std,20,3,dormant,event,"[100, 139]","{""end"": 139, ""gamma"": 1, ""start"": 100}",1.0,1.0,100,0,0,0,100,0,0,0,,,,,0.0,0.0,0.0,0.0,0.0,0.0,0,1700,0,0,68000,0,0,0.0,3.6216692645176183,0.0,,,,,,,,,0.0,journal_R
+E2,E2-eda406831f,E2-c0df62f165,MANDATORY-ALTERNATIVE;TEXTUAL-ANCHOR,raw,1.0,std,active,highest,"{""end"": 139, ""gamma"": 5, ""start"": 0}",ttd,primary,CONDITIONAL_NON_COMPARABLE,300,100.0,0,0,300,300,0,100.0,100,0,0,1.0,300,100.0,157,157,143,143,0,100.0,78,0,22,1.202797202797203,40,100,17,-0.25490196078431365,-0.3973856717354988,-0.11241824983312848,17,1.0,1.2549019607843137,-0.25490196078431365,-0.3973856717354988,-0.11241824983312848,,20.3125
+E2,E2-eda406831f,E2-c0df62f165,MANDATORY-ALTERNATIVE;TEXTUAL-ANCHOR,raw,1.0,std,active,highest,"{""end"": 139, ""gamma"": 5, ""start"": 0}",ttd,never_preflagged_sensitivity,CONDITIONAL_NON_COMPARABLE,300,100.0,0,0,300,300,0,100.0,100,0,0,1.0,300,100.0,157,157,143,143,0,100.0,78,0,22,1.202797202797203,40,100,17,-0.25490196078431365,-0.3973856717354988,-0.11241824983312848,17,1.0,1.2549019607843137,-0.25490196078431365,-0.3973856717354988,-0.11241824983312848,,20.3125
+E2,E2-2107608c72,E2-c0df62f165,MANDATORY-ALTERNATIVE;TEXTUAL-ANCHOR,normalized,1.0,std,active,highest,"{""end"": 139, ""gamma"": 5, ""start"": 0}",ttd,primary,CONDITIONAL_NON_COMPARABLE,300,51.0,0,0,300,153,147,51.0,44,56,0,24.770000000000003,300,100.0,157,157,143,143,0,100.0,78,0,22,1.202797202797203,40,100,17,27.137254901960784,20.132729870016952,34.141779933904616,5,10.4,1.2666666666666666,9.133333333333335,8.90663753978058,9.36002912688609,,-721.0526315789474

@@ -1,0 +1,28 @@
+source hash 76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a
+cell SMOKE-e429ef245c clean written 10 | resumed: first 5 then written 5 skipped 5
+cell SMOKE-9baa21461f clean written 10 | resumed: first 5 then written 5 skipped 5
+cell SMOKE-c09826846c clean written 10 | resumed: first 5 then written 5 skipped 5
+cell SMOKE-0243dd2d66 clean written 4 | resumed: first 2 then written 2 skipped 2
+cell SMOKE-71729b67d5 clean written 4 | resumed: first 2 then written 2 skipped 2
+cell SMOKE-01c566c061 clean written 3 | resumed: first 1 then written 2 skipped 1
+seed files clean 41 resumed 41 byte-identical: True
+idempotent rerun on the clean directory wrote 0 files
+summary rows 6 columns 205
+timing utc,experiment,cell_id,written,skipped,seconds,seconds_per_written_run
+timing 2026-11-05T07:05:03Z,SMOKE,SMOKE-e429ef245c,10,0,0.4289,0.04289
+timing 2026-11-05T07:05:04Z,SMOKE,SMOKE-9baa21461f,10,0,0.436,0.0436
+timing 2026-11-05T07:05:05Z,SMOKE,SMOKE-c09826846c,10,0,0.2166,0.02166
+timing 2026-11-05T07:05:06Z,SMOKE,SMOKE-0243dd2d66,4,0,1.1302,0.28256
+timing 2026-11-05T07:05:08Z,SMOKE,SMOKE-71729b67d5,4,0,0.4091,0.10228
+timing 2026-11-05T07:05:09Z,SMOKE,SMOKE-01c566c061,3,0,0.2115,0.0705
+timing 2026-11-05T07:05:10Z,SMOKE,SMOKE-e429ef245c,0,10,0.0037,
+timing 2026-11-05T07:05:10Z,SMOKE,SMOKE-9baa21461f,0,10,0.003,
+timing 2026-11-05T07:05:10Z,SMOKE,SMOKE-c09826846c,0,10,0.0031,
+timing 2026-11-05T07:05:10Z,SMOKE,SMOKE-0243dd2d66,0,4,0.001,
+timing 2026-11-05T07:05:10Z,SMOKE,SMOKE-71729b67d5,0,4,0.001,
+timing 2026-11-05T07:05:10Z,SMOKE,SMOKE-01c566c061,0,3,0.0008,
+sample e1_design_seed0 report_hash b1539e094b38662432918589214474c118f518de0da8132181bb0f35f0ef1363
+sample e2_primary_std_gamma5_seed0 report_hash ab594c1525f425539509018155f02348538f6206fef65ab6d89d64ede6d9deb1
+sample e2_primary_variance_gamma5_seed0 report_hash 4478f69af75769d0be00a802869c3dc14c0eed109fb777e2bdd47dcaccd6f628
+sample e3_crash_variance_gamma50_seed0 report_hash 5e2c3102d13fc00c664cae588c51a69c8d6a801e7e6e54a4538b1675c59a066d
+sample e3_crash_std_gamma50_seed0 report_hash b1dcede689c859aeddbd89b0a83ad14ae689da6ff03ae99e903e48e3c94c3616

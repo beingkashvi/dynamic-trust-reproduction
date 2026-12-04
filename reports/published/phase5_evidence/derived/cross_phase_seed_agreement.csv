@@ -1,0 +1,13 @@
+phase5_cell,partner,partner_phase,method,seeds_equal,seeds_different
+E6-c1e9e5419d,E1-f9670c8db5,E1,aewma,100,0
+E6-4d2c7d79f2,E1-cc818a5b33,E1,aewma,100,0
+E6-20c2903d22,E1-bc74d50328,E1,static,100,0
+E5-02588ec9ec,E1-f9670c8db5,E1,aewma,50,0
+E5-1a69092a06,E1-cc818a5b33,E1,aewma,50,0
+E5-c9bd3d4d5e,E1-bc74d50328,E1,static,50,0
+E5-f660393051,E2-7544aed3c1,E2,aewma,50,0
+E5-59c1ad793a,E2-cd3df901f9,E2,aewma,50,0
+E5-f932eb2d78,E2-016e1a9391,E2,static,50,0
+E5-7a8016b66d,E2-7d9ed6015e,E2,aewma,50,0
+E5-39e8775bde,E2-f4a5b4ab42,E2,aewma,50,0
+E5-7f1cae206a,E2-f728639e03,E2,static,50,0

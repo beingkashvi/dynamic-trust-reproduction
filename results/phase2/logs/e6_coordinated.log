@@ -1,0 +1,13 @@
+E6 coordinated attack K: 0.2089 theta: 0.066
+e6_coordinated : 600 runs, 0 already in the raw CSV
+  progress 10 %  ( 60 of 600 , skipped 0 , elapsed s 5.0 )
+  progress 20 %  ( 120 of 600 , skipped 0 , elapsed s 10.1 )
+  progress 30 %  ( 180 of 600 , skipped 0 , elapsed s 15.1 )
+  progress 40 %  ( 240 of 600 , skipped 0 , elapsed s 20.0 )
+  progress 50 %  ( 300 of 600 , skipped 0 , elapsed s 25.0 )
+  progress 60 %  ( 360 of 600 , skipped 0 , elapsed s 29.8 )
+  progress 70 %  ( 420 of 600 , skipped 0 , elapsed s 34.8 )
+  progress 80 %  ( 480 of 600 , skipped 0 , elapsed s 39.7 )
+  progress 90 %  ( 540 of 600 , skipped 0 , elapsed s 44.7 )
+  progress 100 %  ( 600 of 600 , skipped 0 , elapsed s 49.6 )
+e6_coordinated finished in 49.6 s

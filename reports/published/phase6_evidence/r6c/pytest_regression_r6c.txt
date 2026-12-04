@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /Users/kashvi/Desktop/dtd/.venv/bin/python
+rootdir: /Users/kashvi/Desktop/dtd
+configfile: pytest.ini
+collecting ... collected 51 items / 44 deselected / 7 selected
+
+tests/published/test_phase6_theory.py::test_fixed_k_flags_an_honest_cumulative_node_in_finite_time PASSED [ 14%]
+tests/published/test_phase6_theory.py::test_cumulative_ttd_is_strict_at_integer_crossings PASSED [ 28%]
+tests/published/test_phase6_theory.py::test_cumulative_ttd_r6c_float_division_case PASSED [ 42%]
+tests/published/test_phase6_theory.py::test_cumulative_ttd_exact_equality_and_neighbours PASSED [ 57%]
+tests/published/test_phase6_theory.py::test_cumulative_ttd_matches_exact_reference_on_decimal_grid PASSED [ 71%]
+tests/published/test_phase6_theory.py::test_cumulative_ttd_rejects_inputs_outside_its_domain PASSED [ 85%]
+tests/published/test_phase6_theory.py::test_theorem3_cumulative_is_not_alpha_one PASSED [100%]
+
+======================= 7 passed, 44 deselected in 2.41s =======================

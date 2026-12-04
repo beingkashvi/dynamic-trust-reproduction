@@ -1,0 +1,171 @@
+{
+ "name": "S_static",
+ "profile": "journal_raw_beta__variance_gamma",
+ "method": "static",
+ "overrides": {
+  "N": 5,
+  "T": 2,
+  "first_malicious_round": 2,
+  "attacker_state": "none",
+  "K_aewma": 0.5,
+  "K_static": 2.0,
+  "sigma_normal": 0.2,
+  "mu_d": 0.08333333333333333,
+  "theta": 0.25,
+  "calibration": {
+   "source": "golden trace, values set by hand"
+  }
+ },
+ "reports": [
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  [
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ]
+ ],
+ "rounds": [
+  {
+   "sigma": 0.4,
+   "sigma_normal": 0.2,
+   "beta_effective": 1.0,
+   "beta_star": 0.2,
+   "alpha": 0.5714285714285715,
+   "theta": 0.25,
+   "edges": 4,
+   "mis_order": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "mis_members": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "averages": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "trust": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.6065306597126334
+   ],
+   "flagged": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "penalty": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stake": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "consensus": 0.0,
+   "weights_upper": {
+    "0-4": 1.0,
+    "1-4": 1.0,
+    "2-4": 1.0,
+    "3-4": 1.0
+   }
+  },
+  {
+   "sigma": 0.0,
+   "sigma_normal": 0.2,
+   "beta_effective": 1.0,
+   "beta_star": 0.2,
+   "alpha": 0.8,
+   "theta": 0.25,
+   "edges": 4,
+   "mis_order": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "mis_members": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "averages": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "trust": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.6065306597126334
+   ],
+   "flagged": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "penalty": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stake": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "consensus": 0.1,
+   "weights_upper": {
+    "0-4": 1.0,
+    "1-4": 1.0,
+    "2-4": 1.0,
+    "3-4": 1.0
+   }
+  }
+ ],
+ "derivation": [
+  "reports as trace A; round 0 differences |x_i - x_4| = 1 for i < 4, round 1 all differences 0",
+  "Eq. 2 cumulative: w_i4 = 1 after both rounds; time-averaged diagnostic: 1 then 1/2",
+  "both >= theta 0.25: edges (i, 4), greedy order [0, 1, 2, 3] in both rounds",
+  "static, K = 2: S_4 = exp(-0.5) = 0.6065 both rounds, no flag; consensus 0 then median of four 0.1 = 0.1",
+  "time-averaged diagnostic, K = K_aewma = 0.5: S_4 = exp(-2) then exp(-1), both flagged; stake exp(-2) then exp(-3)",
+  "alpha is logged (4/7 then 0.8 under raw beta) but not used by either static form"
+ ]
+}

@@ -1,0 +1,56 @@
+85a86,106
+> == R6b-2 identity by direct path enumeration: alpha independent of d, exact ==
+>   E[w_t]-mu = (w0-mu) prod(1-E[alpha_s]) for t=1..6, three starts = True
+> 
+> == R6b-2 degenerate start w0=mu: error is zero at every t, with a finite sum ==
+>   sum of E[alpha_s], 200 rounds, below 1 = 0.6399712978775749
+>   error is zero at every t = True
+> 
+> == R6b-2 necessity: w0 != mu, all E[alpha_s] < 1, finite sum, no convergence ==
+>   product equals (t+2)/(2(t+1)) for t=1..200 = True
+>   error at t=200 with w0=5, mu=2 = 1.507462686567164
+>   analytic limit of the error = 1.5
+> 
+> == R6b-2 sufficiency: divergent sum ==
+>   product at t=200 equals 1/201 = True
+>   error at t=200 with w0=5, mu=2 = 0.014925373134328358
+> 
+> == R6b-2 one round with E[alpha_s]=1: product zero with a finite sum ==
+>   sum of E[alpha_s], 200 rounds, below 2 = 1.389971297877575
+>   error after round 1 with w0=5, mu=2 = 0
+>   error at t=200 = 0
+> 
+142a164,165
+>   cases where the withdrawn ceiling form differs from the strict bound = 0
+>   violations of the withdrawn ceiling form under the strict predicate = 0
+148a172,177
+> 
+> == R6b-1 exact arithmetic with w*=1: w0=0, alpha_min=1/2 ==
+>   exact equality d'=2: withdrawn ceiling 1 corrected 2 actual strict flag 2
+>   just above d'=2+1/1000: withdrawn ceiling 1 corrected 1 actual strict flag 1
+>   just below d'=2-1/1000: withdrawn ceiling 2 corrected 2 actual strict flag 2
+>   ordinary non-integer d'=3, alpha_min=1/10: withdrawn ceiling 5 corrected 5 actual strict flag 5
+149a179,201
+> == R6b-1 floats through the project model at Table 3 K and tau ==
+>   w* = 1.0903859709302444
+>   withdrawn ceiling bound = 1
+>   corrected bound = 2
+>   constant_alpha_ttd = 2
+>   consensus after rounds 1 and 2 = [[0, 1, 2, 3], [0, 1, 2, 3]]
+>   S after round 1 = 0.4
+>   S after round 2 = 0.2529822128134704
+>   S1 < tau = False
+>   S2 < tau = True
+>   first flag in the full model = 2
+>   float just above: corrected, actual = [1, 1]
+>   float ordinary d'=3, alpha_min=0.1: withdrawn, corrected, actual = [5, 5, 5]
+> 
+> == R6b-1 exact-crossing family in rational arithmetic, strict predicate ==
+>   cases = 1188
+>   withdrawn ceiling is below the actual strict flag = 1188
+>   corrected bound is below the actual strict flag = 0
+>   corrected bound differs from the actual constant-alpha flag = 0
+>   adversarial varying-alpha cases = 3564
+>   adversarial violations of the corrected bound = 0
+>   naive float floor(x)+1 differs from the exact corrected bound = 340
+> 

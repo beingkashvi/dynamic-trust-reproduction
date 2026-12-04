@@ -1,0 +1,14 @@
+i4 : 360 runs, 0 already in /Users/kashvi/Desktop/dtd/results/phase4/raw/i4_collusion.csv
+  progress 30 of 360 skipped 0 elapsed s 22.0
+  progress 60 of 360 skipped 0 elapsed s 44.5
+  progress 90 of 360 skipped 0 elapsed s 63.5
+  progress 120 of 360 skipped 0 elapsed s 86.4
+  progress 150 of 360 skipped 0 elapsed s 110.0
+  progress 180 of 360 skipped 0 elapsed s 130.1
+  progress 210 of 360 skipped 0 elapsed s 151.6
+  progress 240 of 360 skipped 0 elapsed s 172.7
+  progress 270 of 360 skipped 0 elapsed s 190.9
+  progress 300 of 360 skipped 0 elapsed s 210.2
+  progress 330 of 360 skipped 0 elapsed s 228.7
+  progress 360 of 360 skipped 0 elapsed s 245.8
+i4 finished in 245.8 s

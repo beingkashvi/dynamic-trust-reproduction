@@ -1,0 +1,19 @@
+profile,method,metric,fpr_gamma_1,fpr_gamma_2,fpr_gamma_3,fpr_gamma_4,fpr_gamma_5,smallest_c_that_satisfies_eq7,paired_change_5_minus_1,change_ci_low,change_ci_high,trend
+paper_literal,aewma,fpr_d12a,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+paper_literal,aewma,fpr_d12c,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+paper_literal,static_raw,fpr_d12a,95.0,95.0,95.0,95.0,95.0,103.93953997467885,0.0,0.0,0.0,no clear change
+paper_literal,static_raw,fpr_d12c,95.0,95.0,95.0,95.0,95.0,103.93953997467885,0.0,0.0,0.0,no clear change
+paper_literal,static_mean,fpr_d12a,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+paper_literal,static_mean,fpr_d12c,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+paper_prose_gamma,aewma,fpr_d12a,0.0,0.0,2.3,37.4,87.3,95.51496673462593,87.3,85.77783402595996,88.82216597404003,FPR rises with gamma
+paper_prose_gamma,aewma,fpr_d12c,0.0,0.0,0.05875,1.2275,5.29125,5.789158851484415,5.29125,5.116092609665224,5.466407390334775,FPR rises with gamma
+paper_prose_gamma,static_raw,fpr_d12a,95.0,95.0,95.0,95.0,95.0,103.93953997467885,0.0,0.0,0.0,no clear change
+paper_prose_gamma,static_raw,fpr_d12c,95.0,95.0,95.0,95.0,95.0,103.93953997467885,0.0,0.0,0.0,no clear change
+paper_prose_gamma,static_mean,fpr_d12a,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+paper_prose_gamma,static_mean,fpr_d12c,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+historical_v1,aewma,fpr_d12a,0.0,0.0,2.1,32.4,85.15,93.16265082993584,85.15,83.48749743221889,86.81250256778112,FPR rises with gamma
+historical_v1,aewma,fpr_d12c,0.0,0.0,0.05375,1.01375,4.82,5.27356402818897,4.82,4.638810393969926,5.001189606030074,FPR rises with gamma
+historical_v1,static_raw,fpr_d12a,100.0,100.0,100.0,100.0,100.0,109.41004207860931,0.0,0.0,0.0,no clear change
+historical_v1,static_raw,fpr_d12c,100.0,100.0,100.0,100.0,100.0,109.41004207860931,0.0,0.0,0.0,no clear change
+historical_v1,static_mean,fpr_d12a,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change
+historical_v1,static_mean,fpr_d12c,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,no clear change

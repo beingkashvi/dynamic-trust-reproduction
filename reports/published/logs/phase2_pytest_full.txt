@@ -1,0 +1,399 @@
+2026-11-05T07:12:01Z
+branch: published-reproduction  HEAD: bb0d94cefbc0dcb49edeb09de1d447b4b875fc89  journal source hash: 76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 83%]
+.........................................................                [100%]
+==================================== PASSES ====================================
+___________________ test_interlock_refuses_unapproved_stages ___________________
+----------------------------- Captured stdout call -----------------------------
+cells: 1 | runs: 100 | run directory: /Users/kashvi/Desktop/dtd/results/published/never_17399
+______________ test_e1_through_labelled_path_matches_phase2_rows _______________
+----------------------------- Captured stdout call -----------------------------
+E1 whitewashing K: 0.2089 theta: 0.066
+check / default / e1_whitewashing : 20 runs, 0 already in check_e1_whitewashing.csv
+  progress 10 %  ( 2 of 20 , skipped 0 , elapsed s 0.0 )
+  progress 20 %  ( 4 of 20 , skipped 0 , elapsed s 0.1 )
+  progress 30 %  ( 6 of 20 , skipped 0 , elapsed s 0.1 )
+  progress 40 %  ( 8 of 20 , skipped 0 , elapsed s 0.2 )
+  progress 50 %  ( 10 of 20 , skipped 0 , elapsed s 0.2 )
+  progress 60 %  ( 12 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 70 %  ( 14 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 80 %  ( 16 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 90 %  ( 18 of 20 , skipped 0 , elapsed s 0.4 )
+  progress 100 %  ( 20 of 20 , skipped 0 , elapsed s 0.4 )
+check / default / e1_whitewashing finished in 0.4 s
+__________________ test_clean_and_resumed_runs_are_identical ___________________
+----------------------------- Captured stdout call -----------------------------
+clean e2 : 8 runs, 0 already done
+clean e2 finished: 8 new runs in 0.3 s
+resumed e2 : 4 runs, 0 already done
+resumed e2 finished: 4 new runs in 0.1 s
+resumed e2 : 8 runs, 4 already done
+resumed e2 finished: 4 new runs in 0.1 s
+resumed e2 : 8 runs, 8 already done
+resumed e2 finished: 0 new runs in 0.0 s
+_______________ test_rows_from_another_configuration_are_refused _______________
+----------------------------- Captured stdout call -----------------------------
+guarded e2 : 8 runs, 0 already done
+guarded e2 finished: 8 new runs in 0.3 s
+_______________________ test_duplicate_rows_are_refused ________________________
+----------------------------- Captured stdout call -----------------------------
+dup e2 : 8 runs, 0 already done
+dup e2 finished: 8 new runs in 0.3 s
+___________________ test_every_row_records_profile_and_hash ____________________
+----------------------------- Captured stdout call -----------------------------
+labels e2 : 8 runs, 0 already done
+labels e2 finished: 8 new runs in 0.3 s
+=========================== short test summary info ============================
+PASSED tests/published/test_journal_config.py::test_published_table3_defaults
+PASSED tests/published/test_journal_config.py::test_four_profiles_cross_beta_and_gamma
+PASSED tests/published/test_journal_config.py::test_textual_anchors_are_declared
+PASSED tests/published/test_journal_config.py::test_method_specific_k_and_penalty_rate
+PASSED tests/published/test_journal_config.py::test_theta_policies
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override0]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override1]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override2]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override3]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override4]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override5]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override6]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override7]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override8]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override9]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override10]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override11]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override12]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override13]
+PASSED tests/published/test_journal_config.py::test_invalid_configurations_are_rejected[override14]
+PASSED tests/published/test_journal_config.py::test_unknown_profile_is_rejected
+PASSED tests/published/test_journal_config.py::test_missing_calibration_is_rejected
+PASSED tests/published/test_journal_config.py::test_unknown_method_is_rejected
+PASSED tests/published/test_journal_config.py::test_attackers_for_share
+PASSED tests/published/test_journal_config.py::test_complexity_edges
+PASSED tests/published/test_journal_config.py::test_config_hash_is_stable_and_sensitive
+PASSED tests/published/test_journal_config.py::test_legacy_defaults_are_untouched
+PASSED tests/published/test_journal_engine.py::test_population_volatility_uses_mean_and_denominator_n
+PASSED tests/published/test_journal_engine.py::test_alpha_raw_vs_normalized_without_mixing
+PASSED tests/published/test_journal_engine.py::test_normalized_alpha_is_halved_at_baseline_volatility
+PASSED tests/published/test_journal_engine.py::test_alpha_decreases_as_volatility_rises_and_equals_alpha_base_at_zero
+PASSED tests/published/test_journal_engine.py::test_constant_alpha_ewma_closed_form
+PASSED tests/published/test_journal_engine.py::test_conflict_boundary_is_inclusive
+PASSED tests/published/test_journal_engine.py::test_trust_consensus_average_is_literal
+PASSED tests/published/test_journal_engine.py::test_slashing_boundary_is_strict_and_stake_stays_nonnegative
+PASSED tests/published/test_journal_engine.py::test_engine_does_not_slash_at_exactly_tau
+PASSED tests/published/test_journal_engine.py::test_repeat_and_once_slashing
+PASSED tests/published/test_journal_engine.py::test_static_is_cumulative_and_time_average_is_a_separate_diagnostic
+PASSED tests/published/test_journal_engine.py::test_all_equal_reports
+PASSED tests/published/test_journal_engine.py::test_all_disagree_reports_keep_one_node
+PASSED tests/published/test_journal_engine.py::test_even_and_odd_consensus_median
+PASSED tests/published/test_journal_engine.py::test_empty_consensus_set_is_an_error
+PASSED tests/published/test_journal_engine.py::test_reports_with_wrong_width_are_rejected
+PASSED tests/published/test_journal_engine.py::test_scale_change_is_invariant_only_under_normalized_beta
+PASSED tests/published/test_journal_engine.py::test_exact_audit_does_not_change_the_greedy_selection
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case0]
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case1]
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case2]
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case3]
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case4]
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case5]
+PASSED tests/published/test_journal_integration.py::test_frozen_report_streams[case6]
+PASSED tests/published/test_journal_integration.py::test_frozen_calibration_values_at_n20
+PASSED tests/published/test_journal_integration.py::test_every_registered_schedule_hits_exactly_its_rounds
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e1-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e1-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e1-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e1-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e2_primary-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e2_primary-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e2_primary-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_integration.py::test_published_constants_engine_matches_reference_over_the_full_horizon[e2_primary-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_legacy_immutable.py::test_legacy_artifacts_are_unchanged
+PASSED tests/published/test_journal_legacy_immutable.py::test_legacy_reports_are_listed
+PASSED tests/published/test_journal_metrics.py::test_t_quantiles_match_reference_values
+PASSED tests/published/test_journal_metrics.py::test_summary_stats_by_hand
+PASSED tests/published/test_journal_metrics.py::test_one_flag_in_seventeen_in_one_of_one_hundred_runs
+PASSED tests/published/test_journal_metrics.py::test_fpr_window_counts_distinct_nodes_node_rounds_and_fresh_flags
+PASSED tests/published/test_journal_metrics.py::test_fpr_window_at_round_zero_has_no_preexisting_flags_and_rejects_reversed_windows
+PASSED tests/published/test_journal_metrics.py::test_detection_accounting_never_codes_a_preflagged_attacker_as_detected
+PASSED tests/published/test_journal_metrics.py::test_detection_status_categories
+PASSED tests/published/test_journal_metrics.py::test_restricted_mean_counts_censored_attackers
+PASSED tests/published/test_journal_metrics.py::test_recovery_and_harm_are_separate
+PASSED tests/published/test_journal_metrics.py::test_graph_accounting_by_hand
+PASSED tests/published/test_journal_metrics.py::test_scoring_windows_and_baseline_rule
+PASSED tests/published/test_journal_metrics.py::test_improvement_from_means_uses_the_paper_convention
+PASSED tests/published/test_journal_mis.py::test_greedy_min_degree_tie_break_by_lowest_index
+PASSED tests/published/test_journal_mis.py::test_selection_order_is_logged_separately_from_the_set
+PASSED tests/published/test_journal_mis.py::test_tie_break_follows_labels
+PASSED tests/published/test_journal_mis.py::test_ordered_greedy_matches_legacy_greedy_sets
+PASSED tests/published/test_journal_mis.py::test_greedy_output_is_independent_and_maximal
+PASSED tests/published/test_journal_mis.py::test_caro_wei_bound_holds_for_every_greedy_output
+PASSED tests/published/test_journal_mis.py::test_greedy_is_not_exact_in_general
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_reproduces_hand_derived_golden_trace[A_raw]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_reproduces_hand_derived_golden_trace[A_normalized]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_reproduces_hand_derived_golden_trace[B_raw]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_reproduces_hand_derived_golden_trace[B_normalized]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_reproduces_hand_derived_golden_trace[S_static]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_reproduces_hand_derived_golden_trace[S_static_time_averaged]
+PASSED tests/published/test_journal_reference_agreement.py::test_reference_reproduces_hand_derived_golden_trace[A_raw]
+PASSED tests/published/test_journal_reference_agreement.py::test_reference_reproduces_hand_derived_golden_trace[A_normalized]
+PASSED tests/published/test_journal_reference_agreement.py::test_reference_reproduces_hand_derived_golden_trace[B_raw]
+PASSED tests/published/test_journal_reference_agreement.py::test_reference_reproduces_hand_derived_golden_trace[B_normalized]
+PASSED tests/published/test_journal_reference_agreement.py::test_reference_reproduces_hand_derived_golden_trace[S_static]
+PASSED tests/published/test_journal_reference_agreement.py::test_reference_reproduces_hand_derived_golden_trace[S_static_time_averaged]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-aewma-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-aewma-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-aewma-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-aewma-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static_time_averaged-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static_time_averaged-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static_time_averaged-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[0-static_time_averaged-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-aewma-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-aewma-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-aewma-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-aewma-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static_time_averaged-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static_time_averaged-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static_time_averaged-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_independent_reference[1-static_time_averaged-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[k_scaled-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[k_scaled-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[k_scaled-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[k_scaled-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[horizon_scaled-journal_normalized_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[horizon_scaled-journal_normalized_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[horizon_scaled-journal_raw_beta__std_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_under_theta_diagnostics[horizon_scaled-journal_raw_beta__variance_gamma]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant0]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant1]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant2]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant3]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant4]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant5]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant6]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant7]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant8]
+PASSED tests/published/test_journal_reference_agreement.py::test_engine_matches_reference_for_declared_alternatives[variant9]
+PASSED tests/published/test_journal_registry.py::test_registry_counts_are_frozen
+PASSED tests/published/test_journal_registry.py::test_cell_ids_are_unique_and_stable
+PASSED tests/published/test_journal_registry.py::test_every_cell_configuration_validates
+PASSED tests/published/test_journal_registry.py::test_e2_factorial_is_complete_with_one_primary_cell_per_gamma_and_variant
+PASSED tests/published/test_journal_registry.py::test_textual_anchor_and_cross_reading_labels
+PASSED tests/published/test_journal_registry.py::test_diagnostics_are_never_primary
+PASSED tests/published/test_journal_registry.py::test_static_cells_mark_beta_as_not_applicable
+PASSED tests/published/test_journal_registry.py::test_identity_stress_and_named_audit_are_registered
+PASSED tests/published/test_journal_registry.py::test_e5_attacker_counts
+PASSED tests/published/test_journal_registry.py::test_stages_gate_the_experiments
+PASSED tests/published/test_journal_reports.py::test_attack_reports_are_exact_from_the_first_malicious_round
+PASSED tests/published/test_journal_reports.py::test_first_malicious_round_101_sensitivity
+PASSED tests/published/test_journal_reports.py::test_attack_noise_sensitivity_adds_noise_to_malicious_reports
+PASSED tests/published/test_journal_reports.py::test_attacker_states_and_denominators[active]
+PASSED tests/published/test_journal_reports.py::test_attacker_states_and_denominators[dormant]
+PASSED tests/published/test_journal_reports.py::test_attacker_states_and_denominators[none]
+PASSED tests/published/test_journal_reports.py::test_identity_policies
+PASSED tests/published/test_journal_reports.py::test_gamma_variance_vs_std_use_the_same_draws
+PASSED tests/published/test_journal_reports.py::test_gamma_empirical_variance_within_sampling_error
+PASSED tests/published/test_journal_reports.py::test_volatility_applies_to_honest_reports_only
+PASSED tests/published/test_journal_reports.py::test_identical_inputs_across_profiles_and_methods
+PASSED tests/published/test_journal_reports.py::test_reproducibility_of_reports_and_engine
+PASSED tests/published/test_journal_reports.py::test_calibration_ignores_trial_attack_and_volatility_settings
+PASSED tests/published/test_journal_reports.py::test_calibration_median_recomputed_independently
+PASSED tests/published/test_journal_reports.py::test_trial_prefix_calibration_is_causal_and_frozen_after_window
+PASSED tests/published/test_journal_reports.py::test_translation_invariance_of_the_common_truth
+PASSED tests/published/test_journal_runner.py::test_clean_and_resumed_runs_are_identical
+PASSED tests/published/test_journal_runner.py::test_rerun_is_idempotent_and_leaves_files_untouched
+PASSED tests/published/test_journal_runner.py::test_existing_results_with_a_different_key_are_never_overwritten
+PASSED tests/published/test_journal_runner.py::test_records_separate_schedule_from_scoring_windows_and_count_groups
+PASSED tests/published/test_journal_runner.py::test_dormant_and_none_states_and_static_alpha_label
+PASSED tests/published/test_journal_runner.py::test_summary_rows_and_paired_comparison
+PASSED tests/published/test_journal_runner.py::test_graph_degeneracy_table_has_the_required_columns
+PASSED tests/published/test_journal_runner.py::test_recovery_cell_and_trace_files
+PASSED tests/published/test_journal_runner.py::test_traces_are_kept_only_for_primary_audit_and_smoke_cells
+PASSED tests/published/test_journal_runner.py::test_gzip_records_are_deterministic
+PASSED tests/published/test_journal_runner.py::test_interlock_refuses_unapproved_stages
+PASSED tests/published/test_journal_runner.py::test_repository_approvals_file_approves_nothing_yet
+PASSED tests/published/test_journal_validation.py::test_reports_must_match_the_horizon_exactly
+PASSED tests/published/test_journal_validation.py::test_reports_must_be_two_dimensional_and_finite
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule0]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule1]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule2]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule3]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule4]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule5]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule6]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule7]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule8]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule9]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule10]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule11]
+PASSED tests/published/test_journal_validation.py::test_invalid_volatility_schedules_are_rejected[schedule12]
+PASSED tests/published/test_journal_validation.py::test_schedule_endpoints_are_both_included
+PASSED tests/published/test_journal_validation.py::test_identity_stream_does_not_disturb_honest_noise_or_truth
+PASSED tests/published/test_journal_validation.py::test_partial_options_are_merged_and_unknown_options_rejected
+PASSED tests/published/test_journal_validation.py::test_static_alpha_is_labelled_diagnostic_not_applied
+PASSED tests/published/test_journal_validation.py::test_no_future_data_every_logged_field_is_causal[aewma]
+PASSED tests/published/test_journal_validation.py::test_no_future_data_every_logged_field_is_causal[static]
+PASSED tests/published/test_journal_validation.py::test_no_future_data_every_logged_field_is_causal[static_time_averaged]
+PASSED tests/test_algorithm_round.py::test_every_algorithm1_line_matches_hand_calculation
+PASSED tests/test_algorithm_round.py::test_trust_uses_new_weights_and_new_consensus_set_in_same_round
+PASSED tests/test_algorithm_round.py::test_flag_threshold_is_strict
+PASSED tests/test_algorithm_round.py::test_repeat_slashing_uses_current_stake
+PASSED tests/test_algorithm_round.py::test_median_of_even_consensus_set
+PASSED tests/test_algorithm_round.py::test_initial_weights_are_zero_and_first_round_is_round_zero
+PASSED tests/test_algorithm_round.py::test_population_std_examples
+PASSED tests/test_benchmark.py::test_wrappers_equal_run_engine_for_i0_and_i1_seeds_0_to_2[dtd_aewma_raw]
+PASSED tests/test_benchmark.py::test_wrappers_equal_run_engine_for_i0_and_i1_seeds_0_to_2[dtd_aewma_norm]
+PASSED tests/test_benchmark.py::test_wrappers_equal_run_engine_for_i0_and_i1_seeds_0_to_2[dtd_static_mean]
+PASSED tests/test_benchmark.py::test_prefix_cached_run_equals_full_run
+PASSED tests/test_benchmark.py::test_prefix_guard_rejects_early_changes
+PASSED tests/test_benchmark.py::test_methods_only_receive_one_round_at_a_time
+PASSED tests/test_benchmark.py::test_invalid_consensus_set_is_rejected
+PASSED tests/test_benchmark.py::test_attack_scorecard_metrics_on_hand_made_example
+PASSED tests/test_benchmark.py::test_event_scorecard_metrics_on_hand_made_example
+PASSED tests/test_benchmark.py::test_negative_sign_mirrors_the_attack
+PASSED tests/test_benchmark.py::test_median_only_is_registered_and_never_flags
+PASSED tests/test_benchmark_v2.py::test_v1_comparator_set_is_unchanged
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_aewma_raw]
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_aewma_norm]
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_static_mean]
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_static_raw]
+PASSED tests/test_core.py::test_volatility_is_population_std
+PASSED tests/test_core.py::test_alpha
+PASSED tests/test_core.py::test_effective_sigma_modes
+PASSED tests/test_core.py::test_aewma_two_nodes
+PASSED tests/test_core.py::test_static_sums_and_modes
+PASSED tests/test_core.py::test_weights_symmetric_zero_diagonal
+PASSED tests/test_core.py::test_conflict_matrix
+PASSED tests/test_core.py::test_trust_values
+PASSED tests/test_core.py::test_average_weight_to_set
+PASSED tests/test_core.py::test_penalty
+PASSED tests/test_core.py::test_consensus_median
+PASSED tests/test_frozen.py::test_engine_mode_is_frozen
+PASSED tests/test_frozen.py::test_default_params_are_frozen
+PASSED tests/test_frozen.py::test_synthetic_calibration_is_frozen
+PASSED tests/test_frozen.py::test_window_calibrations_are_frozen
+PASSED tests/test_frozen.py::test_regression_runs_are_frozen
+PASSED tests/test_frozen_v2.py::test_profiles_are_frozen
+PASSED tests/test_frozen_v2.py::test_profile_calibrations_are_frozen
+PASSED tests/test_frozen_v2.py::test_v2_regression_runs_are_frozen
+PASSED tests/test_graph_spec.py::test_audit_counterexample_greedy_is_not_maximum
+PASSED tests/test_graph_spec.py::test_exact_matches_brute_force_on_random_graphs
+PASSED tests/test_graph_spec.py::test_exact_matches_brute_force_exhaustively_on_five_nodes
+PASSED tests/test_graph_spec.py::test_named_graphs
+PASSED tests/test_graph_spec.py::test_tie_break_is_lexicographically_smallest
+PASSED tests/test_graph_spec.py::test_threshold_equality_is_a_conflict_and_no_self_conflict
+PASSED tests/test_graph_spec.py::test_greedy_variants_agree_and_stay_approximations
+PASSED tests/test_graph_spec.py::test_weight_invariants_hold_every_round_in_both_engines
+PASSED tests/test_graph_spec.py::test_invariant_checker_rejects_bad_weights
+PASSED tests/test_graph_spec.py::test_selected_consensus_set_is_independent_in_current_graph
+PASSED tests/test_leakage.py::test_synthetic_calibration_ignores_attack_and_volatility_settings
+PASSED tests/test_leakage.py::test_calibration_seed_is_outside_every_evaluation_seed_range
+PASSED tests/test_leakage.py::test_iot_calibration_reads_only_the_training_window
+PASSED tests/test_metrics_contract.py::test_detection_in_first_attacked_round_is_one
+PASSED tests/test_metrics_contract.py::test_never_detected_is_censored_not_a_delay
+PASSED tests/test_metrics_contract.py::test_detection_on_last_round_and_flags_before_start_ignored
+PASSED tests/test_metrics_contract.py::test_detection_summary_separates_rate_and_conditional_delay
+PASSED tests/test_metrics_contract.py::test_fpr_definitions_and_denominators
+PASSED tests/test_metrics_contract.py::test_absent_node_rounds_leave_the_denominator
+PASSED tests/test_metrics_contract.py::test_empty_honest_set_and_one_false_flag
+PASSED tests/test_metrics_contract.py::test_node_recovery_against_own_reference
+PASSED tests/test_metrics_contract.py::test_node_recovery_hold_and_event_ending_on_last_round
+PASSED tests/test_metrics_contract.py::test_kaplan_meier_and_restricted_mean
+PASSED tests/test_metrics_contract.py::test_paired_difference_uses_matched_seeds
+PASSED tests/test_mis.py::test_path_graph
+PASSED tests/test_mis.py::test_complete_bipartite
+PASSED tests/test_mis.py::test_no_conflicts_and_complete_graph
+PASSED tests/test_mis.py::test_is_independent_set
+PASSED tests/test_mis.py::test_random_graphs_against_exact
+PASSED tests/test_phase2_equality.py::test_e1_through_labelled_path_matches_phase2_rows
+PASSED tests/test_phase3_switches.py::test_gamma_variance_mode_scales_std_by_sqrt_gamma
+PASSED tests/test_phase3_switches.py::test_gamma_variance_mode_does_not_scale_attackers
+PASSED tests/test_phase3_switches.py::test_trust_reference_set
+PASSED tests/test_phase3_switches.py::test_trust_reference_all_changes_only_trust
+PASSED tests/test_phase3_switches.py::test_K_by_method_is_used_and_kept_by_calibration
+PASSED tests/test_phase3_switches.py::test_fpr_rate_hand_example
+PASSED tests/test_phase3_switches.py::test_stake_lost_hand_example
+PASSED tests/test_phase3_switches.py::test_remove_slashed_survives_an_empty_network
+PASSED tests/test_phase4_engine.py::test_fast_and_reference_weights_identical_on_50_inputs
+PASSED tests/test_phase4_engine.py::test_fast_and_reference_mis_identical_on_50_inputs
+PASSED tests/test_phase4_engine.py::test_fast_and_reference_trust_averages_identical_on_50_inputs
+PASSED tests/test_phase4_engine.py::test_run_engine_matches_reference_simulation_seeds_0_to_4[aewma]
+PASSED tests/test_phase4_engine.py::test_run_engine_matches_reference_simulation_seeds_0_to_4[static]
+PASSED tests/test_phase4_engine.py::test_run_engine_matches_with_remove_slashed
+PASSED tests/test_phase4_engine.py::test_carry_forward_three_rounds_then_absent
+PASSED tests/test_phase4_engine.py::test_carry_forward_node_missing_from_start_is_absent
+PASSED tests/test_phase4_engine.py::test_absent_node_is_frozen_and_never_flagged[aewma]
+PASSED tests/test_phase4_engine.py::test_absent_node_is_frozen_and_never_flagged[static]
+PASSED tests/test_phase4_engine.py::test_absent_pairs_keep_their_weights
+PASSED tests/test_phase4_engine.py::test_static_mean_counts_only_shared_rounds
+PASSED tests/test_regression.py::test_calibrated_K
+PASSED tests/test_regression.py::test_static_ttd_seed_42
+PASSED tests/test_regression.py::test_aewma_ttd_seed_42
+PASSED tests/test_regression.py::test_aewma_attacker_17_trust_at_round_100
+PASSED tests/test_simulation.py::test_volatility_schedule
+PASSED tests/test_simulation.py::test_same_seed_identical_different_seed_differs
+PASSED tests/test_simulation.py::test_methods_see_identical_reports
+PASSED tests/test_simulation.py::test_calibration_mu
+PASSED tests/test_simulation.py::test_calibration_does_not_change_input
+PASSED tests/test_simulation.py::test_calm_run_flags_no_honest_node[aewma]
+PASSED tests/test_simulation.py::test_calm_run_flags_no_honest_node[static]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[42-aewma]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[42-static]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[43-aewma]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[43-static]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[44-aewma]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[44-static]
+PASSED tests/test_theorem2_counterexample.py::test_theorem2_bound_fails_below_the_detection_floor
+PASSED tests/test_theorem2_counterexample.py::test_theorem2_bound_holds_above_the_floor
+PASSED tests/test_theory_checks.py::test_eq14_unrolled_expansion_equals_recursion
+PASSED tests/test_theory_checks.py::test_half_life_formula_matches_decay_trace
+PASSED tests/test_theory_checks.py::test_eq3_literal_eq2_change_does_not_shrink_with_history
+PASSED tests/test_theory_checks.py::test_theorem1_constant_alpha_converges_but_adaptive_mixture_does_not
+PASSED tests/test_theory_checks.py::test_eq5_variance_reading_multiplies_variance
+PASSED tests/test_theory_checks.py::test_property1_bound_uses_alpha_of_the_switch_round
+PASSED tests/test_theory_checks.py::test_complexity_state_is_one_float_per_ordered_pair
+PASSED tests/test_trust_spec.py::test_literal_eq1_member_uses_denominator_c
+PASSED tests/test_trust_spec.py::test_literal_singleton_and_empty_consensus_sets
+PASSED tests/test_trust_spec.py::test_literal_all_node_set_and_fast_reference_agree
+PASSED tests/test_trust_spec.py::test_large_weights_underflow_to_zero_trust_without_nan
+PASSED tests/test_trust_spec.py::test_engine_rejects_nonpositive_K
+PASSED tests/test_trust_spec.py::test_profiles_are_explicit_and_v1_defaults_unchanged
+PASSED tests/test_trust_spec.py::test_table3_values_in_every_profile
+PASSED tests/test_trust_spec.py::test_literal_static_uses_raw_sums_in_graph_and_trust
+PASSED tests/test_trust_spec.py::test_profile_runs_share_identical_exogenous_reports
+PASSED tests/test_trust_spec.py::test_attack_boundary_is_round_100
+PASSED tests/test_trust_spec.py::test_fast_and_reference_engines_agree_on_literal_profile
+PASSED tests/test_v2_runner.py::test_clean_and_resumed_runs_are_identical
+PASSED tests/test_v2_runner.py::test_rows_from_another_configuration_are_refused
+PASSED tests/test_v2_runner.py::test_duplicate_rows_are_refused
+PASSED tests/test_v2_runner.py::test_every_row_records_profile_and_hash
+PASSED tests/test_verdicts.py::test_describe_interval
+PASSED tests/test_verdicts.py::test_matches_when_paper_inside_interval
+PASSED tests/test_verdicts.py::test_same_direction
+PASSED tests/test_verdicts.py::test_contradicts
+PASSED tests/test_verdicts.py::test_no_clear_difference
+PASSED tests/test_verdicts.py::test_range_and_below_specs
+PASSED tests/test_verdicts.py::test_sign_verdict
+PASSED tests/test_verdicts_v2.py::test_numeric_verdicts
+PASSED tests/test_verdicts_v2.py::test_direction_and_trend_verdicts_use_paired_intervals
+PASSED tests/test_verdicts_v2.py::test_improvement_uses_only_matched_observations
+PASSED tests/test_verdicts_v2.py::test_n10_has_no_paper_fpr_target_and_n20_carries_it
+PASSED tests/test_verdicts_v2.py::test_claim_keys_carry_profile_and_estimand
+PASSED tests/test_verdicts_v2.py::test_censored_attacker_is_not_a_detection_delay
+PASSED tests/test_verdicts_v2.py::test_pooled_delay_parser
+PASSED tests/test_verdicts_v2.py::test_v1_summarizer_places_e5_fpr_targets_at_n20
+345 passed in 73.20s (0:01:13)
+real 75.13
+user 69.49
+sys 1.01
+exit code: 0

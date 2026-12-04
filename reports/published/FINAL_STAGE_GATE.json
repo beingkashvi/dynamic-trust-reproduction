@@ -1,0 +1,18 @@
+{
+ "purpose": "Versioned authorization record for the final reproduction-package stage, read by final_published/release_gate.py. It authorizes no simulation: experiments/published/runner.py and release_check.py keep refusing every stage named here.",
+ "gate_version": 1,
+ "final_stages": ["phase8"],
+ "phase6_closing_commit": "5b75b49df0132fe384061438257c2c3eb3b697bf",
+ "phase6_closing_files": ["reports/published/PHASE6_FINAL_CLOSURE.md", "PHASE6_FINAL_INDEPENDENT_APPROVAL.md", "reports/published/PHASE6_CLOSURE_RECORD.md", "reports/published/THEOREM_VERDICT_MATRIX.csv"],
+ "phase6_approval": "PHASE6_FINAL_INDEPENDENT_APPROVAL.md",
+ "phase6_approval_sha256": "dbba8befc0e4fb8d40af25f88a355b3aad28f3ee0a824c16f4978a2b536788eb",
+ "phase6_matrix": "reports/published/THEOREM_VERDICT_MATRIX.csv",
+ "phase6_matrix_sha256": "2a4ec6d563f23239cbef17b0c9042275d3595ba48872a1c7f6bbef43fb09f43b",
+ "phase7_scope_record": "reports/published/PHASE7_SCOPE_EXCLUSION.md",
+ "phase7_scope_marker": "**Phase 7 is OUT OF SCOPE**",
+ "archives": [
+  {"phase": "phase3", "path": "/Users/kashvi/Desktop/dtd_snapshots/phase3_journal_R2_20261105/journal_R2.tar", "sha256": "812064c9f5f93e552a31e4beff158d3fd74460938fbf30577e78a56d4b04fb07"},
+  {"phase": "phase4", "path": "/Users/kashvi/Desktop/dtd_snapshots/phase4_journal_R2_phase4_20261105/journal_R2_phase4.tar", "sha256": "2bb8ba18c18355058a8aa64df486dcaddd969a725a5459643c2233ffc19ed508"},
+  {"phase": "phase5", "path": "/Users/kashvi/Desktop/dtd_snapshots/phase5_journal_R2_phase5_20261105/journal_R2_phase5.tar", "sha256": "0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe"}
+ ]
+}

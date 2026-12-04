@@ -1,0 +1,17 @@
+dtd_aewma_norm window A target 0.8 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_aewma_norm__A__t0.8.csv
+  progress 60 of 151 skipped 0 elapsed s 55.2
+  progress 120 of 151 skipped 0 elapsed s 100.4
+dtd_aewma_norm A 0.8 finished in 125.4 s
+dtd_aewma_norm window A target 0.85 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_aewma_norm__A__t0.85.csv
+  progress 60 of 151 skipped 0 elapsed s 50.2
+  progress 120 of 151 skipped 0 elapsed s 97.9
+dtd_aewma_norm A 0.85 finished in 123.0 s
+dtd_aewma_norm window A target 0.95 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_aewma_norm__A__t0.95.csv
+  progress 60 of 151 skipped 0 elapsed s 55.4
+  progress 120 of 151 skipped 0 elapsed s 105.9
+dtd_aewma_norm A 0.95 finished in 130.6 s
+dtd_aewma_norm window A target 0.97 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_aewma_norm__A__t0.97.csv
+  progress 60 of 151 skipped 0 elapsed s 50.4
+  progress 120 of 151 skipped 0 elapsed s 135.4
+dtd_aewma_norm A 0.97 finished in 174.8 s
+run_benchmark total time (s): 553.8

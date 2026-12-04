@@ -1,0 +1,13 @@
+R2-1 cross-check on the F2 code
+  missing last seed: exit code 0 | table written: True
+  record of seed 90001 copied over seed 90002: exit code 0
+  wrong source and PDF hash: exit code 0
+  extra unintended seed file: exit code 0
+R2-2 cross-check on the F2 code
+  dormant (6 counted) vs none (8 counted) with identical reports: accepted, pairs = 3
+R2-3 cross-check on the F2 code
+  summarize.py in runner.SOURCE_FILES: False
+Approval gate edge cases on the F2 code
+   {"approved_stages": []} -> refused
+   {"approved_stages": {"phase3": false}} -> ALLOWED
+   {"approved_stages": "not phase3 yet"} -> ALLOWED

@@ -1,0 +1,7 @@
+R2b-1 on the F2b code
+  PDF missing: official summary exit code 0 | official tables written: True
+R2b-2 on the F2b code
+  CSV edited, rerun exit code 0
+  CSV deleted, rerun exit code 0
+R2b-3 on the F2b code
+  file replaced after validation: paired FPR table changed: True

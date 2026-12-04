@@ -1,0 +1,76 @@
+diff --git a/tests/published/test_phase6_theory.py b/tests/published/test_phase6_theory.py
+index 53682ed..c591e42 100644
+--- a/tests/published/test_phase6_theory.py
++++ b/tests/published/test_phase6_theory.py
+@@ -218,6 +218,51 @@ def test_cumulative_ttd_is_strict_at_integer_crossings():
+     assert model.cumulative_ttd(0.0, 1.0, 1.5) == 2
+ 
+ 
++def exact_cumulative_reference(start, delta, target):
++    k = 0
++    while Fraction(start) + k * Fraction(delta) <= Fraction(target):
++        k = k + 1
++    return k
++
++
++def test_cumulative_ttd_r6c_float_division_case():
++    assert (3.96 - 0.06) / 0.39 == 10.0
++    assert (Fraction(3.96) - Fraction(0.06)) / Fraction(0.39) < 10
++    assert model.cumulative_ttd(0.06, 0.39, 3.96) == 10
++    assert exact_cumulative_reference(0.06, 0.39, 3.96) == 10
++
++
++def test_cumulative_ttd_exact_equality_and_neighbours():
++    assert model.cumulative_ttd(0.5, 0.25, 1.0) == 3
++    assert model.cumulative_ttd(0.5, 0.25, math.nextafter(1.0, 0.0)) == 2
++    assert model.cumulative_ttd(0.5, 0.25, math.nextafter(1.0, 2.0)) == 3
++    assert model.cumulative_ttd(0.5, 0.25, 0.5) == 1
++    for target in [math.nextafter(3.96, 0.0), 3.96, math.nextafter(3.96, 4.0)]:
++        assert model.cumulative_ttd(0.06, 0.39, target) == exact_cumulative_reference(0.06, 0.39, target)
++
++
++def test_cumulative_ttd_matches_exact_reference_on_decimal_grid():
++    naive_differs = 0
++    for i in range(0, 30):
++        for j in range(1, 60):
++            for k in range(1, 15):
++                start = i / 100.0
++                delta = j / 100.0
++                target = start + k * delta
++                assert model.cumulative_ttd(start, delta, target) == exact_cumulative_reference(start, delta, target)
++                if math.floor((target - start) / delta) + 1 != exact_cumulative_reference(start, delta, target):
++                    naive_differs = naive_differs + 1
++    assert naive_differs > 0
++
++
++def test_cumulative_ttd_rejects_inputs_outside_its_domain():
++    for delta in [0.0, -1.0]:
++        with pytest.raises(ValueError):
++            model.cumulative_ttd(0.0, delta, 1.0)
++    with pytest.raises(ValueError):
++        model.cumulative_ttd(2.0, 1.0, 1.0)
++
++
+ def test_recovery_bound_is_safe_at_exact_equality():
+     bound = model.eq18_bound(1.0, 0.125, 0.5, 1.0, 0.5)
+     assert bound == 2
+diff --git a/theory_published/model.py b/theory_published/model.py
+index 742f9be..b329f9f 100644
+--- a/theory_published/model.py
++++ b/theory_published/model.py
+@@ -248,7 +248,14 @@ def floor_formula_float(delta_prime, start, alpha_min, target):
+ 
+ 
+ def cumulative_ttd(start, delta, target):
+-    return math.floor((target - start) / delta) + 1
++    origin = Fraction(start)
++    step = Fraction(delta)
++    goal = Fraction(target)
++    if step <= 0:
++        raise ValueError("delta must be positive")
++    if origin > goal:
++        raise ValueError("start already exceeds target")
++    return int((goal - origin) // step) + 1
+ 
+ 
+ def eq18_raw(K, epsilon, S_pre, E0, alpha_base):

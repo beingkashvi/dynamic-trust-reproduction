@@ -1,0 +1,28 @@
+=== R6b-1: Proposition C2, exact rationals, w* scaled to 1 ===
+round 1: w/w* = 1 (equal to w*), S = tau^1
+round 2: w/w* = 3/2 (above w*), S = tau^3/2
+round 3: w/w* = 7/4 (above w*), S = tau^7/4
+equality d'=2w*: old ceiling bound=1, corrected bound=2, actual=2
+just above d'=(2+1/1000)w*: old ceiling bound=1, corrected bound=1, actual=1
+just below d'=(2-1/1000)w*: old ceiling bound=2, corrected bound=2, actual=2
+ordinary d'=3, w*=1.09, alpha_min=1/10: old ceiling bound=5, corrected bound=5, actual=5
+=== R6b-1: same equality case in IEEE floats at Table 3 K and tau ===
+w*: 1.0903859709302444
+w1 == w*: True
+S1: 0.4
+S1 < tau: False
+S2: 0.2529822128134704
+tau^(3/2): 0.2529822128134704
+S2 < tau: True
+=== R6b-1: sweep of exact integer crossings ===
+cases: 11856
+cases not matching old=m, actual=m+1: 0
+cases where exact corrected bound != actual: 0
+cases where naive float floor(x)+1 != actual: 2606
+=== R6b-2: conditional Theorem 1, exact rationals ===
+finite sum, all E[alpha_s] in (0,1): sum=0.644434, product=0.500250
+  w0=mu: E[w_t]-mu = 0 at t=2000 (0 at every t, convergence without divergence)
+  w0=5: E[w_t]-mu = 1.500750, limit 3/2 (no convergence, divergence necessary)
+divergent sum: sum=7.178868, product=1/2001, w0=5 error=0.001499 (tends to 0)
+E[alpha_1]=1, rest summable: sum=1.394434, product=0, w0=5 error=0 (zero from round 1 with a finite sum)
+table setting: alpha_t <= alpha_base = 4/5, so every factor is at least 1/5 and E[alpha_s]=1 is impossible

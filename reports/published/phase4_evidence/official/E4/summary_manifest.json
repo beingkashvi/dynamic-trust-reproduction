@@ -1,0 +1,53 @@
+{
+ "analysis_files": {
+  "dtd/journal_metrics.py": "88cfc575482e00118b8244457393021f9f77b0c5a8b7d4a535b5fe591e2bf38b",
+  "dtd/metrics.py": "0673092eaca1c5264cc0f1ea1aea9c713f488966e339152b78a281ed4ae7eec5",
+  "experiments/published/comparisons.py": "6421cdc5301dec91479ed5d212fac06ef12244e60bcdf2bb1bfb3f11771ae60f",
+  "experiments/published/summarize.py": "50de8f958b72372183a9f4a4649ac24d20e51bab4bc2ca460d695aef005bbd51",
+  "experiments/published/validate_results.py": "babe47343cf15313f64e3b2c4dd50b43fc713a5cd0b8b52da013fedd12f0f48a"
+ },
+ "analysis_hash": "ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254",
+ "analysis_metadata": null,
+ "analysis_version": "A1",
+ "cells": 450,
+ "changes_from_baseline": [],
+ "experiment": "E4",
+ "generation_context": {
+  "git": {
+   "commit": "1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450",
+   "dirty": false
+  },
+  "numpy": "2.5.4",
+  "python": "3.13.5"
+ },
+ "input_digest": "e97f88e6f3948c23e2570abbf3ac15a6b00b1bdefa493c5c73f7229965f21bd5",
+ "input_records": 22500,
+ "notes": [
+  "baseline_graph_degenerate is a conservative sentinel (any complete graph or singleton consensus set before the first perturbation), not proof of unsound consensus",
+  "secondary scoring windows are within-run sensitivities on the same report streams, not additional Monte Carlo runs",
+  "EXPERIMENT_REGISTRY.json keeps journal_source_hash 76b3a002a428a960... from freeze F2; the authorized raw source hash from freeze F2b is 563027245b710312... (one approval-gate fix in runner.py, decision J2-14); the difference is not data corruption"
+ ],
+ "pdf_file_verified": true,
+ "pdf_sha256": "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de",
+ "raw_source_hash": "563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839",
+ "registry_sha256": "0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c",
+ "registry_version": 2,
+ "registry_yaml_sha256": "2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc",
+ "relation_to_frozen_baseline": "frozen_baseline",
+ "run_id": "journal_R2_phase4",
+ "status": "OFFICIAL \u2014 VALIDATED COMPLETE",
+ "tables": {
+  "E4_cells.csv": "648ab5e25e68ab017baaf8466515327335f016093ceaa2cf391fe9d1ac2b8df9",
+  "E4_graph_degeneracy.csv": "502de757de32fa3c269bcc1f67e339aa8d31a607ea2512c3e28b94f179a62145",
+  "E4_paired_fpr.csv": "597f036520d4f708cb717de7e725b079f47d6a45149fdd34d876bcaa332a66c7",
+  "E4_paired_ttd.csv": "12fcb4b6a354d7b4df0aa932dd922bf17354fa2c46295159221a88d9ac00288f",
+  "E4_scoring_windows.csv": "05e6794aba90b71080c65513fb137d6c08f31aa27baa7634ef42be78bc9c6600"
+ },
+ "validation": {
+  "outcome": "PASS",
+  "records_validated": 22500,
+  "registered_cells_present": 450,
+  "replay_seeds_per_cell": 100,
+  "seeds_replayed": 22500
+ }
+}

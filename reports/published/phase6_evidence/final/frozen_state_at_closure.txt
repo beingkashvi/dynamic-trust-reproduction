@@ -1,0 +1,9 @@
+HEAD b944c6a721cb0d92b9beb9a2d538fed1d30450ae
+raw_source_hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839 baseline-equal True
+analysis_hash ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254 baseline-equal True
+registry_sha256 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c baseline-equal True
+registry_yaml_sha256 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc baseline-equal True
+registry code expands to frozen JSON True
+pdf True SHA-256 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+approved_stages ['phase6']
+diff of frozen paths since Phase 6 authorization 2181fe4 (empty = none): ''

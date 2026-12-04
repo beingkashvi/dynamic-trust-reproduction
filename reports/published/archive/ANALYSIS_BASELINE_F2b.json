@@ -1,0 +1,29 @@
+{
+ "analysis_files": [
+  "dtd/journal_metrics.py",
+  "dtd/metrics.py",
+  "experiments/published/comparisons.py",
+  "experiments/published/summarize.py",
+  "experiments/published/validate_results.py"
+ ],
+ "analysis_hash": "ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e",
+ "pdf_sha256": "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de",
+ "purpose": "Frozen identity of the simulation code, analysis code and registry for official summaries (freeze F2b). Any difference requires explicit versioned analysis metadata.",
+ "raw_source_files": [
+  "dtd/core.py",
+  "dtd/mis.py",
+  "dtd/metrics.py",
+  "dtd/journal_config.py",
+  "dtd/journal_reports.py",
+  "dtd/journal_calibration.py",
+  "dtd/journal_engine.py",
+  "dtd/journal_metrics.py",
+  "experiments/published/registry.py",
+  "experiments/published/records.py",
+  "experiments/published/runner.py"
+ ],
+ "raw_source_hash": "563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839",
+ "registry_sha256": "0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c",
+ "registry_version": 2,
+ "registry_yaml_sha256": "2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc"
+}

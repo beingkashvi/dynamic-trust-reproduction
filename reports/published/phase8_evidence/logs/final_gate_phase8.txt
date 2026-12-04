@@ -1,0 +1,22 @@
+PASS gate record has the expected version | 1
+PASS stage is a registered final stage | phase8
+PASS APPROVALS.json approves exactly this stage | ['phase8']
+PASS every registered simulation stays refused by the runner | 7 refused, allowed []
+PASS simulation release check refuses this stage | ['stage is registered', 'APPROVALS.json is valid', 'stage is approved']
+PASS work is committed (clean tree) | commit 57215dd38350d6ad420d12c875327c2ffe0887c2, dirty False
+PASS Phase 6 closing commit is in history | 5b75b49df0132fe384061438257c2c3eb3b697bf
+PASS Phase 6 closing files exist at the closing commit | missing []
+PASS Phase 6 final approval is the recorded PASS document | hash True, PASS True
+PASS theorem verdict matrix is the closed version | True
+PASS Phase 7 is recorded as OUT OF SCOPE at HEAD | True
+PASS phase3 raw archive matches its recorded hash | 812064c9f5f93e552a31e4beff158d3fd74460938fbf30577e78a56d4b04fb07
+PASS phase4 raw archive matches its recorded hash | 2bb8ba18c18355058a8aa64df486dcaddd969a725a5459643c2233ffc19ed508
+PASS phase5 raw archive matches its recorded hash | 0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe
+PASS raw_source_hash equals the frozen baseline | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS analysis_hash equals the frozen baseline | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS registry_sha256 equals the frozen baseline | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS registry_yaml_sha256 equals the frozen baseline | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS registry code expands to the frozen JSON | True
+PASS published PDF bytes match the pinned hash | SHA-256 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+READY: every final-stage check passed for phase8
+exit 0

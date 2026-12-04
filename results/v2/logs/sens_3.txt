@@ -1,0 +1,63 @@
+sensitivity/delta_1.0 e1 : 150 runs, 0 already done
+sensitivity/delta_1.0 e1 finished: 150 new runs in 5.9 s
+sensitivity/delta_1.0 e2 : 300 runs, 0 already done
+sensitivity/delta_1.0 e2 finished: 300 new runs in 11.2 s
+sensitivity/delta_1.0 e3 : 90 runs, 0 already done
+sensitivity/delta_1.0 e3 finished: 90 new runs in 5.1 s
+sensitivity/noise_0.01 e1 : 150 runs, 0 already done
+sensitivity/noise_0.01 e1 finished: 150 new runs in 5.1 s
+sensitivity/noise_0.01 e2 : 300 runs, 0 already done
+sensitivity/noise_0.01 e2 finished: 300 new runs in 10.6 s
+sensitivity/noise_0.01 e3 : 90 runs, 0 already done
+sensitivity/noise_0.01 e3 finished: 90 new runs in 5.3 s
+sensitivity/noise_0.05 e1 : 150 runs, 0 already done
+sensitivity/noise_0.05 e1 finished: 150 new runs in 5.1 s
+sensitivity/noise_0.05 e2 : 300 runs, 0 already done
+sensitivity/noise_0.05 e2 finished: 300 new runs in 10.5 s
+sensitivity/noise_0.05 e3 : 90 runs, 0 already done
+sensitivity/noise_0.05 e3 finished: 90 new runs in 5.2 s
+sensitivity/heterogeneous_noise e1 : 150 runs, 0 already done
+sensitivity/heterogeneous_noise e1 finished: 150 new runs in 5.2 s
+sensitivity/heterogeneous_noise e2 : 300 runs, 0 already done
+sensitivity/heterogeneous_noise e2 finished: 300 new runs in 11.6 s
+sensitivity/heterogeneous_noise e3 : 90 runs, 0 already done
+sensitivity/heterogeneous_noise e3 finished: 90 new runs in 6.0 s
+sensitivity/remove_slashed e1 : 150 runs, 0 already done
+sensitivity/remove_slashed e1 finished: 150 new runs in 5.0 s
+sensitivity/remove_slashed e2 : 300 runs, 0 already done
+sensitivity/remove_slashed e2 finished: 300 new runs in 9.9 s
+sensitivity/remove_slashed e3 : 90 runs, 0 already done
+sensitivity/remove_slashed e3 finished: 90 new runs in 4.5 s
+sensitivity/lambda_half e1 : 150 runs, 0 already done
+sensitivity/lambda_half e1 finished: 150 new runs in 5.3 s
+sensitivity/lambda_half e2 : 300 runs, 0 already done
+sensitivity/lambda_half e2 finished: 300 new runs in 12.4 s
+sensitivity/lambda_half e3 : 90 runs, 0 already done
+sensitivity/lambda_half e3 finished: 90 new runs in 5.5 s
+sensitivity/lambda_double e1 : 150 runs, 0 already done
+sensitivity/lambda_double e1 finished: 150 new runs in 5.1 s
+sensitivity/lambda_double e2 : 300 runs, 0 already done
+sensitivity/lambda_double e2 finished: 300 new runs in 9.9 s
+sensitivity/lambda_double e3 : 90 runs, 0 already done
+sensitivity/lambda_double e3 finished: 90 new runs in 5.2 s
+wrote /Users/kashvi/Desktop/dtd/results/v2/sensitivity_influence.csv
+  base | same direction | no clear difference | holds | flips: 
+  mis_greedy | same direction | no clear difference | holds | flips: 
+  average_self_excluded | same direction | no clear difference | holds | flips: 
+  gamma_std | same direction | opposite direction | holds | flips: claim2_lower_fpr_at_5x
+  sigma_normalized | same direction | no clear difference | does not hold | flips: claim3_recovery
+  theta_x2 | same direction | no clear difference | holds | flips: 
+  theta_x5 | same direction | no clear difference | holds | flips: 
+  theta_x10 | same direction | no clear difference | holds | flips: 
+  target_0.8 | same direction | opposite direction | holds | flips: claim2_lower_fpr_at_5x
+  target_0.95 | same direction | no clear difference | holds | flips: 
+  delta_0.1 | no clear difference | no clear difference | holds | flips: claim1_faster_detection
+  delta_0.3 | same direction | no clear difference | holds | flips: 
+  delta_1.0 | same direction | no clear difference | holds | flips: 
+  noise_0.01 | same direction | no clear difference | holds | flips: 
+  noise_0.05 | same direction | no clear difference | holds | flips: 
+  heterogeneous_noise | same direction | opposite direction | holds | flips: claim2_lower_fpr_at_5x
+  remove_slashed | same direction | no clear difference | holds | flips: 
+  lambda_half | same direction | no clear difference | holds | flips: 
+  lambda_double | same direction | no clear difference | holds | flips: 
+sensitivity total time (s): 150.0

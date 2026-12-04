@@ -1,0 +1,77 @@
+README.md
+   referenced by code, data or config: ['results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['BASELINE_SUMMARY.md', 'DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PHASE0_INDEPENDENT_REVIEW.md', 'PHASE5.md', 'PUBLISHED_PAPER_REPRODUCTION_PLAN.md', 'narrative.md']
+   relative links inside the file: 13
+narrative.md
+   referenced by code, data or config: ['audit/paper_coverage.csv', 'results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['BASELINE_SUMMARY.md', 'DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_COVERAGE.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PAPER_VS_OURS_METHODS.md', 'PHASE1.md', 'PHASE1_REPORT.md', 'PHASE2.md', 'PHASE2_REPORT.md', 'PHASE3.md', 'PHASE3_REPORT.md', 'PHASE4.md', 'PHASE4_REPORT.md', 'PHASE5.md', 'PHASE6_REPORT.md', 'PUBLISHED_PAPER_REPRODUCTION_PLAN.md', 'README.md']
+   relative links inside the file: 0
+PHASE1.md
+   referenced by code, data or config: []
+   referenced by documents: ['PHASE1_REPORT.md']
+   relative links inside the file: 0
+PHASE1_REPORT.md
+   referenced by code, data or config: []
+   referenced by documents: ['DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PHASE1.md', 'PHASE2.md', 'README.md', 'narrative.md']
+   relative links inside the file: 2
+PHASE2.md
+   referenced by code, data or config: []
+   referenced by documents: ['PHASE2_REPORT.md', 'PHASE3_REPORT.md', 'narrative.md']
+   relative links inside the file: 0
+PHASE2_REPORT.md
+   referenced by code, data or config: ['results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['PHASE2.md', 'PHASE3.md', 'README.md', 'narrative.md']
+   relative links inside the file: 9
+PHASE3.md
+   referenced by code, data or config: []
+   referenced by documents: ['PHASE3_REPORT.md', 'narrative.md']
+   relative links inside the file: 0
+PHASE3_REPORT.md
+   referenced by code, data or config: []
+   referenced by documents: ['PHASE3.md', 'PHASE4.md', 'README.md', 'narrative.md']
+   relative links inside the file: 4
+PHASE4.md
+   referenced by code, data or config: []
+   referenced by documents: ['narrative.md']
+   relative links inside the file: 0
+PHASE4_REPORT.md
+   referenced by code, data or config: ['audit/paper_coverage.csv']
+   referenced by documents: ['DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_COVERAGE.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PHASE4.md', 'PHASE5.md', 'README.md', 'narrative.md']
+   relative links inside the file: 7
+PHASE5.md
+   referenced by code, data or config: []
+   referenced by documents: ['narrative.md']
+   relative links inside the file: 0
+PHASE6_REPORT.md
+   referenced by code, data or config: ['results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['BASELINE_SUMMARY.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'README.md', 'REPRODUCIBILITY.md', 'narrative.md']
+   relative links inside the file: 0
+BASELINE_SUMMARY.md
+   referenced by code, data or config: ['audit/paper_coverage.csv', 'results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_COVERAGE.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PHASE5.md', 'PHASE6_REPORT.md', 'README.md', 'narrative.md']
+   relative links inside the file: 9
+PAPER_IMPLEMENTATION_REPORT.md
+   referenced by code, data or config: []
+   referenced by documents: ['PUBLISHED_PAPER_REPRODUCTION_PLAN.md']
+   relative links inside the file: 11
+PAPER_COVERAGE.md
+   referenced by code, data or config: ['audit/coverage_table.py', 'results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['BASELINE_SUMMARY.md', 'DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PHASE6_REPORT.md', 'README.md', 'REPRODUCIBILITY.md', 'narrative.md']
+   relative links inside the file: 0
+PAPER_VS_OURS_METHODS.md
+   referenced by code, data or config: ['results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PHASE6_REPORT.md', 'README.md', 'narrative.md']
+   relative links inside the file: 0
+THEORY_VALIDATION.md
+   referenced by code, data or config: ['audit/coverage_table.py', 'audit/paper_coverage.csv', 'results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['BASELINE_SUMMARY.md', 'DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_COVERAGE.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'PAPER_VS_OURS_METHODS.md', 'PHASE6_REPORT.md', 'PUBLISHED_PAPER_REPRODUCTION_PLAN.md', 'README.md', 'narrative.md']
+   relative links inside the file: 0
+REPRODUCIBILITY.md
+   referenced by code, data or config: ['results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['DTD_FULL_IMPLEMENTATION_CHECKLIST.md', 'PAPER_IMPLEMENTATION_REPORT.md', 'README.md']
+   relative links inside the file: 0
+DTD_FULL_IMPLEMENTATION_CHECKLIST.md
+   referenced by code, data or config: ['results/audit/AUDIT_MANIFEST.json']
+   referenced by documents: ['PHASE6_REPORT.md', 'narrative.md']
+   relative links inside the file: 0
+files that could move without breaking any reference: []

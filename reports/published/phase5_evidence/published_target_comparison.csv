@@ -1,0 +1,42 @@
+claim,setting,reading,paper,ours_mean,ours_sd,ours_ci_low,ours_ci_high,n
+E5 TtD,"N=10,|A|=2 (A-19)",AEWMA raw β,1.0 ± 0.0,1.0,0.0,1.0,1.0,50
+E5 TtD,"N=10,|A|=2 (A-19)",AEWMA normalized β,1.0 ± 0.0,14.65,0.3813242232868325,14.541628854817528,14.758371145182473,50
+E5 FPR at 5x,"N=10,|A|=2,gamma=std",AEWMA raw β,< 0.15%,66.0,47.85181206984065,52.400665479978365,79.59933452002163,50
+E5 FPR at 5x,"N=10,|A|=2,gamma=std",AEWMA normalized β,< 0.15%,64.0,48.487322138506116,50.22005551682776,77.77994448317224,50
+E5 FPR at 5x,"N=10,|A|=2,gamma=std",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=10,|A|=2,gamma=variance",AEWMA raw β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=10,|A|=2,gamma=variance",AEWMA normalized β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=10,|A|=2,gamma=variance",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 TtD,"N=20,|A|=3 (A-19)",AEWMA raw β,1.8 ± 0.4,1.0,0.0,1.0,1.0,50
+E5 TtD,"N=20,|A|=3 (A-19)",AEWMA normalized β,1.8 ± 0.4,12.033333333333335,0.10101525445522125,12.00462511566006,12.06204155100661,50
+E5 FPR at 5x,"N=20,|A|=3,gamma=std",AEWMA raw β,< 0.15%,2.0,14.142135623730951,-2.01915047425857,6.01915047425857,50
+E5 FPR at 5x,"N=20,|A|=3,gamma=std",AEWMA normalized β,< 0.15%,76.0,43.14191105869,63.73920453704357,88.26079546295642,50
+E5 FPR at 5x,"N=20,|A|=3,gamma=std",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=20,|A|=3,gamma=variance",AEWMA raw β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=20,|A|=3,gamma=variance",AEWMA normalized β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=20,|A|=3,gamma=variance",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 TtD,"N=50,|A|=8 (A-19)",AEWMA raw β,1.7 ± 0.5,1.0,0.0,1.0,1.0,50
+E5 TtD,"N=50,|A|=8 (A-19)",AEWMA normalized β,1.7 ± 0.5,12.0,0.0,12.0,12.0,50
+E5 FPR at 5x,"N=50,|A|=8,gamma=std",AEWMA raw β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=50,|A|=8,gamma=std",AEWMA normalized β,< 0.15%,96.0,19.79486637221574,90.374361222058,101.625638777942,50
+E5 FPR at 5x,"N=50,|A|=8,gamma=std",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=50,|A|=8,gamma=variance",AEWMA raw β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=50,|A|=8,gamma=variance",AEWMA normalized β,< 0.15%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=50,|A|=8,gamma=variance",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 TtD,"N=100,|A|=15 (A-19)",AEWMA raw β,1.9 ± 0.3,1.0,0.0,1.0,1.0,50
+E5 TtD,"N=100,|A|=15 (A-19)",AEWMA normalized β,1.9 ± 0.3,12.0,0.0,12.0,12.0,50
+E5 FPR at 5x,"N=100,|A|=15,gamma=std",AEWMA raw β,0.12%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=100,|A|=15,gamma=std",AEWMA normalized β,0.12%,98.0,14.142135623730951,93.98084952574143,102.01915047425857,50
+E5 FPR at 5x,"N=100,|A|=15,gamma=std",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=100,|A|=15,gamma=variance",AEWMA raw β,0.12%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=100,|A|=15,gamma=variance",AEWMA normalized β,0.12%,0.0,0.0,0.0,0.0,50
+E5 FPR at 5x,"N=100,|A|=15,gamma=variance",Static,5.4%-8.7% across N,0.0,0.0,0.0,0.0,50
+E6 TtD,"N=20,|A|=3",AEWMA raw β,1.7 ± 0.5,1.0,0.0,1.0,1.0,100
+E6 TtD,"N=20,|A|=3",AEWMA normalized β,1.7 ± 0.5,12.03,0.10694198475460788,12.00878039010136,12.051219609898638,100
+E6 TtD,"N=20,|A|=3",Static,8.4,8.036666666666667,0.13312272929516736,8.010252229055776,8.063081104277558,100
+E6 TtD,"N=20,|A|=5",AEWMA raw β,2.0,1.7760000000000002,0.21135445836486877,1.7340626900919085,1.817937309908092,100
+E6 TtD,"N=20,|A|=5",AEWMA normalized β,2.0,14.96,0.08528028654224395,14.943078540980675,14.976921459019326,100
+E6 TtD,"N=20,|A|=5",Static,not stated,8.036,0.11850925889754105,8.012485191957555,8.059514808042444,100
+E6 TtD,"N=20,|A|=7",AEWMA raw β,2.0,2.0,0.0,2.0,2.0,100
+E6 TtD,"N=20,|A|=7",AEWMA normalized β,2.0,16.0,0.0,16.0,16.0,100
+E6 TtD,"N=20,|A|=7",Static,10.7,8.03,0.08684914902076936,8.012767244628213,8.047232755371786,100

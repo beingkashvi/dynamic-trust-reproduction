@@ -1,0 +1,4 @@
+experiment,cell_id,run_label,method,beta_mode,gamma_mode,attacker_state,identity_policy,theta_policy,theta_multiplier,event_start,event_end,gamma,trials_found,baseline_graph_degenerate_runs,baseline_graph_degenerate_defined_runs,frac_rounds_complete_graph_mean,frac_rounds_singleton_mis_mean,singleton_ids_runs,node0_designated_runs,singleton_attacker_rounds_mean,attacker_in_mis_rounds_post_switch_mean,baseline_honest_ever_flagged_total,total_preflag_any_count,total_preflag_last_count
+A29,A29-1c4b9f4633,AUDIT-A29-NAMED,aewma,raw,not_applicable,active,highest,shared,3.0,,,,30,0,30,0.0,0.0,,0,0.0,0.0,0,0,0
+A29,A29-1fa9252dc5,AUDIT-EXTRA,aewma,normalized,not_applicable,active,highest,shared,3.0,,,,30,0,30,0.0,0.0,,0,0.0,0.13333333333333333,0,0,0
+A29,A29-14641afa4d,AUDIT-EXTRA,static,not_applicable,not_applicable,active,highest,shared,3.0,,,,30,30,30,0.9466666666666664,0.9466666666666664,0:30,0,0.0,0.0,0,0,0

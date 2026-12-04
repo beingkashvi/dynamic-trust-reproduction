@@ -1,0 +1,291 @@
+ablation,config,claim,experiment,paper_preprint,paper_published,ours_mean,ours_ci_low,ours_ci_high,ours_n,compared_with,compared_mean,compared_ci_low,compared_ci_high,verdict,verdict_published,note
+default,default,"TtD, static",E1,9.0,8.5,6.673,6.595,6.751,50,aewma,1.0,1.0,1.0,same direction,same direction,
+default,default,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,6.673,6.595,6.751,same direction,same direction,
+default,default,TtD improvement of AEWMA over static (%),E1,81.0,80.0,84.988,84.809,85.168,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+default,default,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+default,default,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+default,default,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+default,default,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+default,default,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,85.9,83.648,88.152,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+default,default,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,85.9,83.648,88.152,contradicts,contradicts,paper does not define when FPR is measured (D12)
+default,default,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,4.6,2.971,6.229,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+default,default,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,4.6,2.971,6.229,contradicts,contradicts,paper does not define when FPR is measured (D12)
+default,default,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+default,default,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+default,default,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,4.915,4.671,5.159,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+default,default,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,4.915,4.671,5.159,contradicts,,D12c added in Phase 3
+default,default,"Pre-crash mean honest trust, aewma",E3,0.92,,0.901,0.899,0.902,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+default,default,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+default,default,AEWMA recovery rounds after flash crash,E3,3-5,,5.2,4.699,5.701,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+default,default,Static mean honest trust at round 119,E3,0.78,,0.568,0.558,0.579,30,aewma,0.898,0.893,0.903,same direction,,paper: static stuck at about 0.78
+default,default,Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,1.0,1.0,1.0,50,beta = 0.1,1.0,1.0,1.0,no clear difference,,direction-only claim; 'better' here means faster detection at low beta
+default,default,TtD AEWMA at |A| = 3,E6,1.7,,1.0,1.0,1.0,50,static,6.673,6.595,6.751,same direction,,
+default,default,TtD AEWMA at |A| = 5,E6,2.3,,1.0,1.0,1.0,50,static,6.656,6.588,6.724,same direction,,
+default,default,TtD AEWMA at |A| = 7,E6,3.1,,1.0,1.0,1.0,50,static,6.643,6.583,6.703,same direction,,
+default,default,TtD static at |A| = 7,E6,9.2,,6.643,6.583,6.703,50,aewma,1.0,1.0,1.0,same direction,,
+default,default,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,1.0,1.0,1.0,50,|A| = 3,1.0,1.0,1.0,no clear difference,,direction-only claim; paper says fewer attackers are caught faster
+A1,gamma_variance,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A1,gamma_variance,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A1,gamma_variance,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A1,gamma_variance,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A1,gamma_variance,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A1,gamma_variance,"Pre-crash mean honest trust, aewma",E3,0.92,,0.901,0.899,0.902,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A1,gamma_variance,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A1,gamma_variance,AEWMA recovery rounds after flash crash,E3,3-5,,3.767,3.229,4.304,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 3, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A1,gamma_variance,Static mean honest trust at round 119,E3,0.78,,0.846,0.844,0.847,30,aewma,0.898,0.893,0.903,same direction,,paper: static stuck at about 0.78
+A2,sigma_normalized,"TtD, static",E1,9.0,8.5,6.673,6.595,6.751,50,aewma,4.953,4.921,4.986,same direction,same direction,
+A2,sigma_normalized,"TtD, AEWMA",E1,1.7,1.7,4.953,4.921,4.986,50,static,6.673,6.595,6.751,same direction,same direction,
+A2,sigma_normalized,TtD improvement of AEWMA over static (%),E1,81.0,80.0,25.617,24.477,26.757,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A2,sigma_normalized,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A2,sigma_normalized,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A2,sigma_normalized,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A2,sigma_normalized,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A2,sigma_normalized,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A2,sigma_normalized,"Pre-crash mean honest trust, aewma",E3,0.92,,0.899,0.897,0.901,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A2,sigma_normalized,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A2,sigma_normalized,AEWMA recovery rounds after flash crash,E3,3-5,,9.3,8.438,10.162,30,static (share of runs recovered),0.0,0.0,0.0,same direction,,"per-run mean over recovered runs; averaged-curve recovery: aewma 9, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A2,sigma_normalized,Static mean honest trust at round 119,E3,0.78,,0.568,0.558,0.579,30,aewma,0.897,0.894,0.9,same direction,,paper: static stuck at about 0.78
+A2,sigma_normalized,Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,8.953,8.921,8.986,50,beta = 0.1,1.0,1.0,1.0,same direction,,direction-only claim; 'better' here means faster detection at low beta
+A2,sigma_normalized,TtD AEWMA at |A| = 3,E6,1.7,,4.953,4.921,4.986,50,static,6.673,6.595,6.751,same direction,,
+A2,sigma_normalized,TtD AEWMA at |A| = 5,E6,2.3,,5.812,5.767,5.857,50,static,6.656,6.588,6.724,same direction,,
+A2,sigma_normalized,TtD AEWMA at |A| = 7,E6,3.1,,5.997,5.992,6.003,50,static,6.643,6.583,6.703,same direction,,
+A2,sigma_normalized,TtD static at |A| = 7,E6,9.2,,6.643,6.583,6.703,50,aewma,5.997,5.992,6.003,same direction,,
+A2,sigma_normalized,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,5.997,5.992,6.003,50,|A| = 3,4.953,4.921,4.986,same direction,,direction-only claim; paper says fewer attackers are caught faster
+A3,theta_x2,"TtD, static",E1,9.0,8.5,6.673,6.595,6.751,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A3,theta_x2,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,6.673,6.595,6.751,same direction,same direction,
+A3,theta_x2,TtD improvement of AEWMA over static (%),E1,81.0,80.0,84.988,84.809,85.168,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A3,theta_x2,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,86.3,84.285,88.315,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,86.3,84.285,88.315,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,4.0,2.492,5.508,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,4.0,2.492,5.508,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x2,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A3,theta_x2,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A3,theta_x2,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,5.255,4.968,5.542,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A3,theta_x2,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,5.255,4.968,5.542,contradicts,,D12c added in Phase 3
+A3,theta_x2,"Pre-crash mean honest trust, aewma",E3,0.92,,0.908,0.906,0.909,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A3,theta_x2,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A3,theta_x2,AEWMA recovery rounds after flash crash,E3,3-5,,4.967,4.563,5.371,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A3,theta_x2,Static mean honest trust at round 119,E3,0.78,,0.558,0.548,0.568,30,aewma,0.904,0.9,0.909,same direction,,paper: static stuck at about 0.78
+A3,theta_x5,"TtD, static",E1,9.0,8.5,6.673,6.595,6.751,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A3,theta_x5,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,6.673,6.595,6.751,same direction,same direction,
+A3,theta_x5,TtD improvement of AEWMA over static (%),E1,81.0,80.0,84.988,84.809,85.168,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A3,theta_x5,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,82.6,80.338,84.862,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,82.6,80.338,84.862,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,4.4,2.85,5.95,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,4.4,2.85,5.95,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x5,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A3,theta_x5,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A3,theta_x5,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,4.362,4.133,4.592,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A3,theta_x5,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,4.362,4.133,4.592,contradicts,,D12c added in Phase 3
+A3,theta_x5,"Pre-crash mean honest trust, aewma",E3,0.92,,0.898,0.896,0.9,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A3,theta_x5,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A3,theta_x5,AEWMA recovery rounds after flash crash,E3,3-5,,5.167,4.746,5.588,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A3,theta_x5,Static mean honest trust at round 119,E3,0.78,,0.582,0.577,0.587,30,aewma,0.894,0.888,0.9,same direction,,paper: static stuck at about 0.78
+A3,theta_x10,"TtD, static",E1,9.0,8.5,7.0,7.0,7.0,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A3,theta_x10,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,7.0,7.0,7.0,same direction,same direction,
+A3,theta_x10,TtD improvement of AEWMA over static (%),E1,81.0,80.0,85.714,85.714,85.714,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A3,theta_x10,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,72.7,69.617,75.783,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,72.7,69.617,75.783,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,3.9,2.578,5.222,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,3.9,2.578,5.222,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A3,theta_x10,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A3,theta_x10,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A3,theta_x10,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,3.375,3.176,3.574,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A3,theta_x10,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,3.375,3.176,3.574,contradicts,,D12c added in Phase 3
+A3,theta_x10,"Pre-crash mean honest trust, aewma",E3,0.92,,0.898,0.896,0.9,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A3,theta_x10,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A3,theta_x10,AEWMA recovery rounds after flash crash,E3,3-5,,5.167,4.746,5.588,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A3,theta_x10,Static mean honest trust at round 119,E3,0.78,,0.554,0.549,0.559,30,aewma,0.894,0.888,0.9,same direction,,paper: static stuck at about 0.78
+A4,trust_all,"TtD, static",E1,9.0,8.5,7.0,7.0,7.0,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A4,trust_all,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,7.0,7.0,7.0,same direction,same direction,
+A4,trust_all,TtD improvement of AEWMA over static (%),E1,81.0,80.0,85.714,85.714,85.714,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A4,trust_all,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,69.6,66.83,72.37,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,69.6,66.83,72.37,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,3.0,1.88,4.12,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,3.0,1.88,4.12,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A4,trust_all,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A4,trust_all,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A4,trust_all,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,3.192,3.004,3.381,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A4,trust_all,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,3.192,3.004,3.381,contradicts,,D12c added in Phase 3
+A4,trust_all,"Pre-crash mean honest trust, aewma",E3,0.92,,0.898,0.896,0.9,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A4,trust_all,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A4,trust_all,AEWMA recovery rounds after flash crash,E3,3-5,,5.167,4.746,5.588,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A4,trust_all,Static mean honest trust at round 119,E3,0.78,,0.554,0.549,0.559,30,aewma,0.894,0.888,0.9,same direction,,paper: static stuck at about 0.78
+A5a,target_0.8,"TtD, static",E1,9.0,8.5,3.0,3.0,3.0,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A5a,target_0.8,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,3.0,3.0,3.0,same direction,same direction,
+A5a,target_0.8,TtD improvement of AEWMA over static (%),E1,81.0,80.0,66.667,66.667,66.667,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A5a,target_0.8,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,100.0,100.0,100.0,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,100.0,100.0,100.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,38.6,35.785,41.415,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,38.6,35.785,41.415,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A5a,target_0.8,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A5a,target_0.8,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A5a,target_0.8,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,40.538,40.093,40.982,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A5a,target_0.8,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,40.538,40.093,40.982,contradicts,,D12c added in Phase 3
+A5a,target_0.95,"TtD, static",E1,9.0,8.5,15.0,15.0,15.0,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A5a,target_0.95,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,15.0,15.0,15.0,same direction,same direction,
+A5a,target_0.95,TtD improvement of AEWMA over static (%),E1,81.0,80.0,93.333,93.333,93.333,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A5a,target_0.95,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A5a,target_0.95,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A5a,target_0.95,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A5a,target_0.95,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A5a,target_0.95,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A5b,authors_K,"TtD, static",E1,9.0,8.5,9.0,9.0,9.0,50,aewma,1.0,1.0,1.0,matches,same direction,
+A5b,authors_K,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,9.0,9.0,9.0,same direction,same direction,
+A5b,authors_K,TtD improvement of AEWMA over static (%),E1,81.0,80.0,88.889,88.889,88.889,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A5b,authors_K,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A5b,authors_K,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A5b,authors_K,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A5b,authors_K,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A5b,authors_K,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A5b,authors_K,TtD AEWMA at |A| = 3,E6,1.7,,1.0,1.0,1.0,50,static,9.0,9.0,9.0,same direction,,
+A5b,authors_K,TtD AEWMA at |A| = 5,E6,2.3,,1.0,1.0,1.0,50,static,9.0,9.0,9.0,same direction,,
+A5b,authors_K,TtD AEWMA at |A| = 7,E6,3.1,,1.0,1.0,1.0,50,static,9.0,9.0,9.0,same direction,,
+A5b,authors_K,TtD static at |A| = 7,E6,9.2,,9.0,9.0,9.0,50,aewma,1.0,1.0,1.0,same direction,,
+A5b,authors_K,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,1.0,1.0,1.0,50,|A| = 3,1.0,1.0,1.0,no clear difference,,direction-only claim; paper says fewer attackers are caught faster
+A6,static_raw,"TtD, static",E1,9.0,8.5,1.0,1.0,1.0,50,aewma,1.0,1.0,1.0,no clear difference,no clear difference,
+A6,static_raw,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,1.0,1.0,1.0,no clear difference,no clear difference,
+A6,static_raw,TtD improvement of AEWMA over static (%),E1,81.0,80.0,0.0,0.0,0.0,50,,,,,no clear difference,no clear difference,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A6,static_raw,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,100.0,100.0,100.0,matches,,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,100.0,100.0,100.0,50,aewma,0.0,0.0,0.0,same direction,,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,100.0,100.0,100.0,matches,,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,100.0,100.0,100.0,50,aewma,0.0,0.0,0.0,same direction,,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,85.9,83.648,88.152,50,static,100.0,100.0,100.0,same direction,same direction,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,100.0,100.0,100.0,50,aewma,85.9,83.648,88.152,same direction,same direction,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,4.6,2.971,6.229,50,static,100.0,100.0,100.0,same direction,same direction,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,100.0,100.0,100.0,50,aewma,4.6,2.971,6.229,same direction,same direction,paper does not define when FPR is measured (D12)
+A6,static_raw,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,100.0,100.0,100.0,matches,,D12c added in Phase 3
+A6,static_raw,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,100.0,100.0,100.0,50,aewma,0.0,0.0,0.0,same direction,,D12c added in Phase 3
+A6,static_raw,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,4.915,4.671,5.159,50,static,100.0,100.0,100.0,same direction,,D12c added in Phase 3
+A6,static_raw,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,100.0,100.0,100.0,50,aewma,4.915,4.671,5.159,same direction,,D12c added in Phase 3
+A7,heterogeneous,"TtD, static",E1,9.0,8.5,8.767,8.699,8.835,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A7,heterogeneous,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,8.767,8.699,8.835,same direction,same direction,
+A7,heterogeneous,TtD improvement of AEWMA over static (%),E1,81.0,80.0,88.584,88.494,88.674,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A7,heterogeneous,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,54.1,50.378,57.822,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,54.1,50.378,57.822,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,3.9,2.492,5.308,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,3.9,2.492,5.308,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A7,heterogeneous,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A7,heterogeneous,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A7,heterogeneous,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,4.878,4.42,5.335,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A7,heterogeneous,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,4.878,4.42,5.335,contradicts,,D12c added in Phase 3
+A8,remove_slashed,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,89.7,87.692,91.708,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,89.7,87.692,91.708,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,7.4,4.407,10.393,50,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,7.4,4.407,10.393,contradicts,contradicts,paper does not define when FPR is measured (D12)
+A8,remove_slashed,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A8,remove_slashed,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A8,remove_slashed,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,7.385,6.795,7.975,50,static,0.0,0.0,0.0,contradicts,,D12c added in Phase 3
+A8,remove_slashed,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,7.385,6.795,7.975,contradicts,,D12c added in Phase 3
+A8,remove_slashed,"Pre-crash mean honest trust, aewma",E3,0.92,,0.901,0.899,0.902,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A8,remove_slashed,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A8,remove_slashed,AEWMA recovery rounds after flash crash,E3,3-5,,5.1,4.676,5.524,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A8,remove_slashed,Static mean honest trust at round 119,E3,0.78,,0.569,0.56,0.579,30,aewma,0.894,0.888,0.9,same direction,,paper: static stuck at about 0.78
+A9,delta_0.1,"TtD, static",E1,9.0,8.5,41.0,41.0,41.0,50,aewma,41.0,41.0,41.0,no clear difference,no clear difference,
+A9,delta_0.1,"TtD, AEWMA",E1,1.7,1.7,41.0,41.0,41.0,50,static,41.0,41.0,41.0,no clear difference,no clear difference,
+A9,delta_0.1,TtD improvement of AEWMA over static (%),E1,81.0,80.0,0.0,0.0,0.0,50,,,,,no clear difference,no clear difference,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A9,delta_0.1,Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,41.0,41.0,41.0,50,beta = 0.1,41.0,41.0,41.0,no clear difference,,direction-only claim; 'better' here means faster detection at low beta
+A9,delta_0.1,TtD AEWMA at |A| = 3,E6,1.7,,41.0,41.0,41.0,50,static,41.0,41.0,41.0,no clear difference,,
+A9,delta_0.1,TtD AEWMA at |A| = 5,E6,2.3,,41.0,41.0,41.0,50,static,41.0,41.0,41.0,no clear difference,,
+A9,delta_0.1,TtD AEWMA at |A| = 7,E6,3.1,,41.0,41.0,41.0,50,static,41.0,41.0,41.0,no clear difference,,
+A9,delta_0.1,TtD static at |A| = 7,E6,9.2,,41.0,41.0,41.0,50,aewma,41.0,41.0,41.0,no clear difference,,
+A9,delta_0.1,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,41.0,41.0,41.0,50,|A| = 3,41.0,41.0,41.0,no clear difference,,direction-only claim; paper says fewer attackers are caught faster
+A9,delta_0.3,"TtD, static",E1,9.0,8.5,41.0,41.0,41.0,50,aewma,1.02,0.998,1.042,same direction,same direction,
+A9,delta_0.3,"TtD, AEWMA",E1,1.7,1.7,1.02,0.998,1.042,50,static,41.0,41.0,41.0,same direction,same direction,
+A9,delta_0.3,TtD improvement of AEWMA over static (%),E1,81.0,80.0,97.512,97.458,97.566,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A9,delta_0.3,Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,1.147,1.097,1.197,50,beta = 0.1,1.0,1.0,1.0,same direction,,direction-only claim; 'better' here means faster detection at low beta
+A9,delta_0.3,TtD AEWMA at |A| = 3,E6,1.7,,1.02,0.998,1.042,50,static,41.0,41.0,41.0,same direction,,
+A9,delta_0.3,TtD AEWMA at |A| = 5,E6,2.3,,1.024,1.006,1.042,50,static,41.0,41.0,41.0,same direction,,
+A9,delta_0.3,TtD AEWMA at |A| = 7,E6,3.1,,1.034,1.014,1.055,50,static,41.0,41.0,41.0,same direction,,
+A9,delta_0.3,TtD static at |A| = 7,E6,9.2,,41.0,41.0,41.0,50,aewma,1.034,1.014,1.055,same direction,,
+A9,delta_0.3,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,1.034,1.014,1.055,50,|A| = 3,1.02,0.998,1.042,no clear difference,,direction-only claim; paper says fewer attackers are caught faster
+A9,delta_1.0,"TtD, static",E1,9.0,8.5,21.253,21.18,21.327,50,aewma,1.0,1.0,1.0,same direction,same direction,
+A9,delta_1.0,"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,50,static,21.253,21.18,21.327,same direction,same direction,
+A9,delta_1.0,TtD improvement of AEWMA over static (%),E1,81.0,80.0,95.294,95.278,95.31,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A9,delta_1.0,Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,1.0,1.0,1.0,50,beta = 0.1,1.0,1.0,1.0,no clear difference,,direction-only claim; 'better' here means faster detection at low beta
+A9,delta_1.0,TtD AEWMA at |A| = 3,E6,1.7,,1.0,1.0,1.0,50,static,21.253,21.18,21.327,same direction,,
+A9,delta_1.0,TtD AEWMA at |A| = 5,E6,2.3,,1.0,1.0,1.0,50,static,21.22,21.171,21.269,same direction,,
+A9,delta_1.0,TtD AEWMA at |A| = 7,E6,3.1,,1.0,1.0,1.0,50,static,21.257,21.211,21.303,same direction,,
+A9,delta_1.0,TtD static at |A| = 7,E6,9.2,,21.257,21.211,21.303,50,aewma,1.0,1.0,1.0,same direction,,
+A9,delta_1.0,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,1.0,1.0,1.0,50,|A| = 3,1.0,1.0,1.0,no clear difference,,direction-only claim; paper says fewer attackers are caught faster
+A11,variance_normalized,"TtD, static",E1,9.0,8.5,6.673,6.595,6.751,50,aewma,4.953,4.921,4.986,same direction,same direction,
+A11,variance_normalized,"TtD, AEWMA",E1,1.7,1.7,4.953,4.921,4.986,50,static,6.673,6.595,6.751,same direction,same direction,
+A11,variance_normalized,TtD improvement of AEWMA over static (%),E1,81.0,80.0,25.617,24.477,26.757,50,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+A11,variance_normalized,"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,matches,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,no clear difference,paper does not define when FPR is measured (D12)
+A11,variance_normalized,"FPR at 1x, aewma, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A11,variance_normalized,"FPR at 1x, static, D12c per-round rate (%)",E2,0.0,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,matches,,D12c added in Phase 3
+A11,variance_normalized,"FPR at 5x, aewma, D12c per-round rate (%)",E2,0.4,,0.0,0.0,0.0,50,static,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A11,variance_normalized,"FPR at 5x, static, D12c per-round rate (%)",E2,7.1,,0.0,0.0,0.0,50,aewma,0.0,0.0,0.0,no clear difference,,D12c added in Phase 3
+A11,variance_normalized,"Pre-crash mean honest trust, aewma",E3,0.92,,0.899,0.897,0.901,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A11,variance_normalized,"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+A11,variance_normalized,AEWMA recovery rounds after flash crash,E3,3-5,,7.933,7.125,8.741,30,static (share of runs recovered),0.0,0.0,0.0,same direction,,"per-run mean over recovered runs; averaged-curve recovery: aewma 7, static not recovered; runs recovered: aewma 30/30, static 0/30"
+A11,variance_normalized,Static mean honest trust at round 119,E3,0.78,,0.846,0.844,0.847,30,aewma,0.897,0.894,0.9,same direction,,paper: static stuck at about 0.78
+A11,variance_normalized,Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,8.953,8.921,8.986,50,beta = 0.1,1.0,1.0,1.0,same direction,,direction-only claim; 'better' here means faster detection at low beta
+A11,variance_normalized,TtD AEWMA at |A| = 3,E6,1.7,,4.953,4.921,4.986,50,static,6.673,6.595,6.751,same direction,,
+A11,variance_normalized,TtD AEWMA at |A| = 5,E6,2.3,,5.812,5.767,5.857,50,static,6.656,6.588,6.724,same direction,,
+A11,variance_normalized,TtD AEWMA at |A| = 7,E6,3.1,,5.997,5.992,6.003,50,static,6.643,6.583,6.703,same direction,,
+A11,variance_normalized,TtD static at |A| = 7,E6,9.2,,6.643,6.583,6.703,50,aewma,5.997,5.992,6.003,same direction,,
+A11,variance_normalized,AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,5.997,5.992,6.003,50,|A| = 3,4.953,4.921,4.986,same direction,,direction-only claim; paper says fewer attackers are caught faster

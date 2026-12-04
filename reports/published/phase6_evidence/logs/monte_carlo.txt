@@ -1,0 +1,55 @@
+MONTE CARLO OBSERVATIONS, seed 20261106. These are observations under stated settings, not proofs.
+
+== T1: stationary E[w] against mu for one honest pair; alpha_t and d_t share round t's reports ==
+  N=2 quadrature, raw beta=1: limit 0.057740 mu 0.058676 bias % -1.594
+  N=5 Monte Carlo, raw beta=1: limit 0.058311 mu 0.058633 bias % -0.549
+  N=20 Monte Carlo, raw beta=1: limit 0.058587 mu 0.058661 bias % -0.127
+  N=100 Monte Carlo, raw beta=1: limit 0.058618 mu 0.058633 bias % -0.025
+  N=2 quadrature, normalized beta*=1: limit 0.048309 mu 0.058676 bias % -17.667
+  N=5 Monte Carlo, normalized beta*=1: limit 0.055164 mu 0.058633 bias % -5.917
+  N=20 Monte Carlo, normalized beta*=1: limit 0.057895 mu 0.058661 bias % -1.307
+  N=100 Monte Carlo, normalized beta*=1: limit 0.058485 mu 0.058633 bias % -0.253
+
+== P3 no-crash control: |S_i at t+k - S_i at t| < 0.01, honest nodes, N=20 ==
+  raw beta=1 k=1 within 0.01 in 54.3% of 16000 node checks
+  raw beta=1 k=4 within 0.01 in 49.2% of 16000 node checks
+  raw beta=1 k=5 within 0.01 in 49.1% of 16000 node checks
+  raw beta=1 k=10 within 0.01 in 49.0% of 16000 node checks
+  raw beta=1 k=20 within 0.01 in 48.1% of 16000 node checks
+  normalized beta*=1 k=1 within 0.01 in 82.6% of 16000 node checks
+  normalized beta*=1 k=4 within 0.01 in 64.7% of 16000 node checks
+  normalized beta*=1 k=5 within 0.01 in 63.3% of 16000 node checks
+  normalized beta*=1 k=10 within 0.01 in 62.2% of 16000 node checks
+  normalized beta*=1 k=20 within 0.01 in 60.7% of 16000 node checks
+
+== T4 flash crash, rounds 75-85, N=20, no attackers ==
+  raw beta=1, variance x 50 (SD x 7.07): {'beta': 'raw beta=1', 'reading': 'variance x 50 (SD x 7.07)', 'runs': 300, 'pre_trust': 0.9550015781404652, 'trust_at_end': 0.7698867048160781, 'E0_equivalent': 0.25640885441983663, 'alpha_applied': 0.7604562737642586, 'eq18_alpha_base': 2, 'eq18_alpha_applied': 3, 'mean_trajectory_first_within': 3, 'mean_trajectory_stays_within': 3, 'per_run_first_within_mean': 2.9966666666666666, 'per_run_first_within_sd': 1.1522795012723246, 'per_run_never': 0}
+  raw beta=1, SD x 50: {'beta': 'raw beta=1', 'reading': 'SD x 50', 'runs': 300, 'pre_trust': 0.9550015781404652, 'trust_at_end': 0.16519919000994202, 'E0_equivalent': 2.0879276316442046, 'alpha_applied': 0.7604562737642586, 'eq18_alpha_base': 4, 'eq18_alpha_applied': 4, 'mean_trajectory_first_within': 4, 'mean_trajectory_stays_within': 4, 'per_run_first_within_mean': 4.45, 'per_run_first_within_sd': 1.0054200938997546, 'per_run_never': 0}
+  normalized beta*=1, variance x 50 (SD x 7.07): {'beta': 'normalized beta*=1', 'reading': 'variance x 50 (SD x 7.07)', 'runs': 300, 'pre_trust': 0.9547122851745878, 'trust_at_end': 0.8053361484138777, 'E0_equivalent': 0.20247880594087128, 'alpha_applied': 0.4, 'eq18_alpha_base': 2, 'eq18_alpha_applied': 6, 'mean_trajectory_first_within': 6, 'mean_trajectory_stays_within': 6, 'per_run_first_within_mean': 6.28, 'per_run_first_within_sd': 1.5371432478947742, 'per_run_never': 0}
+  normalized beta*=1, SD x 50: {'beta': 'normalized beta*=1', 'reading': 'SD x 50', 'runs': 300, 'pre_trust': 0.9547122851745878, 'trust_at_end': 0.6580916342835732, 'E0_equivalent': 0.44275834907909145, 'alpha_applied': 0.4, 'eq18_alpha_base': 3, 'eq18_alpha_applied': 7, 'mean_trajectory_first_within': 7, 'mean_trajectory_stays_within': 7, 'per_run_first_within_mean': 7.623333333333333, 'per_run_first_within_sd': 1.6176665413548468, 'per_run_never': 0}
+
+== P2 and T3: FPR against gamma, Gaussian honest reports, no attackers, N=20, rounds 100-139, SD reading, theta=3*mu_d ==
+  AEWMA raw beta=1 gamma 1.0 FPR % 0.00 SD 0.00 runs 100
+  AEWMA raw beta=1 gamma 5.0 FPR % 0.00 SD 0.00 runs 100
+  AEWMA raw beta=1 gamma 10.0 FPR % 44.75 SD 14.36 runs 100
+  AEWMA raw beta=1 gamma 20.0 FPR % 97.30 SD 2.50 runs 100
+  AEWMA raw beta=1 gamma 50.0 FPR % 97.25 SD 2.50 runs 100
+  AEWMA raw beta=1 gamma 100.0 FPR % 97.35 SD 2.51 runs 100
+  AEWMA raw beta=1 gamma 1000.0 FPR % 97.50 SD 2.51 runs 100
+  AEWMA raw beta=1 gamma 10000.0 FPR % 97.45 SD 2.51 runs 100
+  AEWMA normalized beta*=1 gamma 1.0 FPR % 0.00 SD 0.00 runs 100
+  AEWMA normalized beta*=1 gamma 5.0 FPR % 0.00 SD 0.00 runs 100
+  AEWMA normalized beta*=1 gamma 10.0 FPR % 0.00 SD 0.00 runs 100
+  AEWMA normalized beta*=1 gamma 20.0 FPR % 13.60 SD 12.97 runs 100
+  AEWMA normalized beta*=1 gamma 50.0 FPR % 94.00 SD 2.25 runs 100
+  AEWMA normalized beta*=1 gamma 100.0 FPR % 95.00 SD 0.00 runs 100
+  AEWMA normalized beta*=1 gamma 1000.0 FPR % 95.00 SD 0.00 runs 100
+  AEWMA normalized beta*=1 gamma 10000.0 FPR % 95.00 SD 0.00 runs 100
+  Static gamma 1.0 FPR % 0.00 SD 0.00 runs 100
+  Static gamma 5.0 FPR % 0.00 SD 0.00 runs 100
+  Static gamma 10.0 FPR % 53.35 SD 18.11 runs 100
+  Static gamma 20.0 FPR % 95.00 SD 0.00 runs 100
+  Static gamma 50.0 FPR % 95.00 SD 0.00 runs 100
+  Static gamma 100.0 FPR % 95.00 SD 0.00 runs 100
+  Static gamma 1000.0 FPR % 95.00 SD 0.00 runs 100
+  Static gamma 10000.0 FPR % 95.00 SD 0.00 runs 100

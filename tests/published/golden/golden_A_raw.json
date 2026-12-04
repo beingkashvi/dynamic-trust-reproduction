@@ -1,0 +1,175 @@
+{
+ "name": "A_raw",
+ "profile": "journal_raw_beta__variance_gamma",
+ "method": "aewma",
+ "overrides": {
+  "N": 5,
+  "T": 2,
+  "first_malicious_round": 2,
+  "attacker_state": "none",
+  "K_aewma": 0.5,
+  "K_static": 2.0,
+  "sigma_normal": 0.2,
+  "mu_d": 0.08333333333333333,
+  "theta": 0.25,
+  "calibration": {
+   "source": "golden trace, values set by hand"
+  }
+ },
+ "reports": [
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  [
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ]
+ ],
+ "rounds": [
+  {
+   "sigma": 0.4,
+   "sigma_normal": 0.2,
+   "beta_effective": 1.0,
+   "beta_star": 0.2,
+   "alpha": 0.5714285714285715,
+   "theta": 0.25,
+   "edges": 4,
+   "mis_order": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "mis_members": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "averages": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5714285714285715
+   ],
+   "trust": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.3189065573239704
+   ],
+   "flagged": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "penalty": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6810934426760296
+   ],
+   "stake": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.31890655732397044
+   ],
+   "consensus": 0.0,
+   "weights_upper": {
+    "0-4": 0.5714285714285715,
+    "1-4": 0.5714285714285715,
+    "2-4": 0.5714285714285715,
+    "3-4": 0.5714285714285715
+   }
+  },
+  {
+   "sigma": 0.0,
+   "sigma_normal": 0.2,
+   "beta_effective": 1.0,
+   "beta_star": 0.2,
+   "alpha": 0.8,
+   "theta": 0.25,
+   "edges": 0,
+   "mis_order": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "mis_members": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "averages": [
+    0.022857142857142857,
+    0.022857142857142857,
+    0.022857142857142857,
+    0.022857142857142857,
+    0.09142857142857143
+   ],
+   "trust": [
+    0.9553148703077865,
+    0.9553148703077865,
+    0.9553148703077865,
+    0.9553148703077865,
+    0.8328871311145208
+   ],
+   "flagged": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "penalty": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stake": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.31890655732397044
+   ],
+   "consensus": 0.1,
+   "weights_upper": {
+    "0-4": 0.11428571428571428,
+    "1-4": 0.11428571428571428,
+    "2-4": 0.11428571428571428,
+    "3-4": 0.11428571428571428
+   }
+  }
+ ],
+ "derivation": [
+  "round 0: x = [0, 0, 0, 0, 1]; mean 0.2; sigma = sqrt((4 x 0.04 + 0.64) / 5) = 0.4",
+  "alpha_0 = 0.8 / (1 + beta x 0.4); beta = 1 (raw) gives 4/7, beta = 1/0.2 = 5 (normalized) gives 0.8/3",
+  "w_i4 = alpha_0 x 1 for i < 4, all other pairs 0; both alpha_0 values are >= theta = 0.25, so edges (i, 4), i = 0..3",
+  "greedy: degrees 1,1,1,1,4; take node 0 (lowest of the minimum), drop 0 and 4; nodes 1, 2, 3 isolated, taken in index order: order [0, 1, 2, 3]",
+  "Eq. 1 literal, |C| = 4: members average 0; node 4 average = 4 alpha_0 / 4 = alpha_0; S_4 = exp(-alpha_0 / 0.5)",
+  "raw: S_4 = exp(-8/7) = 0.3189 < 0.4, flagged, penalty = 1 - exp(-2 x 4/7), stake exp(-8/7); normalized: S_4 = exp(-1.6/3) = 0.5866, not flagged",
+  "round 1: x all 0.1, sigma = 0, alpha = 0.8; w_i4 = 0.2 alpha_0 < 0.25, no edges, C = all 5 in order 0..4",
+  "averages: members i < 4: (1/5) w_i4; node 4: (4/5) w_i4; consensus median of five 0.1 = 0.1"
+ ]
+}

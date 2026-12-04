@@ -1,0 +1,1324 @@
+diff --git a/a/experiments/published/release_check.py b/b/experiments/published/release_check.py
+index cb05257..5db0d82 100644
+--- a/a/experiments/published/release_check.py
++++ b/b/experiments/published/release_check.py
+@@ -31,6 +31,10 @@ def release_checks(stage, approved, git, baseline, current, free_mb):
+     for field in ["raw_source_hash", "analysis_hash", "registry_sha256", "registry_yaml_sha256"]:
+         checks.append(entry(field + " equals the frozen baseline", baseline[field] == current[field], current[field]))
+     checks.append(entry("registry code expands to the frozen JSON", current["registry_matches"], str(current["registry_matches"])))
++    pdf = current.get("pdf")
++    if not isinstance(pdf, dict):
++        pdf = {"verified": False, "detail": "published PDF was not checked"}
++    checks.append(entry("published PDF bytes match the pinned hash", pdf["verified"] is True, pdf["detail"]))
+     needed = STAGE_STORAGE_MB.get(stage, 0) * SAFETY_FACTOR
+     checks.append(entry("free disk at least twice the storage estimate", free_mb >= needed, str(int(free_mb)) + " MB free, " + str(needed) + " MB needed"))
+     return checks
+@@ -43,6 +47,7 @@ def current_state():
+     current["registry_sha256"] = validate_results.sha256_file(validate_results.REGISTRY_JSON)
+     current["registry_yaml_sha256"] = validate_results.sha256_file(validate_results.REGISTRY_YAML)
+     current["registry_matches"] = validate_results.registry_matches_frozen_json()
++    current["pdf"] = validate_results.verify_reference_pdf()
+     return current
+ 
+ 
+diff --git a/a/experiments/published/summarize.py b/b/experiments/published/summarize.py
+index b5e2b87..9c07b93 100644
+--- a/a/experiments/published/summarize.py
++++ b/b/experiments/published/summarize.py
+@@ -25,6 +25,7 @@ SENSITIVITY_ROLE = "SCORING-WINDOW-SENSITIVITY"
+ WINDOW_FIELDS = ["ever_pct", "end_pct", "node_round_pct", "fresh_pct", "conditional_pct", "honest_stake_lost_window_pct", "honest_stake_lost_cumulative_pct"]
+ WINDOW_TOTALS = ["ever_count", "end_count", "node_round_count", "node_round_total", "preexisting_count", "fresh_count", "conditional_denominator", "denominator", "slashed_nodes_in_window"]
+ ANALYSIS_SENTINEL_NOTE = "baseline_graph_degenerate is a conservative sentinel (any complete graph or singleton consensus set before the first perturbation), not proof of unsound consensus"
++SOURCE_HASH_NOTE = "EXPERIMENT_REGISTRY.json keeps journal_source_hash 76b3a002a428a960... from freeze F2; the authorized raw source hash from freeze F2b is 563027245b710312... (one approval-gate fix in runner.py, decision J2-14); the difference is not data corruption"
+ 
+ DEGENERACY_COLUMNS = [
+     "experiment", "cell_id", "run_label", "method", "beta_mode", "gamma_mode", "attacker_state", "identity_policy",
+@@ -478,6 +479,19 @@ def refuse_reused_version(run_root, experiment, version, analysis_hash):
+             raise ResultIntegrityError(["analysis version " + version + " already exists with different analysis code (" + name + "); use a new version label"])
+ 
+ 
++def comparison_view(record, window):
++    view = {}
++    provenance = record["provenance"]
++    view["provenance"] = {"seed": provenance["seed"], "experiment": provenance["experiment"], "report_hash": provenance["report_hash"], "schedule": provenance["schedule"]}
++    groups = record["groups"]
++    view["groups"] = {"attacker_state": groups["attacker_state"], "designated": groups["designated"], "truly_malicious": groups["truly_malicious"], "honest_counted": groups["honest_counted"]}
++    view["scoring_windows"] = {window: record["scoring_windows"][window]}
++    view["fpr"] = {window: record["fpr"][window]}
++    view["detection"] = record["detection"]
++    view["graph"] = {"baseline_graph_degenerate": record["graph"]["baseline_graph_degenerate"]}
++    return view
++
++
+ def validated_tables(run_root, experiment, cells, context, replay_seeds, version):
+     problems = validate_results.unregistered_cell_folders(run_root, cells)
+     cache = {}
+@@ -486,6 +500,12 @@ def validated_tables(run_root, experiment, cells, context, replay_seeds, version
+     window_rows = []
+     replayed = 0
+     records_total = 0
++    pairs = comparison_pairs(cells)
++    paired_cell_ids = []
++    for pair in pairs:
++        paired_cell_ids.append(pair["aewma"]["cell_id"])
++        paired_cell_ids.append(pair["static"]["cell_id"])
++    validated_views = {}
+     for cell in cells:
+         outcome = validate_results.validate_cell(run_root, cell, context, replay_seeds, cache)
+         for problem in outcome["problems"]:
+@@ -503,13 +523,18 @@ def validated_tables(run_root, experiment, cells, context, replay_seeds, version
+         cell_rows.append(row)
+         for entry in scoring_window_rows(cell, outcome["records"]):
+             window_rows.append(entry)
++        if cell["cell_id"] in paired_cell_ids:
++            views = []
++            for record in outcome["records"]:
++                views.append(comparison_view(record, cell["primary_window"]))
++            validated_views[cell["cell_id"]] = views
+     if len(problems) > 0:
+         raise ResultIntegrityError(problems)
+     comparison_rows = []
+     ttd_rows = []
+-    for pair in comparison_pairs(cells):
+-        records_a = load_cell_records(run_root, pair["aewma"])["records"]
+-        records_b = load_cell_records(run_root, pair["static"])["records"]
++    for pair in pairs:
++        records_a = validated_views[pair["aewma"]["cell_id"]]
++        records_b = validated_views[pair["static"]["cell_id"]]
+         try:
+             for row in fpr_comparison_rows(pair, records_a, records_b):
+                 comparison_rows.append(row)
+@@ -558,7 +583,7 @@ def build_manifest(experiment, run_id, version, context, built, cells, replay_se
+     manifest["cells"] = len(cells)
+     manifest["tables"] = table_hashes
+     manifest["validation"] = {"outcome": "PASS", "registered_cells_present": len(cells), "records_validated": built["records"], "replay_seeds_per_cell": replay_seeds, "seeds_replayed": built["replayed"]}
+-    manifest["notes"] = [ANALYSIS_SENTINEL_NOTE, "secondary scoring windows are within-run sensitivities on the same report streams, not additional Monte Carlo runs"]
++    manifest["notes"] = [ANALYSIS_SENTINEL_NOTE, "secondary scoring windows are within-run sensitivities on the same report streams, not additional Monte Carlo runs", SOURCE_HASH_NOTE]
+     manifest["generation_context"] = {"git": runner.git_state(), "python": platform.python_version(), "numpy": np.__version__}
+     return manifest
+ 
+@@ -568,6 +593,8 @@ def write_official(settings):
+     experiment = settings["experiment"]
+     version = settings["analysis_version"]
+     context = settings["context"]
++    if context.get("pdf_file_verified") is not True:
++        raise ResultIntegrityError(["official summaries need the published PDF verified against its pinned hash"])
+     if not valid_version(version):
+         raise ResultIntegrityError(["official summaries need --analysis-version made of letters, digits, dot, underscore or dash"])
+     if context["metadata"] is not None and context["metadata"]["analysis_version"] != version:
+@@ -577,8 +604,7 @@ def write_official(settings):
+     manifest = build_manifest(experiment, settings["run_id"], version, context, built, settings["cells"], settings["replay_seeds"])
+     target = official_folder(run_root, experiment, version, context["analysis_hash"])
+     if os.path.exists(target):
+-        with open(os.path.join(target, "summary_manifest.json")) as handle:
+-            existing = json.load(handle)
++        existing = verify_official(target, settings["cells"], context, run_root)
+         for field in COMPARED_MANIFEST_FIELDS:
+             if existing.get(field) != manifest[field]:
+                 raise ResultIntegrityError(["official summary " + target + " already exists and differs in " + field + "; refusing to overwrite"])
+@@ -597,14 +623,34 @@ def verify_official(folder, cells, context, run_root):
+     manifest_path = os.path.join(folder, "summary_manifest.json")
+     if not os.path.exists(manifest_path):
+         raise ResultIntegrityError([folder + ": summary_manifest.json is missing"])
+-    with open(manifest_path) as handle:
+-        manifest = json.load(handle)
++    try:
++        with open(manifest_path) as handle:
++            manifest = json.load(handle)
++    except ValueError:
++        raise ResultIntegrityError([folder + ": summary_manifest.json is malformed"])
++    required = ["tables", "analysis_hash", "raw_source_hash", "registry_sha256", "input_digest", "validation", "pdf_file_verified"]
++    missing = []
++    if isinstance(manifest, dict):
++        for field in required:
++            if field not in manifest:
++                missing.append(folder + ": summary_manifest.json lacks " + field)
++        if len(missing) == 0 and (not isinstance(manifest["tables"], dict) or not isinstance(manifest["validation"], dict)):
++            missing.append(folder + ": summary_manifest.json has a malformed tables or validation block")
++    else:
++        missing.append(folder + ": summary_manifest.json is not an object")
++    if len(missing) > 0:
++        raise ResultIntegrityError(missing)
++    if manifest["validation"].get("outcome") != "PASS" or manifest["pdf_file_verified"] is not True:
++        problems.append("summary manifest does not record a passed validation with a verified PDF")
+     for name in manifest["tables"]:
+         path = os.path.join(folder, name)
+         if not os.path.exists(path):
+             problems.append("table missing: " + name)
+         elif validate_results.sha256_file(path) != manifest["tables"][name]:
+             problems.append("table edited after generation: " + name)
++    for name in sorted(os.listdir(folder)):
++        if name != "summary_manifest.json" and name != ".DS_Store" and name not in manifest["tables"]:
++            problems.append("unexpected file in the official summary folder: " + name)
+     if manifest["analysis_hash"] != context["analysis_hash"]:
+         problems.append("stale summary: it was produced by analysis code " + manifest["analysis_hash"][:12] + ", current analysis code is " + context["analysis_hash"][:12])
+     if manifest["raw_source_hash"] != context["expected_source_hash"]:
+diff --git a/a/experiments/published/validate_results.py b/b/experiments/published/validate_results.py
+index ff75405..9a8b414 100644
+--- a/a/experiments/published/validate_results.py
++++ b/b/experiments/published/validate_results.py
+@@ -80,7 +80,28 @@ def registry_matches_frozen_json():
+     return canonical(frozen["cells"]) == canonical(registry.all_cells()) and canonical(frozen["smoke_cells"]) == canonical(registry.smoke_cells())
+ 
+ 
++def verify_reference_pdf():
++    result = {"verified": False, "detail": ""}
++    if not os.path.isfile(PDF_PATH):
++        result["detail"] = "published PDF is missing: " + PDF_PATH
++        return result
++    try:
++        actual = sha256_file(PDF_PATH)
++    except OSError as error:
++        result["detail"] = "published PDF cannot be read (" + type(error).__name__ + "): " + PDF_PATH
++        return result
++    if actual != PDF_SHA256:
++        result["detail"] = "published PDF bytes hash to " + actual + ", pinned hash is " + PDF_SHA256
++        return result
++    result["verified"] = True
++    result["detail"] = "SHA-256 " + actual
++    return result
++
++
+ def build_context(metadata):
++    pdf = verify_reference_pdf()
++    if not pdf["verified"]:
++        raise ResultIntegrityError([pdf["detail"]])
+     baseline = load_baseline()
+     context = {}
+     context["current_source_hash"] = runner.source_content_hash()
+@@ -90,7 +111,7 @@ def build_context(metadata):
+     context["registry_sha256"] = sha256_file(REGISTRY_JSON)
+     context["registry_yaml_sha256"] = sha256_file(REGISTRY_YAML)
+     context["pdf_sha256"] = PDF_SHA256
+-    context["pdf_file_verified"] = os.path.exists(PDF_PATH) and sha256_file(PDF_PATH) == PDF_SHA256
++    context["pdf_file_verified"] = True
+     changes = []
+     if context["current_source_hash"] != baseline["raw_source_hash"]:
+         changes.append("simulation source hash differs from the frozen baseline")
+diff --git a/a/reports/published/ANALYSIS_BASELINE.json b/b/reports/published/ANALYSIS_BASELINE.json
+index 473ae93..6b2ce4d 100644
+--- a/a/reports/published/ANALYSIS_BASELINE.json
++++ b/b/reports/published/ANALYSIS_BASELINE.json
+@@ -6,9 +6,9 @@
+   "experiments/published/summarize.py",
+   "experiments/published/validate_results.py"
+  ],
+- "analysis_hash": "ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e",
++ "analysis_hash": "ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254",
+  "pdf_sha256": "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de",
+- "purpose": "Frozen identity of the simulation code, analysis code and registry for official summaries (freeze F2b). Any difference requires explicit versioned analysis metadata.",
++ "purpose": "Frozen identity of the simulation code, analysis code and registry for official summaries (freeze F2c; the F2b version is kept at archive/ANALYSIS_BASELINE_F2b.json). Any difference requires explicit versioned analysis metadata.",
+  "raw_source_files": [
+   "dtd/core.py",
+   "dtd/mis.py",
+diff --git a/a/reports/published/DECISIONS.md b/b/reports/published/DECISIONS.md
+index d44a060..4573d66 100644
+--- a/a/reports/published/DECISIONS.md
++++ b/b/reports/published/DECISIONS.md
+@@ -34,3 +34,8 @@ IDs are `J<phase>-<n>`. Each entry records who decided, what changed, and where
+ | J2-14 | 2026-11-05 | assistant; defect found while cross-checking R2-6, not listed in the review | **Approval gate fixed: it failed open.** `{"approved_stages": {"phase3": false}}` and `"not phase3 yet"` approved phase 3, because `in` matches dict keys and substrings. `require_approval` now requires a list of known stage names. **This is a deliberate change to one simulation-side file:** the raw source hash moves from `76b3a002…171a` to `56302724…9839`. No E1–E6 record exists under either hash. The F2 smoke evidence stays under the old hash and is now refused as stale; fresh smoke evidence is in `smoke_R2b_*`. | `experiments/published/runner.py`; `logs/phase2_r2_precheck_F2code.txt` |
+ | J2-15 | 2026-11-05 | assistant, per R2-6 | **Release check added** (`release_check.py`): valid approvals, approved stage, clean committed tree, hashes equal to the baseline, registry expansion unchanged, free disk at least twice the estimate. It runs nothing. It reports NOT READY today. **Pending the user:** committing the Phase 2 and R2 work, and approving `phase3` after the next review. | `experiments/published/release_check.py` |
+ | J2-16 | 2026-11-05 | assistant | **Freeze F2b.** Registry v2, the assumption register and every experimental choice are unchanged. F1 and F2 documents are archived unchanged. No E1–E6 outcome was run or consulted. | `FREEZE_LOG.md` |
++| J2-17 | 2026-11-05 | independent reviewer (review R2b, `PHASE2_R2_INDEPENDENT_REVIEW.md`) | **R2 corrections conditionally accepted; Phase 3 not yet authorized.** Three release-integrity corrections are required. All three were reproduced on the unmodified F2b code before any fix; none is disputed. | `logs/phase2_r2b_precheck_F2bcode.txt`; `PHASE2_R2B_FIXES.md` |
++| J2-18 | 2026-11-05 | assistant, per R2b-1 | **The actual PDF bytes are a refusal condition.** A missing, unreadable or changed PDF stops official summaries and `--verify` (exit 2, no output) and makes `release_check` NOT READY; analysis metadata cannot bypass it. The pinned hash and the PDF are unchanged. | `validate_results.verify_reference_pdf`, `build_context`; `summarize.write_official`; `release_check.release_checks` |
++| J2-19 | 2026-11-05 | assistant, per R2b-2 | **A rerun verifies an existing official summary before calling it identical,** using the same check as `--verify`. That check now also refuses malformed manifests, unlisted files and a manifest that does not record a passed validation. Refused reruns overwrite nothing. | `summarize.write_official`, `verify_official` |
++| J2-20 | 2026-11-05 | assistant, per R2b-3 | **Paired tables use only validated in-memory data.** Each validated record of a paired cell is kept as a projection of the fields those tables read, instead of the full record, to bound memory on the 8 GB machine (estimated 152 MB for E2). A test confirms views and full records give identical tables. | `summarize.comparison_view`, `validated_tables` |
++| J2-21 | 2026-11-05 | assistant, per R2b Sec. 4 and nonblocking note 1 | **Freeze F2c.** The analysis hash and `ANALYSIS_BASELINE.json` are refreshed, because reporting code changed; F2b's baseline is archived. Official manifests map the registry's `journal_source_hash` to the authorized F2b hash. The raw source hash, registry v2, the assumption register, `PHASE2_PROTOCOL.md` and every experimental choice are unchanged. No E1–E6 outcome was run or consulted. | `FREEZE_LOG.md`; `summarize.SOURCE_HASH_NOTE` |
+diff --git a/a/reports/published/FREEZE_LOG.md b/b/reports/published/FREEZE_LOG.md
+index b5802d2..d697912 100644
+--- a/a/reports/published/FREEZE_LOG.md
++++ b/b/reports/published/FREEZE_LOG.md
+@@ -102,3 +102,39 @@ Each entry records documents whose choices are frozen. A frozen document changes
+ **Validation at freeze:** full suite 436 passed (148 legacy + 288 journal); `logs/phase2_r2_validation.txt` reports 0 failures; mutation check 9 of 9.
+ 
+ **Statement:** no E1–E6 or A29 run or outcome had been produced or consulted at freeze time. Every change in F2b comes from the review or from a defect found while checking it, not from any result.
++
++## F2c — release-integrity corrections after independent review R2b
++
++| Field | Value |
++|---|---|
++| Timestamp | 2026-11-05T08:25:05Z (13:55 local, UTC+05:30) |
++| Trigger | Independent review R2b (conditional acceptance); decisions J2-17 to J2-21 |
++| Base revision | commit `bb0d94cefbc0dcb49edeb09de1d447b4b875fc89`; Phase 2, R2 and R2b work uncommitted on top (commit pending the user) |
++| Raw source hash | `563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839`, **unchanged from F2b** |
++| Analysis hash | `ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254`. It replaces F2b's `ada54e8c…4e9e` because `summarize.py` and `validate_results.py` changed |
++
++**New or revised:**
++
++| Document or code | SHA-256 |
++|---|---|
++| `reports/published/ANALYSIS_BASELINE.json` | `9bd9ece1a6baa607ccbc603fb04df56e9b9e207138e385f576e5f316587010e4` |
++| `experiments/published/summarize.py` | `50de8f958b72372183a9f4a4649ac24d20e51bab4bc2ca460d695aef005bbd51` |
++| `experiments/published/validate_results.py` | `babe47343cf15313f64e3b2c4dd50b43fc713a5cd0b8b52da013fedd12f0f48a` |
++| `experiments/published/release_check.py` | `35537b5724ac17d8ee0b807ead3d51252e359ef8423a5a7f9a1c53340405f1dd` |
++
++**Unchanged from F2b (re-hashed at F2c):**
++
++| Document or code | SHA-256 |
++|---|---|
++| `PRE_REGISTERED_EXPERIMENTS.yaml` (registry v2) | `2b7ebe05…04bc` |
++| `EXPERIMENT_REGISTRY.json` (1,171 cells, 88,390 runs) | `0dfd6adb…1d0c` |
++| `APPROVALS.json` (no stage approved) | `da23f58d…d19b` |
++| `PHASE2_PROTOCOL.md` (F2b) | `a7e45b96…ccb8` |
++| `experiments/published/comparisons.py` | `6421cdc5…e60f` |
++| `experiments/published/runner.py` | `1b6ee84b…985e` |
++
++**Archived unchanged:** `archive/ANALYSIS_BASELINE_F2b.json`, `cfbbc946…87f8`, equal to its F2b hash.
++
++**Validation at freeze:** full suite 462 passed (148 legacy + 314 journal); `logs/phase2_r2b_validation.txt` reports 0 failures; each of 7 fix removals is caught by the new tests (`logs/phase2_r2b_revert_check.txt`).
++
++**Statement:** no E1–E6 or A29 run or outcome had been produced or consulted at freeze time. Every change in F2c comes from review R2b and touches reporting or release-gate code only.
+diff --git a/b/reports/published/PHASE2_R2B_FIXES.md b/b/reports/published/PHASE2_R2B_FIXES.md
+new file mode 100644
+index 0000000..2f71e09
+--- /dev/null
++++ b/b/reports/published/PHASE2_R2B_FIXES.md
+@@ -0,0 +1,136 @@
++# Phase 2 R2b fixes: response to independent review R2b
++
++**Status:** all three mandatory corrections are implemented and tested. **STOP for final approval.** No E1–E6 or A29 run has been made. `APPROVALS.json` still approves no stage, and nothing has been committed.
++
++**Scope:** reporting and release-gate code only. No frozen assumption, AEWMA formula, published parameter, simulation code or registered cell changed.
++
++| Identity | Value | Compared with F2b |
++|---|---|---|
++| Raw source hash (11 simulation files) | `563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839` | **Unchanged** |
++| Analysis hash | `ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254` | Changed from `ada54e8c…4e9e` because `summarize.py` and `validate_results.py` changed |
++| `EXPERIMENT_REGISTRY.json` | `0dfd6adb…1d0c` | Unchanged |
++| `PRE_REGISTERED_EXPERIMENTS.yaml` | `2b7ebe05…04bc` | Unchanged |
++| `APPROVALS.json` (no stage approved) | `da23f58d…d19b` | Unchanged |
++
++All three defects were reproduced on the unmodified F2b code before any fix (`logs/phase2_r2b_precheck_F2bcode.txt`). None is disputed.
++
++## R2b-1: verify the actual published PDF
++
++**Code:**
++- `verify_reference_pdf()`: `experiments/published/validate_results.py:83`
++- refusal in `build_context()`: `validate_results.py:101`
++- guard in `write_official()`: `experiments/published/summarize.py:591`
++- release check: `experiments/published/release_check.py:34-37` and `:50`
++
++| Situation | Before | After |
++|---|---|---|
++| Official summary, PDF missing | Exit 0; tables written with `pdf_file_verified: false` | Exit 2; no official folder |
++| Official summary, PDF bytes changed | Exit 0; tables written | Exit 2; no official folder |
++| `--analysis-metadata` supplied | Not relevant to the PDF | Cannot bypass the refusal |
++| `--verify`, PDF missing | Check not made | Exit 2 |
++| `release_check --stage phase3`, PDF missing or changed | PDF not examined | `FAIL published PDF bytes match the pinned hash`; NOT READY |
++
++The pinned hash and the real PDF are unchanged. Tests point `PDF_PATH` at a missing path or a temporary file, so the real PDF is never altered. The validation log confirms its hash before and after. `--allow-partial-preview` stays exempt because it produces nothing official.
++
++## R2b-2: never call a tampered summary "identical"
++
++**Code:** `write_official()` at `summarize.py:591` now calls `verify_official()` (`summarize.py:621`) on an existing target before comparing fields.
++
++`verify_official()` was also hardened, because the rerun now depends on it:
++- A malformed or incomplete manifest is an integrity error, not an uncaught exception.
++- Any file in the folder that the manifest does not list is refused.
++- The manifest must record a passed validation and a verified PDF.
++
++| After a valid summary, the rerun finds | Before | After |
++|---|---|---|
++| Nothing changed | `identical` | `identical`; no byte changes |
++| CSV edited | Exit 0, `identical` | Exit 2 |
++| CSV deleted | Exit 0, `identical` | Exit 2 |
++| Manifest deleted or malformed | Uncaught error or rewrite | Exit 2 |
++| Extra file added | `identical` | Exit 2 |
++| CSV edited and its manifest hash rewritten | `identical` | Exit 2 (rebuilt tables differ) |
++| CSV and its manifest entry both removed | `identical` | Exit 2 (rebuilt tables differ) |
++| Manifest says validation failed | `identical` | Exit 2 |
++
++Every refused rerun leaves the folder byte-for-byte as it found it.
++
++## R2b-3: paired tables use validated records only
++
++**Code:** `comparison_view()` at `summarize.py:482`; `validated_tables()` at `summarize.py:495`, retaining views at `:530` and using them at `:536-537`. `validated_tables` no longer calls `load_cell_records`.
++
++| | Before | After |
++|---|---|---|
++| Source of paired tables | Second read of storage, unchecked | Records parsed from the same bytes that were hashed during validation |
++| File replaced after validation | Paired FPR table changed | Paired tables byte-equal to the clean build |
++| Manifest input digest | First pass | First pass, unchanged |
++| Corrupt input at validation | Refused | Refused |
++
++**One deliberate departure from the review's wording.** The review suggests retaining validated records. The code retains a projection of each validated record, holding only the fields the paired tables read, because full records for E2's paired cells could strain the 8 GB machine. A test confirms that both paired tables are identical whether built from views or from full records.
++
++| Experiment | Paired runs retained | Estimated memory |
++|---|---|---|
++| E1 | 2,700 | 9 MB |
++| E2 | 45,000 | 152 MB |
++| E3 | 4,200 | 14 MB |
++| E4 | 20,500 | 69 MB |
++| E5 | 6,000 | 44 MB |
++| E6 | 2,700 | 9 MB |
++
++These are estimates, not measurements of those experiments: 3,537 bytes per smoke record (N = 20), scaled linearly by each cell's node count.
++
++## Nonblocking note 1: source hash mapping
++
++Every official manifest now carries a note mapping the registry's `journal_source_hash` (`76b3a002…`) to the authorized F2b hash (`56302724…`) and saying the difference is not data corruption (`summarize.SOURCE_HASH_NOTE`). The review asked for this in the eventual run manifest. It touches reporting code only.
++
++## Tests
++
++New file: `tests/published/test_journal_r2b_release_integrity.py`, 26 tests.
++
++| Item | Tests |
++|---|---|
++| R2b-1 | `test_reference_pdf_check_accepts_exact_bytes_only`, `test_directory_in_place_of_the_pdf_is_not_verified`, `test_official_summary_refuses_a_missing_pdf`, `test_official_summary_refuses_changed_pdf_bytes`, `test_analysis_metadata_cannot_bypass_the_pdf_check`, `test_write_official_refuses_an_unverified_context_directly`, `test_verify_mode_refuses_a_missing_pdf`, `test_release_gate_needs_a_verified_pdf`, `test_release_check_command_is_not_ready_without_the_real_pdf_bytes` (2 cases), `test_real_reference_pdf_verifies_against_the_paper_manifest` |
++| R2b-2 | `test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone` (8 cases), `test_untouched_official_summary_stays_idempotent` |
++| R2b-3 | `test_paired_tables_never_read_storage_after_validation`, `test_paired_tables_use_validated_records_when_files_change_after_validation`, `test_files_changed_after_validation_are_caught_by_verify`, `test_corrupt_input_at_validation_still_fails_closed`, `test_comparison_view_is_enough_for_both_paired_tables_and_matches_full_records` |
++| Note 1 | `test_official_manifest_maps_the_registry_source_hash_to_the_authorized_one` |
++
++**One existing test helper changed.** `release_inputs()` in `tests/published/test_journal_r2_provenance.py` now includes a verified `pdf` entry. The release gate has a new required condition, so the "every condition holds" fixture had to state it. No assertion was changed or loosened.
++
++## Results
++
++| Check | Result | Evidence |
++|---|---|---|
++| Full suite | **462 passed, 0 failed** (148 legacy + 314 journal; R2 had 288 journal, plus 26 new) | `logs/phase2_r2b_pytest_full.txt` |
++| Validation | 63 checks OK, 0 failures | `logs/phase2_r2b_validation.txt` |
++| Removing each fix in turn | 7 of 7 removals make at least one new test fail; 26 of 26 pass with the fixes in place | `logs/phase2_r2b_revert_check.txt` |
++| Code diff | Against the R2b input state | `logs/phase2_r2b_code_diff.patch` |
++
++The validation log's FAIL lines for `stage is approved` and `work is committed` are the expected state of the release check today. Its final count is the one to read.
++
++The Phase 1 mutation check was not rerun, because the raw source hash shows that no simulation code changed.
++
++## Consequences and limits
++
++1. **The local PDF is now required.** The PDF is gitignored, so on a fresh clone official summaries refuse to run, `release_check` reports NOT READY, and tests that build an official context fail until the PDF is restored. This is the fail-closed behaviour the review asked for.
++2. **The F2b smoke summary is now stale.** `smoke_R2b_clean/official/.../analysis_A1-smoke__ada54e8c8586` is kept as evidence and is refused by the F2c analysis code. Its raw records remain valid, because the raw source hash did not change.
++3. **`--verify` alone cannot detect a consistent forgery.** If someone edits a CSV and rewrites its manifest hash, `--verify` still sees matching hashes, because the manifest is not signed. **A rerun of the same `--analysis-version` does catch it,** because it rebuilds the tables from validated records. Use the rerun as the final check on headline results.
++4. **Files changed during a summary run.** The tables stay correct and the manifest records the first-pass digest. The change itself is only reported by a later `--verify`.
++5. **Replay is unchanged.** One seed per cell is re-executed by default. This is the disclosed limitation from R2, and the review's suggestion of a fuller audit for headline E1 and E2 cells remains open.
++6. **`PHASE2_R2_FIXES.md` is historical.** Its limitation "Pairs are re-read after validation" (line 232) is closed by this document. That file was left unedited.
++7. **`scripts/phase2_r2_validation.py` must not be rerun.** It is F2b evidence, it deletes `smoke_R2b_*`, and it targets the old version label. `scripts/phase2_r2b_validation.py` replaces it and works only on temporary copies.
++
++## Files
++
++- **Changed code:** `experiments/published/validate_results.py`, `summarize.py`, `release_check.py`.
++- **Changed tests:** `tests/published/test_journal_r2_provenance.py`.
++- **New tests:** `tests/published/test_journal_r2b_release_integrity.py`.
++- **New scripts:** `scripts/phase2_r2b_precheck_F2bcode.py`, `phase2_r2b_write_baseline.py`, `phase2_r2b_validation.py`, `phase2_r2b_revert_check.py`.
++- **Refreshed:** `ANALYSIS_BASELINE.json`, with F2b kept at `archive/ANALYSIS_BASELINE_F2b.json`.
++- **Appended:** `DECISIONS.md` (J2-17 to J2-21), `FREEZE_LOG.md` (F2c), `README.md`.
++
++## Steps after approval (not done)
++
++As set out in Sec. 5 of the review:
++1. Commit the Phase 2, R2 and R2b work on `published-reproduction` and record the SHA.
++2. Approve only `phase3` in `APPROVALS.json` and commit that.
++3. Run `python -m experiments.published.release_check --stage phase3` and proceed only on READY.
++4. Run the preregistered E1 and E2.
+diff --git a/a/reports/published/README.md b/b/reports/published/README.md
+index d62ca68..0a0b0e5 100644
+--- a/a/reports/published/README.md
++++ b/b/reports/published/README.md
+@@ -29,8 +29,9 @@ All other reports in this repository (the root-level `PHASE*`, `narrative.md`, `
+ | `REPORT_GENERATOR_CHECKS.md`, `DATA_PROVENANCE.json` | 2 | Input-generation checks and provenance |
+ | `APPROVALS.json` | 2 | Run interlock: stages approved for full runs (none yet) |
+ | `PHASE2_R2_FIXES.md` | 2, F2b | Response to independent review R2, finding by finding |
+-| `ANALYSIS_BASELINE.json` | F2b | Frozen identity of simulation code, analysis code and registry for official summaries |
+-| `archive/` | – | F1 and F2 versions of revised documents, unchanged |
++| `PHASE2_R2B_FIXES.md` | 2, F2c | Response to independent review R2b: the three release-integrity corrections |
++| `ANALYSIS_BASELINE.json` | F2c | Frozen identity of simulation code, analysis code and registry for official summaries; F2b version in `archive/` |
++| `archive/` | – | F1, F2 and F2b versions of revised documents, unchanged |
+ | `logs/`, `scripts/` | – | Raw logs and the scripts that produced them |
+ 
+ ## Labels used throughout
+diff --git a/b/reports/published/archive/ANALYSIS_BASELINE_F2b.json b/b/reports/published/archive/ANALYSIS_BASELINE_F2b.json
+new file mode 100644
+index 0000000..473ae93
+--- /dev/null
++++ b/b/reports/published/archive/ANALYSIS_BASELINE_F2b.json
+@@ -0,0 +1,29 @@
++{
++ "analysis_files": [
++  "dtd/journal_metrics.py",
++  "dtd/metrics.py",
++  "experiments/published/comparisons.py",
++  "experiments/published/summarize.py",
++  "experiments/published/validate_results.py"
++ ],
++ "analysis_hash": "ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e",
++ "pdf_sha256": "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de",
++ "purpose": "Frozen identity of the simulation code, analysis code and registry for official summaries (freeze F2b). Any difference requires explicit versioned analysis metadata.",
++ "raw_source_files": [
++  "dtd/core.py",
++  "dtd/mis.py",
++  "dtd/metrics.py",
++  "dtd/journal_config.py",
++  "dtd/journal_reports.py",
++  "dtd/journal_calibration.py",
++  "dtd/journal_engine.py",
++  "dtd/journal_metrics.py",
++  "experiments/published/registry.py",
++  "experiments/published/records.py",
++  "experiments/published/runner.py"
++ ],
++ "raw_source_hash": "563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839",
++ "registry_sha256": "0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c",
++ "registry_version": 2,
++ "registry_yaml_sha256": "2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc"
++}
+diff --git a/b/reports/published/scripts/phase2_r2b_precheck_F2bcode.py b/b/reports/published/scripts/phase2_r2b_precheck_F2bcode.py
+new file mode 100644
+index 0000000..d61fc8d
+--- /dev/null
++++ b/b/reports/published/scripts/phase2_r2b_precheck_F2bcode.py
+@@ -0,0 +1,70 @@
++import csv
++import os
++import shutil
++import sys
++import tempfile
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++sys.path.insert(0, ROOT)
++sys.path.insert(0, os.path.join(ROOT, "tests", "published"))
++
++import test_journal_r2_integrity as integrity
++
++from experiments.published import runner, summarize, validate_results
++
++work = tempfile.mkdtemp()
++results = os.path.join(work, "results")
++root = os.path.join(results, "run")
++options = {"source_hash": runner.source_content_hash(), "trace_seeds": 0}
++for cell in integrity.CELLS:
++    runner.run_cell(cell, root, options)
++runner.RESULTS_ROOT = results
++
++
++def cells_only(experiment, labels_filter, limit):
++    return integrity.CELLS
++
++
++runner.select_cells = cells_only
++real_pdf = validate_results.PDF_PATH
++
++print("R2b-1 on the F2b code")
++validate_results.PDF_PATH = os.path.join(work, "no_such.pdf")
++code = summarize.main(["--experiment", "SMOKE", "--run-id", "run", "--analysis-version", "NOPDF"])
++print("  PDF missing: official summary exit code", code, "| official tables written:", len(integrity.official_tables(root)) > 0)
++validate_results.PDF_PATH = real_pdf
++shutil.rmtree(os.path.join(root, "official"))
++
++print("R2b-2 on the F2b code")
++code = summarize.main(["--experiment", "SMOKE", "--run-id", "run", "--analysis-version", "T1"])
++folder = summarize.official_folder(root, "SMOKE", "T1", validate_results.analysis_content_hash(ROOT))
++with open(os.path.join(folder, "SMOKE_cells.csv"), "a") as handle:
++    handle.write("edited\n")
++print("  CSV edited, rerun exit code", summarize.main(["--experiment", "SMOKE", "--run-id", "run", "--analysis-version", "T1"]))
++os.remove(os.path.join(folder, "SMOKE_paired_fpr.csv"))
++print("  CSV deleted, rerun exit code", summarize.main(["--experiment", "SMOKE", "--run-id", "run", "--analysis-version", "T1"]))
++shutil.rmtree(os.path.join(root, "official"))
++
++print("R2b-3 on the F2b code")
++real_validate = validate_results.validate_cell
++state = {"count": 0}
++
++
++def validate_then_replace(run_root, cell, context, replay_seeds, cache):
++    outcome = real_validate(run_root, cell, context, replay_seeds, cache)
++    state["count"] = state["count"] + 1
++    if state["count"] == len(integrity.CELLS):
++        for target in integrity.CELLS:
++            path = runner.seed_path(run_root, target, 90000)
++            record = runner.read_json(path)
++            record["fpr"]["event"]["ever_pct"] = 77.0
++            runner.write_atomic(path, record)
++    return outcome
++
++
++before = summarize.validated_tables(root, "SMOKE", integrity.CELLS, validate_results.build_context(None), 1, "T")
++validate_results.validate_cell = validate_then_replace
++after = summarize.validated_tables(root, "SMOKE", integrity.CELLS, validate_results.build_context(None), 1, "T")
++validate_results.validate_cell = real_validate
++print("  file replaced after validation: paired FPR table changed:", before["tables"]["SMOKE_paired_fpr.csv"] != after["tables"]["SMOKE_paired_fpr.csv"])
++shutil.rmtree(work)
+diff --git a/b/reports/published/scripts/phase2_r2b_revert_check.py b/b/reports/published/scripts/phase2_r2b_revert_check.py
+new file mode 100644
+index 0000000..963e1fc
+--- /dev/null
++++ b/b/reports/published/scripts/phase2_r2b_revert_check.py
+@@ -0,0 +1,77 @@
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++SUMMARIZE = "experiments/published/summarize.py"
++VALIDATE = "experiments/published/validate_results.py"
++RELEASE = "experiments/published/release_check.py"
++
++REVERTS = []
++REVERTS.append({"name": "R2b-1: build_context no longer refuses an unverified PDF", "file": VALIDATE, "old": "    if not pdf[\"verified\"]:\n        raise ResultIntegrityError([pdf[\"detail\"]])\n    baseline = load_baseline()", "new": "    baseline = load_baseline()"})
++REVERTS.append({"name": "R2b-1: write_official guard removed", "file": SUMMARIZE, "old": "    if context.get(\"pdf_file_verified\") is not True:\n        raise ResultIntegrityError([\"official summaries need the published PDF verified against its pinned hash\"])\n", "new": ""})
++REVERTS.append({"name": "R2b-1: release check ignores the PDF", "file": RELEASE, "old": "pdf[\"verified\"] is True, pdf[\"detail\"]", "new": "True, pdf[\"detail\"]"})
++REVERTS.append({"name": "R2b-2: rerun trusts the existing manifest without verifying", "file": SUMMARIZE, "old": "        existing = verify_official(target, settings[\"cells\"], context, run_root)\n", "new": "        with open(os.path.join(target, \"summary_manifest.json\")) as handle:\n            existing = json.load(handle)\n"})
++REVERTS.append({"name": "R2b-2: unexpected files accepted", "file": SUMMARIZE, "old": "        if name != \"summary_manifest.json\" and name != \".DS_Store\" and name not in manifest[\"tables\"]:\n", "new": "        if False:\n"})
++REVERTS.append({"name": "R2b-2: failed validation outcome accepted", "file": SUMMARIZE, "old": "    if manifest[\"validation\"].get(\"outcome\") != \"PASS\" or manifest[\"pdf_file_verified\"] is not True:\n", "new": "    if False:\n"})
++REVERTS.append({"name": "R2b-3: pairs re-read storage after validation", "file": SUMMARIZE, "old": "        records_a = validated_views[pair[\"aewma\"][\"cell_id\"]]\n        records_b = validated_views[pair[\"static\"][\"cell_id\"]]\n", "new": "        records_a = load_cell_records(run_root, pair[\"aewma\"])[\"records\"]\n        records_b = load_cell_records(run_root, pair[\"static\"])[\"records\"]\n"})
++
++
++def copy_repo(target):
++    for name in ["dtd", "experiments", "tests"]:
++        shutil.copytree(os.path.join(ROOT, name), os.path.join(target, name), ignore=shutil.ignore_patterns("__pycache__"))
++    shutil.copytree(os.path.join(ROOT, "reports", "published"), os.path.join(target, "reports", "published"), ignore=shutil.ignore_patterns("logs", "__pycache__"))
++    shutil.copy(os.path.join(ROOT, "dynamic_trust_final_paper.pdf"), target)
++
++
++def run_tests(target):
++    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/published/test_journal_r2b_release_integrity.py"]
++    result = subprocess.run(command, cwd=target, capture_output=True, text=True)
++    failed = []
++    for line in result.stdout.split("\n"):
++        if line.startswith("FAILED") or line.startswith("ERROR"):
++            failed.append(line)
++    summary = result.stdout.strip().split("\n")[-1]
++    return {"failed": failed, "summary": summary}
++
++
++def main():
++    missed = 0
++    work = tempfile.mkdtemp()
++    target = os.path.join(work, "repo")
++    copy_repo(target)
++    control = run_tests(target)
++    print("unmodified fixes:", control["summary"])
++    if len(control["failed"]) > 0:
++        missed = missed + 1
++    for revert in REVERTS:
++        path = os.path.join(target, revert["file"])
++        with open(path) as handle:
++            original = handle.read()
++        if original.count(revert["old"]) != 1:
++            print("NOT APPLIED", revert["name"])
++            missed = missed + 1
++            continue
++        with open(path, "w") as handle:
++            handle.write(original.replace(revert["old"], revert["new"]))
++        outcome = run_tests(target)
++        with open(path, "w") as handle:
++            handle.write(original)
++        print("")
++        print(revert["name"])
++        print("  ", outcome["summary"])
++        for line in outcome["failed"]:
++            print("  ", line[:150])
++        if len(outcome["failed"]) == 0:
++            print("   NOT CAUGHT")
++            missed = missed + 1
++    shutil.rmtree(work)
++    print("")
++    print("reverts tried:", len(REVERTS), "| problems:", missed)
++    return missed
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/b/reports/published/scripts/phase2_r2b_validation.py b/b/reports/published/scripts/phase2_r2b_validation.py
+new file mode 100644
+index 0000000..5c51fd1
+--- /dev/null
++++ b/b/reports/published/scripts/phase2_r2b_validation.py
+@@ -0,0 +1,302 @@
++import gc
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import tracemalloc
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++sys.path.insert(0, ROOT)
++sys.path.insert(0, os.path.join(ROOT, "tests", "published"))
++
++import test_journal_r2_integrity as integrity
++import test_journal_r2b_release_integrity as r2b
++
++from experiments.published import registry, release_check, runner, summarize, validate_results
++
++SOURCE_RUN = os.path.join(runner.RESULTS_ROOT, "smoke_R2b_clean")
++REAL_RESULTS = runner.RESULTS_ROOT
++REAL_PDF = validate_results.PDF_PATH
++REAL_SELECT = runner.select_cells
++VERSION = "A2-smoke"
++FAILURES = []
++
++
++def heading(text):
++    print("")
++    print("=== " + text)
++
++
++def expect(condition, text):
++    if condition:
++        print("  OK   " + text)
++    else:
++        print("  FAIL " + text)
++        FAILURES.append(text)
++
++
++def fresh_run(work, name):
++    run = os.path.join(work, name)
++    os.makedirs(run)
++    shutil.copytree(os.path.join(SOURCE_RUN, "raw_trials"), os.path.join(run, "raw_trials"))
++    return run
++
++
++def official_exists(run):
++    return os.path.exists(os.path.join(run, "official"))
++
++
++def identities():
++    heading("Identities and things that must not have moved")
++    baseline = validate_results.load_baseline()
++    raw = runner.source_content_hash()
++    analysis = validate_results.analysis_content_hash(ROOT)
++    print("  git", runner.git_state())
++    print("  raw source hash", raw)
++    print("  analysis hash", analysis)
++    expect(raw.startswith("563027245b71"), "raw source hash is still the F2b value")
++    expect(baseline["raw_source_hash"] == raw, "frozen baseline equals the current raw source hash")
++    expect(baseline["analysis_hash"] == analysis, "frozen baseline equals the current analysis hash")
++    expect(not analysis.startswith("ada54e8c"), "analysis hash moved from F2b, as reporting code changed")
++    expect(validate_results.registry_matches_frozen_json(), "registry code expands to the frozen JSON (1,171 cells)")
++    expect(validate_results.sha256_file(validate_results.REGISTRY_JSON).startswith("0dfd6adb"), "EXPERIMENT_REGISTRY.json unchanged from F2")
++    expect(validate_results.sha256_file(validate_results.REGISTRY_YAML).startswith("2b7ebe05"), "PRE_REGISTERED_EXPERIMENTS.yaml unchanged from F2")
++    expect(validate_results.sha256_file(os.path.join(ROOT, "experiments", "published", "runner.py")).startswith("1b6ee84b"), "runner.py unchanged from F2b")
++    golden = subprocess.run(["git", "diff", "--stat", "bb0d94c", "--", "tests/published/golden"], cwd=ROOT, capture_output=True, text=True).stdout
++    expect(golden == "", "golden traces unchanged since commit bb0d94c")
++    with open(os.path.join(ROOT, "reports", "published", "APPROVALS.json")) as handle:
++        approvals = json.load(handle)
++    expect(approvals["approved_stages"] == [], "APPROVALS.json approves no stage")
++    present = sorted(os.listdir(REAL_RESULTS))
++    print("  results/published holds", present)
++    allowed = ["phase1_diagnostics", "phase2_samples", "smoke_R2_clean", "smoke_R2_resumed", "smoke_R2b_clean", "smoke_R2b_resumed", ".DS_Store"]
++    extra = []
++    for name in present:
++        if name not in allowed:
++            extra.append(name)
++    expect(extra == [], "no E1-E6 or A29 run folder exists")
++
++
++def pdf_refusal(work):
++    heading("R2b-1: official summary and release check refuse an unverified PDF (real smoke records, isolated copies)")
++    before = validate_results.sha256_file(REAL_PDF)
++    runner.RESULTS_ROOT = work
++    stand_in = os.path.join(work, "changed.pdf")
++    with open(REAL_PDF, "rb") as handle:
++        data = bytearray(handle.read())
++    data[len(data) // 2] = (data[len(data) // 2] + 1) % 256
++    with open(stand_in, "wb") as handle:
++        handle.write(bytes(data))
++    cases = {"missing": os.path.join(work, "absent.pdf"), "one byte changed": stand_in}
++    for label in sorted(cases):
++        name = "pdf_" + label.replace(" ", "_")
++        run = fresh_run(work, name)
++        validate_results.PDF_PATH = cases[label]
++        print("  --- PDF", label, ": official summary")
++        code = summarize.main(["--experiment", "SMOKE", "--run-id", name, "--analysis-version", VERSION])
++        expect(code == 2, "official summary exits 2 with the PDF " + label)
++        expect(not official_exists(run), "no official output written with the PDF " + label)
++        print("  --- PDF", label, ": release check")
++        code = release_check.main(["--stage", "phase3"])
++        expect(code == 1, "release_check --stage phase3 is NOT READY with the PDF " + label)
++        pdf_check = release_check.release_checks("phase3", {"approved_stages": ["phase3"]}, {"commit": "abc", "dirty": False}, validate_results.load_baseline(), release_check.current_state(), 100000.0)
++        failed = []
++        for check in pdf_check:
++            if not check["passed"]:
++                failed.append(check["check"])
++        expect(failed == ["published PDF bytes match the pinned hash"], "with every other condition good, the PDF alone blocks the release: " + str(failed))
++        metadata = {"analysis_version": "A2-override", "decision_id": "J-test", "reason": "attempted bypass", "raw_source_hash": runner.source_content_hash(), "registry_sha256": validate_results.sha256_file(validate_results.REGISTRY_JSON), "analysis_hash": validate_results.analysis_content_hash(ROOT)}
++        path = os.path.join(work, "metadata.json")
++        with open(path, "w") as handle:
++            json.dump(metadata, handle)
++        code = summarize.main(["--experiment", "SMOKE", "--run-id", name, "--analysis-version", "A2-override", "--analysis-metadata", path])
++        expect(code == 2 and not official_exists(run), "analysis metadata cannot bypass the check with the PDF " + label)
++    validate_results.PDF_PATH = REAL_PDF
++    print("  --- real PDF, release check (NOT READY is expected: no approval, uncommitted work)")
++    code = release_check.main(["--stage", "phase3"])
++    expect(code == 1, "today's release check stays NOT READY")
++    expect(release_check.current_state()["pdf"]["verified"] is True, "the real PDF verifies")
++    expect(validate_results.sha256_file(REAL_PDF) == before and before == validate_results.PDF_SHA256, "the real reference PDF was not altered: " + before)
++    runner.RESULTS_ROOT = REAL_RESULTS
++
++
++def snapshot(folder):
++    contents = {}
++    for name in sorted(os.listdir(folder)):
++        with open(os.path.join(folder, name), "rb") as handle:
++            contents[name] = handle.read()
++    return contents
++
++
++def restore(folder, contents):
++    shutil.rmtree(folder)
++    os.makedirs(folder)
++    for name in contents:
++        with open(os.path.join(folder, name), "wb") as handle:
++            handle.write(contents[name])
++
++
++def tampering(work):
++    heading("R2b-2: a rerun verifies an existing official summary first (real smoke records, isolated copy)")
++    runner.RESULTS_ROOT = work
++    run = fresh_run(work, "tamper")
++    code = summarize.main(["--experiment", "SMOKE", "--run-id", "tamper", "--analysis-version", VERSION])
++    expect(code == 0, "first official summary is written")
++    folder = summarize.official_folder(run, "SMOKE", VERSION, validate_results.analysis_content_hash(ROOT))
++    print("  tables:", sorted(os.listdir(folder)))
++    clean = snapshot(folder)
++    code = summarize.main(["--experiment", "SMOKE", "--run-id", "tamper", "--analysis-version", VERSION])
++    expect(code == 0, "untouched rerun is idempotent and reported identical")
++    expect(snapshot(folder) == clean, "untouched rerun changes no byte")
++    cases = []
++    for function in r2b.TAMPERINGS:
++        cases.append(function)
++    for function in cases:
++        print("  --- " + function.__name__)
++        function(folder)
++        tampered = snapshot(folder)
++        code = summarize.main(["--experiment", "SMOKE", "--run-id", "tamper", "--analysis-version", VERSION])
++        expect(code == 2, function.__name__ + ": rerun exits 2, not identical")
++        expect(snapshot(folder) == tampered, function.__name__ + ": refused rerun overwrites nothing")
++        restore(folder, clean)
++    code = summarize.main(["--experiment", "SMOKE", "--run-id", "tamper", "--analysis-version", VERSION])
++    expect(code == 0, "restored summary is accepted again")
++    print("  --- F2b summary A1-smoke, read-only check against the F2c analysis code")
++    context = validate_results.build_context(None)
++    stale = summarize.official_folder(SOURCE_RUN, "SMOKE", "A1-smoke", "ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e")
++    refused = False
++    try:
++        summarize.verify_official(stale, runner.select_cells("SMOKE", None, None), context, SOURCE_RUN)
++    except validate_results.ResultIntegrityError as error:
++        refused = True
++        print("  REFUSED:", error.problems)
++    expect(refused, "the F2b summary, kept as evidence, is refused as stale under the new analysis hash")
++    runner.RESULTS_ROOT = REAL_RESULTS
++
++
++def paired_rows(root):
++    rows = {}
++    pair = {"aewma": integrity.AEWMA, "static": integrity.STATIC}
++    records_a = summarize.load_cell_records(root, integrity.AEWMA)["records"]
++    records_b = summarize.load_cell_records(root, integrity.STATIC)["records"]
++    rows["fpr"] = summarize.fpr_comparison_rows(pair, records_a, records_b)
++    rows["ttd"] = summarize.ttd_comparison_rows(pair, records_a, records_b)
++    return rows
++
++
++def validated_pairs(work):
++    heading("R2b-3: paired tables come from validated records (tiny two-arm fixture of integrity tests)")
++    base = os.path.join(work, "finished")
++    options = {"source_hash": runner.source_content_hash(), "trace_seeds": 0}
++    for cell in integrity.CELLS:
++        runner.run_cell(cell, base, options)
++    context = validate_results.build_context(None)
++    expected = summarize.validated_tables(base, "SMOKE", integrity.CELLS, context, 1, "T")
++    clean_rows = paired_rows(base)
++    raced = os.path.join(work, "raced")
++    shutil.copytree(base, raced)
++    real = validate_results.validate_cell
++    validate_results.validate_cell = r2b.replacing_validator(real, integrity.CELLS)
++    built = summarize.validated_tables(raced, "SMOKE", integrity.CELLS, context, 1, "T")
++    validate_results.validate_cell = real
++    replaced_rows = paired_rows(raced)
++    expect(replaced_rows != clean_rows, "control: the records now on disk give different paired rows, so a re-read would be visible")
++    expect(built["tables"]["SMOKE_paired_fpr.csv"] == expected["tables"]["SMOKE_paired_fpr.csv"], "paired FPR table is byte-equal to the clean build, ignoring the replacement")
++    expect(built["tables"]["SMOKE_paired_ttd.csv"] == expected["tables"]["SMOKE_paired_ttd.csv"], "paired TtD table is byte-equal to the clean build, ignoring the replacement")
++    expect(built["file_hashes"] == expected["file_hashes"], "first-pass file hashes are kept for the manifest input digest")
++    print("  paired FPR table built from validated records:")
++    print(built["tables"]["SMOKE_paired_fpr.csv"])
++    forbidden = summarize.load_cell_records
++    summarize.load_cell_records = r2b.forbidden_read
++    again = summarize.validated_tables(base, "SMOKE", integrity.CELLS, context, 1, "T")
++    summarize.load_cell_records = forbidden
++    expect(again["tables"] == expected["tables"], "official tables build with the unvalidated read path disabled")
++    raced_official = os.path.join(work, "raced_official")
++    shutil.copytree(base, raced_official)
++    validate_results.validate_cell = r2b.replacing_validator(real, integrity.CELLS)
++    written = summarize.write_official({"run_root": raced_official, "run_id": "raced_official", "experiment": "SMOKE", "cells": integrity.CELLS, "analysis_version": "T1", "replay_seeds": 1, "context": context})
++    validate_results.validate_cell = real
++    refused = False
++    try:
++        summarize.verify_official(written["folder"], integrity.CELLS, context, raced_official)
++    except validate_results.ResultIntegrityError as error:
++        refused = True
++        print("  --verify says:", error.problems)
++    expect(refused, "--verify afterwards reports that the raw records changed")
++    corrupt = os.path.join(work, "corrupt")
++    shutil.copytree(base, corrupt)
++    integrity.malformed_gzip(corrupt)
++    refused = False
++    try:
++        summarize.validated_tables(corrupt, "SMOKE", integrity.CELLS, context, 1, "T")
++    except validate_results.ResultIntegrityError as error:
++        refused = True
++        print("  corrupt input:", error.problems[:1])
++    expect(refused, "corrupt input at the validation step still fails closed")
++
++
++def node_count(cell):
++    return runner.cell_params(cell)["N"]
++
++
++def memory_estimate():
++    heading("Memory for retained comparison views (estimate from smoke records; no experiment was run)")
++    cells = runner.select_cells("SMOKE", None, None)
++    cell = cells[0]
++    smoke_nodes = node_count(cell)
++    print("  measured cell", cell["cell_id"], "trials", cell["trials"], "nodes", smoke_nodes)
++    stored = summarize.load_cell_records(SOURCE_RUN, cell)["records"]
++    gc.collect()
++    tracemalloc.start()
++    views = []
++    for record in stored:
++        loaded = json.loads(json.dumps(record))
++        views.append(summarize.comparison_view(loaded, cell["primary_window"]))
++        del loaded
++    gc.collect()
++    used = tracemalloc.get_traced_memory()[0]
++    tracemalloc.stop()
++    per_record = used / float(len(views))
++    print("  retained bytes per record:", int(per_record))
++    print("  uncompressed JSON bytes per full record:", int(len(json.dumps(stored[0]))), "; per view:", int(len(json.dumps(views[0]))))
++    print("  estimate = runs x bytes per record x (cell nodes / smoke nodes), per summarised experiment; records of other sizes were not measured")
++    for name, cells_of in [("E1", registry.e1_cells), ("E2", registry.e2_cells), ("E3", registry.e3_cells), ("E4", registry.e4_cells), ("E5", registry.e5_cells), ("E6", registry.e6_cells)]:
++        seen = []
++        runs = 0
++        estimate = 0.0
++        for pair in summarize.comparison_pairs(cells_of()):
++            for arm in [pair["aewma"], pair["static"]]:
++                if arm["cell_id"] not in seen:
++                    seen.append(arm["cell_id"])
++                    runs = runs + arm["trials"]
++                    estimate = estimate + arm["trials"] * per_record * node_count(arm) / float(smoke_nodes)
++        print(" ", name, "paired cells", len(seen), "runs retained", runs, "estimated MB", round(estimate / (1024.0 * 1024.0), 1))
++
++
++def main():
++    print("Phase 2 R2b validation: no E1-E6 run is made; all tampering is on temporary copies")
++    work = tempfile.mkdtemp()
++    identities()
++    pdf_refusal(work)
++    tampering(work)
++    runner.select_cells = r2b_select
++    validated_pairs(work)
++    runner.select_cells = REAL_SELECT
++    memory_estimate()
++    identities()
++    shutil.rmtree(work)
++    print("")
++    print("failures:", len(FAILURES))
++    for failure in FAILURES:
++        print("  ", failure)
++    return len(FAILURES)
++
++
++def r2b_select(experiment, stage, cell_id):
++    return integrity.CELLS
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/b/reports/published/scripts/phase2_r2b_write_baseline.py b/b/reports/published/scripts/phase2_r2b_write_baseline.py
+new file mode 100644
+index 0000000..18631d2
+--- /dev/null
++++ b/b/reports/published/scripts/phase2_r2b_write_baseline.py
+@@ -0,0 +1,29 @@
++import json
++import os
++import sys
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++sys.path.insert(0, ROOT)
++
++from experiments.published import registry, runner, validate_results
++
++
++def main():
++    baseline = {}
++    baseline["purpose"] = "Frozen identity of the simulation code, analysis code and registry for official summaries (freeze F2c; the F2b version is kept at archive/ANALYSIS_BASELINE_F2b.json). Any difference requires explicit versioned analysis metadata."
++    baseline["raw_source_hash"] = runner.source_content_hash()
++    baseline["raw_source_files"] = runner.SOURCE_FILES
++    baseline["analysis_hash"] = validate_results.analysis_content_hash(ROOT)
++    baseline["analysis_files"] = validate_results.ANALYSIS_FILES
++    baseline["registry_version"] = registry.REGISTRY_VERSION
++    baseline["registry_sha256"] = validate_results.sha256_file(validate_results.REGISTRY_JSON)
++    baseline["registry_yaml_sha256"] = validate_results.sha256_file(validate_results.REGISTRY_YAML)
++    baseline["pdf_sha256"] = runner.PDF_SHA256
++    with open(validate_results.BASELINE_PATH, "w") as handle:
++        json.dump(baseline, handle, indent=1, sort_keys=True)
++        handle.write("\n")
++    print(json.dumps(baseline, indent=1, sort_keys=True))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/a/tests/published/test_journal_r2_provenance.py b/b/tests/published/test_journal_r2_provenance.py
+index b4df2e4..8401c1f 100644
+--- a/a/tests/published/test_journal_r2_provenance.py
++++ b/b/tests/published/test_journal_r2_provenance.py
+@@ -302,7 +302,7 @@ def test_repository_approvals_are_valid_and_empty():
+ 
+ def release_inputs():
+     baseline = {"raw_source_hash": "r", "analysis_hash": "a", "registry_sha256": "j", "registry_yaml_sha256": "y"}
+-    current = {"raw_source_hash": "r", "analysis_hash": "a", "registry_sha256": "j", "registry_yaml_sha256": "y", "registry_matches": True}
++    current = {"raw_source_hash": "r", "analysis_hash": "a", "registry_sha256": "j", "registry_yaml_sha256": "y", "registry_matches": True, "pdf": {"verified": True, "detail": "ok"}}
+     return {"baseline": baseline, "current": current, "git": {"commit": "abc", "dirty": False}, "approved": {"approved_stages": ["phase3"]}}
+ 
+ 
+diff --git a/b/tests/published/test_journal_r2b_release_integrity.py b/b/tests/published/test_journal_r2b_release_integrity.py
+new file mode 100644
+index 0000000..e6ae156
+--- /dev/null
++++ b/b/tests/published/test_journal_r2b_release_integrity.py
+@@ -0,0 +1,340 @@
++import json
++import os
++import shutil
++
++import pytest
++
++import test_journal_r2_integrity as integrity
++
++from experiments.published import release_check, runner, summarize, validate_results
++
++CELLS = integrity.CELLS
++AEWMA = integrity.AEWMA
++STATIC = integrity.STATIC
++
++
++@pytest.fixture(scope="module")
++def finished_run(tmp_path_factory):
++    root = str(tmp_path_factory.mktemp("r2b") / "run")
++    options = {"source_hash": runner.source_content_hash(), "trace_seeds": 0}
++    for cell in CELLS:
++        runner.run_cell(cell, root, options)
++    return root
++
++
++@pytest.fixture
++def frozen_to_current(monkeypatch):
++    baseline = {}
++    baseline["raw_source_hash"] = runner.source_content_hash()
++    baseline["analysis_hash"] = validate_results.analysis_content_hash(validate_results.ROOT)
++    baseline["registry_sha256"] = validate_results.sha256_file(validate_results.REGISTRY_JSON)
++    baseline["registry_yaml_sha256"] = validate_results.sha256_file(validate_results.REGISTRY_YAML)
++    baseline["registry_version"] = 2
++    monkeypatch.setattr(validate_results, "load_baseline", integrity.frozen_loader(baseline))
++
++
++@pytest.fixture
++def stand_in_pdf(tmp_path, monkeypatch):
++    path = tmp_path / "reference.pdf"
++    path.write_bytes(b"stand-in bytes")
++    monkeypatch.setattr(validate_results, "PDF_PATH", str(path))
++    monkeypatch.setattr(validate_results, "PDF_SHA256", validate_results.sha256_file(str(path)))
++    return path
++
++
++def run_summary(root, monkeypatch, version):
++    return integrity.run_main(root, monkeypatch, ["--analysis-version", version])
++
++
++def copy_run(finished_run, tmp_path):
++    return integrity.copy_run(finished_run, tmp_path)
++
++
++def official_summary_folder(root, version):
++    return summarize.official_folder(root, "SMOKE", version, validate_results.analysis_content_hash(validate_results.ROOT))
++
++
++def test_reference_pdf_check_accepts_exact_bytes_only(stand_in_pdf):
++    assert validate_results.verify_reference_pdf()["verified"] is True
++    stand_in_pdf.write_bytes(b"stand-in bytes changed")
++    result = validate_results.verify_reference_pdf()
++    assert result["verified"] is False
++    assert "pinned hash" in result["detail"]
++    os.remove(str(stand_in_pdf))
++    result = validate_results.verify_reference_pdf()
++    assert result["verified"] is False
++    assert "missing" in result["detail"]
++
++
++def test_directory_in_place_of_the_pdf_is_not_verified(tmp_path, monkeypatch):
++    monkeypatch.setattr(validate_results, "PDF_PATH", str(tmp_path))
++    assert validate_results.verify_reference_pdf()["verified"] is False
++
++
++def test_official_summary_refuses_a_missing_pdf(finished_run, tmp_path, monkeypatch, capsys, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    monkeypatch.setattr(validate_results, "PDF_PATH", str(tmp_path / "absent.pdf"))
++    assert run_summary(root, monkeypatch, "T1") == 2
++    assert "published PDF is missing" in capsys.readouterr().out
++    assert integrity.official_tables(root) == []
++    assert not os.path.exists(os.path.join(root, "official"))
++
++
++def test_official_summary_refuses_changed_pdf_bytes(finished_run, tmp_path, monkeypatch, capsys, frozen_to_current, stand_in_pdf):
++    root = copy_run(finished_run, tmp_path)
++    stand_in_pdf.write_bytes(b"not the published paper")
++    assert run_summary(root, monkeypatch, "T1") == 2
++    assert "pinned hash" in capsys.readouterr().out
++    assert not os.path.exists(os.path.join(root, "official"))
++
++
++def test_analysis_metadata_cannot_bypass_the_pdf_check(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    metadata = {"analysis_version": "T2", "decision_id": "J-test", "reason": "test", "raw_source_hash": runner.source_content_hash(), "registry_sha256": validate_results.sha256_file(validate_results.REGISTRY_JSON), "analysis_hash": validate_results.analysis_content_hash(validate_results.ROOT)}
++    path = tmp_path / "metadata.json"
++    path.write_text(json.dumps(metadata))
++    monkeypatch.setattr(validate_results, "PDF_PATH", str(tmp_path / "absent.pdf"))
++    assert integrity.run_main(root, monkeypatch, ["--analysis-version", "T2", "--analysis-metadata", str(path)]) == 2
++    assert not os.path.exists(os.path.join(root, "official"))
++
++
++def test_write_official_refuses_an_unverified_context_directly(finished_run, tmp_path, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    context = validate_results.build_context(None)
++    context["pdf_file_verified"] = False
++    with pytest.raises(validate_results.ResultIntegrityError):
++        summarize.write_official({"run_root": root, "run_id": "run", "experiment": "SMOKE", "cells": CELLS, "analysis_version": "T1", "replay_seeds": 1, "context": context})
++    assert not os.path.exists(os.path.join(root, "official"))
++
++
++def test_verify_mode_refuses_a_missing_pdf(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    assert run_summary(root, monkeypatch, "T1") == 0
++    folder = official_summary_folder(root, "T1")
++    monkeypatch.setattr(validate_results, "PDF_PATH", str(tmp_path / "absent.pdf"))
++    assert integrity.run_main(root, monkeypatch, ["--verify", folder]) == 2
++
++
++def good_release_state():
++    baseline = {"raw_source_hash": "r", "analysis_hash": "a", "registry_sha256": "j", "registry_yaml_sha256": "y"}
++    current = {"raw_source_hash": "r", "analysis_hash": "a", "registry_sha256": "j", "registry_yaml_sha256": "y", "registry_matches": True, "pdf": {"verified": True, "detail": "ok"}}
++    return {"baseline": baseline, "current": current, "git": {"commit": "abc", "dirty": False}, "approved": {"approved_stages": ["phase3"]}}
++
++
++def failed_names(state):
++    checks = release_check.release_checks("phase3", state["approved"], state["git"], state["baseline"], state["current"], 1000.0)
++    names = []
++    for check in checks:
++        if not check["passed"]:
++            names.append(check["check"])
++    return names
++
++
++def test_release_gate_needs_a_verified_pdf():
++    state = good_release_state()
++    assert failed_names(state) == []
++    state["current"]["pdf"] = {"verified": False, "detail": "published PDF is missing"}
++    assert failed_names(state) == ["published PDF bytes match the pinned hash"]
++    del state["current"]["pdf"]
++    assert failed_names(state) == ["published PDF bytes match the pinned hash"]
++
++
++@pytest.mark.parametrize("change", ["missing", "changed"])
++def test_release_check_command_is_not_ready_without_the_real_pdf_bytes(change, tmp_path, monkeypatch, capsys, stand_in_pdf):
++    if change == "missing":
++        os.remove(str(stand_in_pdf))
++    else:
++        stand_in_pdf.write_bytes(b"not the published paper")
++    assert release_check.main(["--stage", "phase3"]) == 1
++    output = capsys.readouterr().out
++    assert "FAIL published PDF bytes match the pinned hash" in output
++    assert "NOT READY" in output
++
++
++def test_real_reference_pdf_verifies_against_the_paper_manifest():
++    assert validate_results.verify_reference_pdf()["verified"] is True
++    path = os.path.join(validate_results.ROOT, "reports", "published", "PUBLISHED_PAPER_MANIFEST.json")
++    with open(path) as handle:
++        manifest = json.load(handle)
++    assert manifest["reference_pdf"]["sha256"] == validate_results.PDF_SHA256
++    assert validate_results.load_baseline()["pdf_sha256"] == validate_results.PDF_SHA256
++
++
++def edit_table(folder):
++    with open(os.path.join(folder, "SMOKE_cells.csv"), "a") as handle:
++        handle.write("edited\n")
++
++
++def delete_table(folder):
++    os.remove(os.path.join(folder, "SMOKE_paired_fpr.csv"))
++
++
++def delete_manifest(folder):
++    os.remove(os.path.join(folder, "summary_manifest.json"))
++
++
++def corrupt_manifest(folder):
++    with open(os.path.join(folder, "summary_manifest.json"), "w") as handle:
++        handle.write("{not json")
++
++
++def add_unexpected_table(folder):
++    with open(os.path.join(folder, "SMOKE_extra.csv"), "w") as handle:
++        handle.write("a,b\n")
++
++
++def rehash_edited_table(folder):
++    edit_table(folder)
++    path = os.path.join(folder, "summary_manifest.json")
++    with open(path) as handle:
++        manifest = json.load(handle)
++    manifest["tables"]["SMOKE_cells.csv"] = validate_results.sha256_file(os.path.join(folder, "SMOKE_cells.csv"))
++    with open(path, "w") as handle:
++        json.dump(manifest, handle)
++
++
++def remove_table_and_its_manifest_entry(folder):
++    delete_table(folder)
++    path = os.path.join(folder, "summary_manifest.json")
++    with open(path) as handle:
++        manifest = json.load(handle)
++    del manifest["tables"]["SMOKE_paired_fpr.csv"]
++    with open(path, "w") as handle:
++        json.dump(manifest, handle)
++
++
++def manifest_records_failed_validation(folder):
++    path = os.path.join(folder, "summary_manifest.json")
++    with open(path) as handle:
++        manifest = json.load(handle)
++    manifest["validation"]["outcome"] = "FAIL"
++    with open(path, "w") as handle:
++        json.dump(manifest, handle)
++
++
++TAMPERINGS = [edit_table, delete_table, delete_manifest, corrupt_manifest, add_unexpected_table, rehash_edited_table, remove_table_and_its_manifest_entry, manifest_records_failed_validation]
++
++
++def folder_snapshot(folder):
++    contents = {}
++    for name in sorted(os.listdir(folder)):
++        with open(os.path.join(folder, name), "rb") as handle:
++            contents[name] = handle.read()
++    return contents
++
++
++@pytest.mark.parametrize("tampering", TAMPERINGS)
++def test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone(tampering, finished_run, tmp_path, monkeypatch, capsys, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    assert run_summary(root, monkeypatch, "T1") == 0
++    folder = official_summary_folder(root, "T1")
++    tampering(folder)
++    before = folder_snapshot(folder)
++    capsys.readouterr()
++    assert run_summary(root, monkeypatch, "T1") == 2
++    output = capsys.readouterr().out
++    assert "REFUSED" in output
++    assert "identical" not in output.split("\n")[0]
++    assert folder_snapshot(folder) == before
++
++
++def test_untouched_official_summary_stays_idempotent(finished_run, tmp_path, monkeypatch, capsys, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    assert run_summary(root, monkeypatch, "T1") == 0
++    folder = official_summary_folder(root, "T1")
++    before = folder_snapshot(folder)
++    capsys.readouterr()
++    assert run_summary(root, monkeypatch, "T1") == 0
++    assert capsys.readouterr().out.startswith("identical ")
++    assert folder_snapshot(folder) == before
++
++
++def forbidden_read(run_root, cell):
++    raise AssertionError("paired tables must not re-read stored records")
++
++
++def replacing_validator(real, cells):
++    state = {"count": 0}
++
++    def validate_then_replace(run_root, cell, context, replay_seeds, cache):
++        outcome = real(run_root, cell, context, replay_seeds, cache)
++        state["count"] = state["count"] + 1
++        if state["count"] == len(cells):
++            for target in cells:
++                for seed in range(90000, 90004):
++                    path = runner.seed_path(run_root, target, seed)
++                    record = runner.read_json(path)
++                    record["fpr"]["event"]["ever_pct"] = 77.0
++                    record["fpr"]["event"]["denominator"] = 1
++                    record["groups"]["honest_counted"] = [0]
++                    record["detection"] = None
++                    runner.write_atomic(path, record)
++        return outcome
++    return validate_then_replace
++
++
++def test_paired_tables_never_read_storage_after_validation(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    monkeypatch.setattr(summarize, "load_cell_records", forbidden_read)
++    built = summarize.validated_tables(root, "SMOKE", CELLS, validate_results.build_context(None), 1, "T")
++    assert "SMOKE_paired_fpr.csv" in built["tables"]
++    assert "SMOKE_paired_ttd.csv" in built["tables"]
++
++
++def test_paired_tables_use_validated_records_when_files_change_after_validation(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    context = validate_results.build_context(None)
++    clean_root = copy_run(finished_run, tmp_path / "clean")
++    expected = summarize.validated_tables(clean_root, "SMOKE", CELLS, context, 1, "T")
++    root = copy_run(finished_run, tmp_path / "raced")
++    real = validate_results.validate_cell
++    monkeypatch.setattr(validate_results, "validate_cell", replacing_validator(real, CELLS))
++    built = summarize.validated_tables(root, "SMOKE", CELLS, context, 1, "T")
++    assert built["tables"]["SMOKE_paired_fpr.csv"] == expected["tables"]["SMOKE_paired_fpr.csv"]
++    assert built["tables"]["SMOKE_paired_ttd.csv"] == expected["tables"]["SMOKE_paired_ttd.csv"]
++    assert built["tables"] == expected["tables"]
++    assert validate_results.input_digest(built["file_hashes"]) == validate_results.input_digest(expected["file_hashes"])
++
++
++def test_files_changed_after_validation_are_caught_by_verify(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    real = validate_results.validate_cell
++    monkeypatch.setattr(validate_results, "validate_cell", replacing_validator(real, CELLS))
++    context = validate_results.build_context(None)
++    result = summarize.write_official({"run_root": root, "run_id": "run", "experiment": "SMOKE", "cells": CELLS, "analysis_version": "T1", "replay_seeds": 1, "context": context})
++    with pytest.raises(validate_results.ResultIntegrityError) as error:
++        summarize.verify_official(result["folder"], CELLS, context, root)
++    assert "raw records changed" in error.value.problems[0]
++
++
++def test_corrupt_input_at_validation_still_fails_closed(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    integrity.malformed_gzip(root)
++    assert run_summary(root, monkeypatch, "T1") == 2
++    assert integrity.official_tables(root) == []
++
++
++def test_comparison_view_is_enough_for_both_paired_tables_and_matches_full_records(finished_run):
++    window = AEWMA["primary_window"]
++    full_a = summarize.load_cell_records(finished_run, AEWMA)["records"]
++    full_b = summarize.load_cell_records(finished_run, STATIC)["records"]
++    views_a = []
++    views_b = []
++    for record in full_a:
++        views_a.append(summarize.comparison_view(record, window))
++    for record in full_b:
++        views_b.append(summarize.comparison_view(record, window))
++    pair = {"aewma": AEWMA, "static": STATIC}
++    assert summarize.fpr_comparison_rows(pair, views_a, views_b) == summarize.fpr_comparison_rows(pair, full_a, full_b)
++    assert summarize.ttd_comparison_rows(pair, views_a, views_b) == summarize.ttd_comparison_rows(pair, full_a, full_b)
++
++
++def test_official_manifest_maps_the_registry_source_hash_to_the_authorized_one(finished_run, tmp_path, monkeypatch, frozen_to_current):
++    root = copy_run(finished_run, tmp_path)
++    assert run_summary(root, monkeypatch, "T1") == 0
++    with open(os.path.join(official_summary_folder(root, "T1"), "summary_manifest.json")) as handle:
++        notes = json.load(handle)["notes"]
++    assert summarize.SOURCE_HASH_NOTE in notes
++    with open(validate_results.REGISTRY_JSON) as handle:
++        registry_hash = json.load(handle)["journal_source_hash"]
++    assert registry_hash[:16] in summarize.SOURCE_HASH_NOTE
++    assert validate_results.load_baseline()["raw_source_hash"][:16] in summarize.SOURCE_HASH_NOTE

@@ -1,0 +1,17 @@
+dtd_v2_static_mean window A target 0.8 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_v2_static_mean__A__t0.8.csv
+  progress 60 of 151 skipped 0 elapsed s 121.7
+  progress 120 of 151 skipped 0 elapsed s 263.1
+dtd_v2_static_mean A 0.8 finished in 341.2 s
+dtd_v2_static_mean window A target 0.85 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_v2_static_mean__A__t0.85.csv
+  progress 60 of 151 skipped 0 elapsed s 153.0
+  progress 120 of 151 skipped 0 elapsed s 311.8
+dtd_v2_static_mean A 0.85 finished in 397.1 s
+dtd_v2_static_mean window A target 0.95 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_v2_static_mean__A__t0.95.csv
+  progress 60 of 151 skipped 0 elapsed s 157.2
+  progress 120 of 151 skipped 0 elapsed s 311.9
+dtd_v2_static_mean A 0.95 finished in 386.2 s
+dtd_v2_static_mean window A target 0.97 : 151 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_v2_static_mean__A__t0.97.csv
+  progress 60 of 151 skipped 0 elapsed s 143.4
+  progress 120 of 151 skipped 0 elapsed s 297.6
+dtd_v2_static_mean A 0.97 finished in 377.1 s
+run_benchmark total time (s): 1501.5

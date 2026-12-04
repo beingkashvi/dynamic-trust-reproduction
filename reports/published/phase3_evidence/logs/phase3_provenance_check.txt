@@ -1,0 +1,8 @@
+current source hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+E1 cells 31 records 3100 traces 6
+E2 cells 490 records 49000 traces 60
+git_commit_at_run {'211f483db5e6f3915e4ffbcd56726306fd7b7c54': 52100}
+git_dirty_at_run {'False': 52100}
+temporary files 0
+experiments on disk ['E1', 'E2']
+problems 0

@@ -1,0 +1,528 @@
+--- reports/published/phase6_evidence/r6b/pre_correction/model.py	2026-11-06 17:24:12
++++ theory_published/model.py	2026-11-07 13:27:09
+@@ -1,4 +1,5 @@
+ import math
++from fractions import Fraction
+ 
+ 
+ def population_sigma(reports):
+@@ -213,11 +214,43 @@
+     return math.ceil((-math.log(tau) - w_pre / K) / ((delta - epsilon_bar) * alpha_min / K))
+ 
+ 
++def crossing_rounds(delta_prime, start, alpha_min, target, strict):
++    floor_value = Fraction(delta_prime)
++    origin = Fraction(start)
++    rate = Fraction(alpha_min)
++    goal = Fraction(target)
++    if rate <= 0 or rate >= 1:
++        raise ValueError("alpha_min must be in (0, 1)")
++    if not origin < goal or not goal < floor_value:
++        raise ValueError("requires start < target < delta_prime")
++    gap = floor_value - goal
++    remaining = floor_value - origin
++    rounds = 0
++    while True:
++        rounds = rounds + 1
++        remaining = remaining * (1 - rate)
++        if remaining < gap:
++            return rounds
++        if remaining == gap and not strict:
++            return rounds
++
++
+ def corrected_ttd_bound(delta_prime, start, alpha_min, K, tau):
+-    target = threshold_weight(K, tau)
+-    return math.ceil(math.log((delta_prime - target) / (delta_prime - start)) / math.log(1 - alpha_min))
++    return crossing_rounds(delta_prime, start, alpha_min, threshold_weight(K, tau), True)
+ 
+ 
++def superseded_ceiling_bound(delta_prime, start, alpha_min, K, tau):
++    return crossing_rounds(delta_prime, start, alpha_min, threshold_weight(K, tau), False)
++
++
++def floor_formula_float(delta_prime, start, alpha_min, target):
++    return math.floor(math.log((delta_prime - target) / (delta_prime - start)) / math.log(1 - alpha_min)) + 1
++
++
++def cumulative_ttd(start, delta, target):
++    return math.floor((target - start) / delta) + 1
++
++
+ def eq18_raw(K, epsilon, S_pre, E0, alpha_base):
+     return math.log(K * epsilon / (S_pre * E0)) / math.log(1 - alpha_base)
+ 
+--- reports/published/phase6_evidence/r6b/pre_correction/claims.py	2026-11-06 23:55:42
++++ theory_published/claims.py	2026-11-07 13:27:09
+@@ -53,17 +53,17 @@
+     for t in [100, 400]:
+         w_adv = t * MU_D
+         needed = (target - w_adv) / DELTA
+-        actual = math.ceil(needed)
++        actual = model.cumulative_ttd(w_adv, DELTA, target)
+         claimed = math.ceil(w_adv / (DELTA - MU_D))
+-        honest_flagged = w_adv >= target
++        honest_flagged = w_adv > target
+         result["rows"].append({"t": t, "w_adv": w_adv, "actual": actual, "claimed": claimed, "honest_flagged": honest_flagged})
+         print("  T=" + str(t) + " w_adv " + format(w_adv, ".4f") + " actual delay " + str(actual) + " Eq.4 lower bound " + str(claimed) + " honest already flagged " + str(honest_flagged))
+     heading("Static TtD against honest history, fixed K and K proportional to history")
+     result["history"] = []
+     for t in [50, 100, 200, 400]:
+-        fixed = math.ceil((target - t * MU_D) / DELTA)
++        fixed = model.cumulative_ttd(t * MU_D, DELTA, target)
+         scaled_target = model.threshold_weight(K_STATIC * t / 100.0, TAU)
+-        scaled = math.ceil((scaled_target - t * MU_D) / DELTA)
++        scaled = model.cumulative_ttd(t * MU_D, DELTA, scaled_target)
+         result["history"].append({"t": t, "fixed": fixed, "scaled": scaled})
+         print("  T=" + str(t) + " TtD with K=31.5 fixed " + str(fixed) + " | with K=0.315*T " + str(scaled))
+     return result
+@@ -334,6 +334,8 @@
+     show("cases", corrected["cases"])
+     show("violations", corrected["violations"])
+     show("cases where the bound is exact", corrected["exact"])
++    show("cases where the withdrawn ceiling form differs from the strict bound", corrected["ceiling_differs"])
++    show("violations of the withdrawn ceiling form under the strict predicate", corrected["ceiling_violations"])
+     result["corrected"] = corrected
+ 
+     heading("T2(h) denominator: delta <= epsilon_bar leaves the bound undefined or negative")
+@@ -452,6 +454,9 @@
+     cases = 0
+     violations = 0
+     exact = 0
++    ceiling_differs = 0
++    ceiling_violations = 0
++    formula_differs = 0
+     target = model.threshold_weight(K_AEWMA, TAU)
+     for i in range(1, 60):
+         delta = target + i * 0.1
+@@ -460,10 +465,15 @@
+             for j in range(1, 20):
+                 alpha_min = j * 0.05
+                 bound = model.corrected_ttd_bound(delta, start, alpha_min, K_AEWMA, TAU)
++                ceiling = model.superseded_ceiling_bound(delta, start, alpha_min, K_AEWMA, TAU)
++                if ceiling != bound:
++                    ceiling_differs = ceiling_differs + 1
++                if model.floor_formula_float(delta, start, alpha_min, target) != bound:
++                    formula_differs = formula_differs + 1
+                 for pattern in range(4):
+                     weight = start
+                     t = 0
+-                    while weight < target and t < bound + 1:
++                    while weight <= target and t < bound + 1:
+                         t = t + 1
+                         alpha = alpha_min + (1 - alpha_min) * pattern_value(pattern, t)
+                         report = delta * (1 + pattern_value(pattern, t + 1))
+@@ -471,11 +481,212 @@
+                     cases = cases + 1
+                     if t > bound:
+                         violations = violations + 1
++                    if t > ceiling:
++                        ceiling_violations = ceiling_violations + 1
+                     if pattern == 0 and t == bound:
+                         exact = exact + 1
+-    return {"cases": cases, "violations": violations, "exact": exact}
++    return {"cases": cases, "violations": violations, "exact": exact, "ceiling_differs": ceiling_differs, "ceiling_violations": ceiling_violations, "formula_differs": formula_differs}
++
++
++def strict_rounds_exact(delta_prime, start, alpha_min, target, limit):
++    weight = start
++    for t in range(1, limit + 1):
++        weight = (1 - alpha_min) * weight + alpha_min * delta_prime
++        if weight > target:
++            return t
++    return None
+ 
+ 
++def boundary_row(label, delta_prime, start, alpha_min, target):
++    ceiling = model.crossing_rounds(delta_prime, start, alpha_min, target, False)
++    strict = model.crossing_rounds(delta_prime, start, alpha_min, target, True)
++    actual = strict_rounds_exact(delta_prime, start, alpha_min, target, 1000)
++    print("  " + label + ": withdrawn ceiling " + str(ceiling) + " corrected " + str(strict) + " actual strict flag " + str(actual))
++    return {"ceiling": ceiling, "corrected": strict, "actual": actual}
++
++
++def exact_crossing_family():
++    cases = 0
++    ceiling_failures = 0
++    corrected_failures = 0
++    corrected_not_exact = 0
++    adversarial_cases = 0
++    adversarial_failures = 0
++    float_formula_failures = 0
++    delta_prime = Fraction(3)
++    for q in range(2, 13):
++        for p in range(1, q):
++            alpha_min = Fraction(p, q)
++            for m in range(1, 7):
++                for start in [Fraction(0), Fraction(1, 4), Fraction(1)]:
++                    target = delta_prime - (delta_prime - start) * (1 - alpha_min) ** m
++                    ceiling = model.crossing_rounds(delta_prime, start, alpha_min, target, False)
++                    strict = model.crossing_rounds(delta_prime, start, alpha_min, target, True)
++                    actual = strict_rounds_exact(delta_prime, start, alpha_min, target, 1000)
++                    cases = cases + 1
++                    if actual > ceiling:
++                        ceiling_failures = ceiling_failures + 1
++                    if actual > strict:
++                        corrected_failures = corrected_failures + 1
++                    if actual != strict:
++                        corrected_not_exact = corrected_not_exact + 1
++                    if model.floor_formula_float(float(delta_prime), float(start), float(alpha_min), float(target)) != strict:
++                        float_formula_failures = float_formula_failures + 1
++                    for pattern in range(1, 4):
++                        weight = start
++                        t = 0
++                        while weight <= target and t < strict + 1:
++                            t = t + 1
++                            alpha = alpha_min + (1 - alpha_min) * Fraction(pattern_value(pattern, t))
++                            report = delta_prime * (1 + Fraction(pattern_value(pattern, t + 1)))
++                            weight = (1 - alpha) * weight + alpha * report
++                        adversarial_cases = adversarial_cases + 1
++                        if t > strict:
++                            adversarial_failures = adversarial_failures + 1
++    return {"cases": cases, "ceiling_failures": ceiling_failures, "corrected_failures": corrected_failures, "corrected_not_exact": corrected_not_exact, "adversarial_cases": adversarial_cases, "adversarial_failures": adversarial_failures, "float_formula_failures": float_formula_failures}
++
++
++def corrected_boundary():
++    heading("R6b-1 exact arithmetic with w*=1: w0=0, alpha_min=1/2")
++    half = Fraction(1, 2)
++    one = Fraction(1)
++    zero = Fraction(0)
++    result = {}
++    result["equality"] = boundary_row("exact equality d'=2", Fraction(2), zero, half, one)
++    result["just_above"] = boundary_row("just above d'=2+1/1000", Fraction(2001, 1000), zero, half, one)
++    result["just_below"] = boundary_row("just below d'=2-1/1000", Fraction(1999, 1000), zero, half, one)
++    result["ordinary"] = boundary_row("ordinary non-integer d'=3, alpha_min=1/10", Fraction(3), zero, Fraction(1, 10), Fraction(109, 100))
++
++    heading("R6b-1 floats through the project model at Table 3 K and tau")
++    target = model.threshold_weight(K_AEWMA, TAU)
++    delta_prime = 2.0 * target
++    show("w*", target)
++    show("withdrawn ceiling bound", model.superseded_ceiling_bound(delta_prime, 0.0, 0.5, K_AEWMA, TAU))
++    show("corrected bound", model.corrected_ttd_bound(delta_prime, 0.0, 0.5, K_AEWMA, TAU))
++    show("constant_alpha_ttd", model.constant_alpha_ttd(delta_prime, 0.0, 0.5, K_AEWMA, TAU, 100))
++    reports = [[0.0, 0.0, 0.0, 0.0, delta_prime]] * 2
++    history = model.simulate(reports, "aewma", 0.5, 0.0, K_AEWMA, 0.5, TAU)
++    show("consensus after rounds 1 and 2", [history[0]["consensus"], history[1]["consensus"]])
++    show("S after round 1", history[0]["scores"][4])
++    show("S after round 2", history[1]["scores"][4])
++    show("S1 < tau", history[0]["scores"][4] < TAU)
++    show("S2 < tau", history[1]["scores"][4] < TAU)
++    show("first flag in the full model", model.first_flag_round(history, 4))
++    result["float"] = {"ceiling": model.superseded_ceiling_bound(delta_prime, 0.0, 0.5, K_AEWMA, TAU), "corrected": model.corrected_ttd_bound(delta_prime, 0.0, 0.5, K_AEWMA, TAU), "actual": model.constant_alpha_ttd(delta_prime, 0.0, 0.5, K_AEWMA, TAU, 100), "simulated": model.first_flag_round(history, 4), "consensus": history[0]["consensus"], "s1": history[0]["scores"][4], "s2": history[1]["scores"][4]}
++    just_above = model.corrected_ttd_bound(delta_prime + 1e-9, 0.0, 0.5, K_AEWMA, TAU)
++    show("float just above: corrected, actual", [just_above, model.constant_alpha_ttd(delta_prime + 1e-9, 0.0, 0.5, K_AEWMA, TAU, 100)])
++    result["float_above"] = {"corrected": just_above, "actual": model.constant_alpha_ttd(delta_prime + 1e-9, 0.0, 0.5, K_AEWMA, TAU, 100)}
++    ordinary = model.corrected_ttd_bound(3.0, 0.0, 0.1, K_AEWMA, TAU)
++    show("float ordinary d'=3, alpha_min=0.1: withdrawn, corrected, actual", [model.superseded_ceiling_bound(3.0, 0.0, 0.1, K_AEWMA, TAU), ordinary, model.constant_alpha_ttd(3.0, 0.0, 0.1, K_AEWMA, TAU, 100)])
++    result["float_ordinary"] = {"ceiling": model.superseded_ceiling_bound(3.0, 0.0, 0.1, K_AEWMA, TAU), "corrected": ordinary, "actual": model.constant_alpha_ttd(3.0, 0.0, 0.1, K_AEWMA, TAU, 100)}
++
++    heading("R6b-1 exact-crossing family in rational arithmetic, strict predicate")
++    family = exact_crossing_family()
++    show("cases", family["cases"])
++    show("withdrawn ceiling is below the actual strict flag", family["ceiling_failures"])
++    show("corrected bound is below the actual strict flag", family["corrected_failures"])
++    show("corrected bound differs from the actual constant-alpha flag", family["corrected_not_exact"])
++    show("adversarial varying-alpha cases", family["adversarial_cases"])
++    show("adversarial violations of the corrected bound", family["adversarial_failures"])
++    show("naive float floor(x)+1 differs from the exact corrected bound", family["float_formula_failures"])
++    result["family"] = family
++    return result
++
++
++def product_rows(sequence, rounds):
++    product = Fraction(1)
++    total = Fraction(0)
++    products = []
++    for s in range(1, rounds + 1):
++        rate = sequence(s)
++        product = product * (1 - rate)
++        total = total + rate
++        products.append(product)
++    return {"products": products, "total": total}
++
++
++def rate_summable(s):
++    return Fraction(1, (s + 1) * (s + 1))
++
++
++def rate_harmonic(s):
++    return Fraction(1, s + 1)
++
++
++def rate_one_then_summable(s):
++    if s == 1:
++        return Fraction(1)
++    return Fraction(1, (s + 1) * (s + 1))
++
++
++def enumerate_independent_alpha(start, rounds):
++    alphas = [Fraction(1, 4), Fraction(3, 4)]
++    reports = [Fraction(1), Fraction(3)]
++    total = Fraction(0)
++    for path in itertools.product([0, 1, 2, 3], repeat=rounds):
++        value = start
++        for choice in path:
++            alpha = alphas[choice // 2]
++            report = reports[choice % 2]
++            value = (1 - alpha) * value + alpha * report
++        total = total + value
++    return total / (4 ** rounds)
++
++
++def conditional_theorem1():
++    result = {}
++    rounds = 200
++    mu = Fraction(2)
++    heading("R6b-2 identity by direct path enumeration: alpha independent of d, exact")
++    identity_ok = True
++    for start in [Fraction(5), Fraction(2), Fraction(-1, 3)]:
++        for t in range(1, 7):
++            expected = enumerate_independent_alpha(start, t)
++            if expected - mu != (start - mu) * Fraction(1, 2) ** t:
++                identity_ok = False
++    show("E[w_t]-mu = (w0-mu) prod(1-E[alpha_s]) for t=1..6, three starts", identity_ok)
++    result["identity_ok"] = identity_ok
++
++    heading("R6b-2 degenerate start w0=mu: error is zero at every t, with a finite sum")
++    summable = product_rows(rate_summable, rounds)
++    all_zero = True
++    for product in summable["products"]:
++        if (mu - mu) * product != 0:
++            all_zero = False
++    show("sum of E[alpha_s], 200 rounds, below 1", float(summable["total"]))
++    show("error is zero at every t", all_zero)
++    result["degenerate_zero"] = all_zero
++    result["summable_total"] = summable["total"]
++
++    heading("R6b-2 necessity: w0 != mu, all E[alpha_s] < 1, finite sum, no convergence")
++    closed_ok = True
++    for index in range(rounds):
++        t = index + 1
++        if summable["products"][index] != Fraction(t + 2, 2 * (t + 1)):
++            closed_ok = False
++    start = Fraction(5)
++    show("product equals (t+2)/(2(t+1)) for t=1..200", closed_ok)
++    show("error at t=200 with w0=5, mu=2", float((start - mu) * summable["products"][-1]))
++    show("analytic limit of the error", float((start - mu) / 2))
++    result["summable_closed"] = closed_ok
++    result["summable_error"] = (start - mu) * summable["products"][-1]
++
++    heading("R6b-2 sufficiency: divergent sum")
++    harmonic = product_rows(rate_harmonic, rounds)
++    show("product at t=200 equals 1/201", harmonic["products"][-1] == Fraction(1, 201))
++    show("error at t=200 with w0=5, mu=2", float((start - mu) * harmonic["products"][-1]))
++    result["harmonic_product"] = harmonic["products"][-1]
++
++    heading("R6b-2 one round with E[alpha_s]=1: product zero with a finite sum")
++    finite = product_rows(rate_one_then_summable, rounds)
++    show("sum of E[alpha_s], 200 rounds, below 2", float(finite["total"]))
++    show("error after round 1 with w0=5, mu=2", (start - mu) * finite["products"][0])
++    show("error at t=200", (start - mu) * finite["products"][-1])
++    result["one_total"] = finite["total"]
++    result["one_products"] = [finite["products"][0], finite["products"][-1]]
++    return result
++
++
+ def pattern_value(pattern, t):
+     if pattern == 0:
+         return 0.0
+@@ -871,7 +1082,7 @@
+         raw = model.constant_alpha_ttd(DELTA, MU_D, raw_alpha, K_AEWMA, TAU, 10000)
+         normalized = model.constant_alpha_ttd(DELTA, MU_D, normalized_alpha, K_AEWMA, TAU, 10000)
+         target = model.threshold_weight(K_STATIC, TAU)
+-        static = math.ceil((target - 100 * MU_D) / DELTA)
++        static = model.cumulative_ttd(100 * MU_D, DELTA, target)
+         rows.append({"attackers": attackers, "sigma": sigma, "raw_alpha": raw_alpha, "normalized_alpha": normalized_alpha, "raw": raw, "normalized": normalized, "static": static})
+         print("  |A|=" + str(attackers) + " sigma " + format(sigma, ".4f") + " alpha raw " + format(raw_alpha, ".4f") + " normalized " + format(normalized_alpha, ".4f") + " | formula raw " + str(raw) + " normalized " + str(normalized) + " static " + str(static) + " | E6 official " + str(official[attackers]))
+     crossing = (model.threshold_weight(K_AEWMA, TAU) - MU_D) / (DELTA - MU_D)
+@@ -887,7 +1098,9 @@
+     results["property2"] = property2()
+     results["property3"] = property3()
+     results["theorem1"] = theorem1()
++    results["conditional_theorem1"] = conditional_theorem1()
+     results["theorem2"] = theorem2()
++    results["corrected_boundary"] = corrected_boundary()
+     results["theorem3"] = theorem3()
+     results["theorem4"] = theorem4()
+     results["proposition1"] = proposition1()
+--- reports/published/phase6_evidence/r6b/pre_correction/test_phase6_theory.py	2026-11-06 21:08:52
++++ tests/published/test_phase6_theory.py	2026-11-07 13:34:12
+@@ -101,6 +101,18 @@
+     assert result["variance"] == [Fraction(1, 7), Fraction(1, 3), Fraction(3, 5), Fraction(1)]
+ 
+ 
++def test_conditional_theorem1_quantifiers():
++    result = claims.conditional_theorem1()
++    assert result["identity_ok"] is True
++    assert result["degenerate_zero"] is True
++    assert result["summable_total"] < 1
++    assert result["summable_closed"] is True
++    assert result["summable_error"] > Fraction(3, 2)
++    assert result["harmonic_product"] == Fraction(1, 201)
++    assert result["one_total"] < 2
++    assert result["one_products"] == [Fraction(0), Fraction(0)]
++
++
+ def test_theorem2_counterexamples():
+     result = claims.theorem2()
+     assert result["low"]["bound"] == 2
+@@ -142,9 +154,78 @@
+     corrected = claims.theorem2()["corrected"]
+     assert corrected["violations"] == 0
+     assert corrected["cases"] == 17936
+-    assert corrected["exact"] > 0
++    assert corrected["exact"] == 4484
++    assert corrected["formula_differs"] == 0
+ 
+ 
++def test_corrected_bound_exact_equality_needs_one_more_round():
++    result = claims.corrected_boundary()
++    assert result["equality"] == {"ceiling": 1, "corrected": 2, "actual": 2}
++    assert result["float"]["ceiling"] == 1
++    assert result["float"]["corrected"] == 2
++    assert result["float"]["actual"] == 2
++    assert result["float"]["simulated"] == 2
++    assert result["float"]["consensus"] == [0, 1, 2, 3]
++    assert result["float"]["s1"] == claims.TAU
++    assert not result["float"]["s1"] < claims.TAU
++    assert result["float"]["s2"] < claims.TAU
++
++
++def test_corrected_bound_near_equality_and_ordinary_cases():
++    result = claims.corrected_boundary()
++    assert result["just_above"] == {"ceiling": 1, "corrected": 1, "actual": 1}
++    assert result["just_below"] == {"ceiling": 2, "corrected": 2, "actual": 2}
++    assert result["ordinary"] == {"ceiling": 5, "corrected": 5, "actual": 5}
++    assert result["float_above"] == {"corrected": 1, "actual": 1}
++    assert result["float_ordinary"] == {"ceiling": 5, "corrected": 5, "actual": 5}
++
++
++def test_exact_crossing_family_breaks_the_ceiling_only():
++    family = claims.corrected_boundary()["family"]
++    assert family["cases"] == 1188
++    assert family["ceiling_failures"] == family["cases"]
++    assert family["corrected_failures"] == 0
++    assert family["corrected_not_exact"] == 0
++    assert family["adversarial_cases"] == 3 * family["cases"]
++    assert family["adversarial_failures"] == 0
++
++
++def test_corrected_bound_does_not_rely_on_float_floor():
++    target = Fraction(3) - Fraction(3) * Fraction(2, 3) ** 2
++    assert model.crossing_rounds(Fraction(3), Fraction(0), Fraction(1, 3), target, True) == 3
++    assert claims.corrected_boundary()["family"]["float_formula_failures"] > 0
++
++
++def test_corrected_bound_rejects_inputs_outside_its_domain():
++    target = model.threshold_weight(claims.K_AEWMA, claims.TAU)
++    for alpha_min in [0.0, 1.0]:
++        with pytest.raises(ValueError):
++            model.corrected_ttd_bound(3.0, 0.0, alpha_min, claims.K_AEWMA, claims.TAU)
++    with pytest.raises(ValueError):
++        model.corrected_ttd_bound(target, 0.0, 0.5, claims.K_AEWMA, claims.TAU)
++    with pytest.raises(ValueError):
++        model.corrected_ttd_bound(3.0, target, 0.5, claims.K_AEWMA, claims.TAU)
++
++
++def test_strict_predicate_is_never_flagged_when_delta_equals_threshold():
++    target = model.threshold_weight(claims.K_AEWMA, claims.TAU)
++    assert model.constant_alpha_ttd(target, 0.0, 0.5, claims.K_AEWMA, claims.TAU, 100000) is None
++
++
++def test_cumulative_ttd_is_strict_at_integer_crossings():
++    assert model.cumulative_ttd(0.0, 1.0, 2.0) == 3
++    assert model.cumulative_ttd(0.0, 1.0, 2.5) == 3
++    assert model.cumulative_ttd(0.0, 1.0, 1.5) == 2
++
++
++def test_recovery_bound_is_safe_at_exact_equality():
++    bound = model.eq18_bound(1.0, 0.125, 0.5, 1.0, 0.5)
++    assert bound == 2
++    excess = 1.0 * 0.5 ** bound
++    assert abs(model.trust_of(excess, 1.0) * 0.5 - 0.5) < 0.125
++    assert model.recovery_rounds(-math.log(0.5), 1.0, 0.5, 1.0, 0.125, 100) <= bound
++
++
+ def test_theorem2_history_length_absent_when_stationary():
+     assert claims.theorem2()["history"] == [1, 1, 1]
+ 
+@@ -297,6 +378,17 @@
+     assert freeze["trust"][4] < claims.TAU
+ 
+ 
++def test_exact_equality_boundary_replays_through_frozen_core():
++    target = model.threshold_weight(claims.K_AEWMA, claims.TAU)
++    reports = [0.0, 0.0, 0.0, 0.0, 2.0 * target]
++    first = frozen_trust_after([reports], 0.5, 0.0, claims.K_AEWMA, 0.5)
++    second = frozen_trust_after([reports, reports], 0.5, 0.0, claims.K_AEWMA, 0.5)
++    assert first["consensus"] == [0, 1, 2, 3]
++    assert second["consensus"] == [0, 1, 2, 3]
++    assert not first["trust"][4] < claims.TAU
++    assert second["trust"][4] < claims.TAU
++
++
+ def test_monte_carlo_helpers_are_seed_deterministic():
+     first = monte_carlo.pair_bias(5, 1.0, claims.SIGMA_NOISE, 20000, 7)
+     second = monte_carlo.pair_bias(5, 1.0, claims.SIGMA_NOISE, 20000, 7)
+@@ -327,6 +419,31 @@
+         assert required in names
+ 
+ 
++def test_r6b_changes_only_the_two_new_statements_in_the_matrix():
++    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++    published = os.path.join(root, "reports", "published")
++    with open(os.path.join(published, "THEOREM_VERDICT_MATRIX.csv"), newline="") as handle:
++        current = list(csv.DictReader(handle))
++    with open(os.path.join(published, "phase6_evidence", "r6b", "pre_correction", "THEOREM_VERDICT_MATRIX.csv"), newline="") as handle:
++        original = list(csv.DictReader(handle))
++    assert len(current) == len(original)
++    changed = []
++    for index in range(len(current)):
++        assert current[index]["claim_id"] == original[index]["claim_id"]
++        assert current[index]["final_status"] == original[index]["final_status"]
++        assert current[index]["proof_verdict"] == original[index]["proof_verdict"]
++        if current[index] != original[index]:
++            changed.append(current[index]["claim_id"])
++    assert changed == ["T1-CONDITIONAL", "T2-CONDITIONAL"]
++    for row in current:
++        if row["claim_id"] == "T2-CONDITIONAL":
++            assert "floor(x)+1" in row["claim"]
++            assert "S<tau" in row["claim"]
++        if row["claim_id"] == "T1-CONDITIONAL":
++            assert "sufficient" in row["claim"]
++            assert "necessary only if w0 != mu" in row["claim"]
++
++
+ def test_smallest_greedy_shortfall_example():
+     graph = claims.graph_from_mask(6, 926)
+     edges = []
+--- reports/published/phase6_evidence/r6b/pre_correction/phase6_write_matrix.py	2026-11-06 17:44:22
++++ reports/published/scripts/phase6_write_matrix.py	2026-11-07 13:34:12
+@@ -25,11 +25,11 @@
+     "T1": "test_theorem1_two_point_counterexample_is_exact",
+     "T1-ALPHAMIN": "test_theorem1_no_uniform_alpha_min_freezes_a_stationary_pair",
+     "T1-EQ15": "test_theorem1_initial_state_weight_is_not_zero_at_finite_horizon",
+-    "T1-CONDITIONAL": "test_theorem1_constant_alpha_identity_is_exact",
++    "T1-CONDITIONAL": "test_conditional_theorem1_quantifiers",
+     "T2-LOWDELTA": "test_theorem2_counterexamples",
+     "T2-LINEAR": "test_eq16_never_exceeds_true_ttd_under_constant_alpha",
+     "T2-CAPTURE": "test_attackers_only_set_keeps_attackers_unflagged_with_honest_majority",
+-    "T2-CONDITIONAL": "test_corrected_bound_has_no_violation",
++    "T2-CONDITIONAL": "test_corrected_bound_exact_equality_needs_one_more_round",
+     "T2-HISTORY": "test_theorem2_history_length_absent_when_stationary",
+     "ATTACK-VECTOR": "test_volatility_freeze_blocks_detection_that_static_makes",
+     "T3": "test_theorem3_counterexamples",
+@@ -61,11 +61,11 @@
+ row("T1", "For any pair with stationary disagreement (mean mu_d, finite variance), lim E[w_t]=mu_d", "p.9 Sec.5.1 Theorem 1 Eq.14", "Stationary d_t; finite variance", "alpha_t independent of d_t and w_{t-1}; sum of E[alpha_t] diverges", "The proof takes expectations as if weights were independent of d_t, but alpha_t and d_t come from the same reports", "COUNTEREXAMPLE FOUND", "Exact: N=2, d in {1,3}: limit 7/4, mu_d=2. Gaussian: bias -1.307% (normalized) and -0.127% (raw) at N=20", "deterministic exact plus quadrature and seeded Monte Carlo", "THEORY Sec.4.1", TEST, "COUNTEREXAMPLE FOUND", "Stationary limit is E[alpha d]/E[alpha] = mu_d + Cov(alpha,d)/E[alpha] for i.i.d. rounds. Practically small for honest N=20 under raw beta")
+ row("T1-ALPHAMIN", "alpha_t >= alpha_min > 0 for all t, since sigma_t is finite and beta bounded", "p.9 proof of Theorem 1", "sigma_t finite each round", "A uniform bound on sigma_t", "Finite each round does not give a uniform bound. Gaussian reports have unbounded sigma_t", "COUNTEREXAMPLE FOUND", "Pair with constant d=1, third node at s^2: w tends to 0.8316, not 1; initial-state weight 0.1684 never decays", "deterministic numeric with stated tail bound", "THEORY Sec.4.1", TEST, "COUNTEREXAMPLE FOUND", "alpha_min exists only if sigma_t is bounded, for example by a report cap, which the paper does not state")
+ row("T1-EQ15", "Unrolled w_t with weights summing to 1", "p.9 Eq.15", "Infinite past", "Product of (1-alpha) tends to 0", "Finite horizon omits the initial-state term; Eq.15 as printed also has a typo-level notation gap", "INCOMPLETE OR UNSUPPORTED PROOF", "Three rounds: data weights 47/50, initial weight 3/50", "deterministic exact", "THEORY Sec.4.1", TEST, "INCOMPLETE OR UNSUPPORTED PROOF", "Correct identity: data weights plus product of (1-alpha) equal 1")
+-row("T1-CONDITIONAL", "Convergence when alpha_t is constant or independent; rate and variance remark", "p.9 proof of Theorem 1, last sentence", "Added: alpha_t independent of (d_t, w_{t-1}); sum E[alpha_t]=infinity", "None further", "Independent derivation complete", "PROVEN AS STATED", "Identity exact for t=1..20; variance factor alpha/(2-alpha)", "deterministic exact", "THEORY Sec.4.1", TEST, "VALID WITH ADDITIONAL ASSUMPTIONS", "New conditional statement, not the published theorem. Variance remark requires constant alpha and uncorrelated d_t")
++row("T1-CONDITIONAL", "Corrected under R6b-2: E[w_t]-mu=(w0-mu)prod(1-E[alpha_s]). Sum E[alpha_s]=infinity is sufficient from every start; it is necessary only if w0 != mu and every E[alpha_s]<1", "p.9 proof of Theorem 1, last sentence; corrected statement is not in the journal", "Added: alpha_t in [0,1] independent of (d_t, w_{t-1}); E[d_t]=mu for every t", "w0=mu gives zero error at every t with any sum; E[alpha_s]=1 at one round gives zero error with a finite sum", "Independent derivation complete. Earlier unqualified 'if and only if' withdrawn; it was false for w0=mu", "PROVEN AS STATED", "Identity exact for t=1..20 and by path enumeration; a_s=1/(s+1)^2: product (t+2)/(2(t+1)), w0=5 mu=2 error tends to 3/2, w0=mu error 0; a_1=1 then summable: error 0; variance factor alpha/(2-alpha)", "deterministic exact", "THEORY Sec.4.1; R6B_CORRECTIONS", TEST, "VALID WITH ADDITIONAL ASSUMPTIONS", "New conditional statement, not the published theorem. Table 3 has alpha_t<=0.8 so E[alpha_s]=1 cannot occur, but Eq.11 alpha is not independent of d_t in general. Variance remark requires constant alpha and uncorrelated d_t")
+ row("T2-LOWDELTA", "TtD <= ceil((-ln tau - w_pre/K)/((delta-eps_bar)*alpha_min/K)) for a whitewashing attack of magnitude delta", "p.9 Sec.5.1 Theorem 2 Eq.16", "alpha_t >= alpha_min > 0", "delta > K ln(1/tau) + margin; delta > eps_bar", "No lower limit on delta. Weight converges to delta, so below K ln(1/tau) it never crosses", "COUNTEREXAMPLE FOUND", "delta=1.0, N=5: Eq.16=2, no flag in 2000 rounds, trust settles at 0.4316", "deterministic exact", "THEORY Sec.4.2", TEST, "COUNTEREXAMPLE FOUND", "See T2-CONDITIONAL")
+ row("T2-LINEAR", "Proof step: weight increases by at least alpha_min(delta-eps_bar) each round", "p.9 proof of Theorem 2", "Same", "Same", "Invalid: increment is alpha_t(d_t-w_{t-1}), which shrinks geometrically. For constant alpha=alpha_min and w_pre=eps_bar, Eq.16 is a lower bound on TtD (Bernoulli)", "COUNTEREXAMPLE FOUND", "39,501 grid cases: Eq.16 never above true TtD, strictly below in 3,742. delta=3, normalized beta: bound 10, true 12. delta=1.1, alpha=0.8: bound 2, true 3", "deterministic exact", "THEORY Sec.4.2", TEST, "COUNTEREXAMPLE FOUND", "The bound can hold when alpha_t exceeds alpha_min, or by coincidence of ceil: raw beta delta=3 gives bound 1, true 1")
+ row("T2-CAPTURE", "Eq.16 with no graph assumption", "p.9 Theorem 2", "None on C_t", "C_t contained in honest nodes", "Attacker average weight depends on C_t, which the proof ignores. Honest disagreement can give an attackers-only set", "COUNTEREXAMPLE FOUND", "N=5, |H|=3: attackers never flagged, trust 1.0, all honest flagged by round 60", "deterministic exact", "THEORY Sec.4.2", TEST, "COUNTEREXAMPLE FOUND", "Consistent with the project's E2, E4, E5 audits (project-generated)")
+-row("T2-CONDITIONAL", "Corrected bound: TtD <= ceil(ln((d'-w*)/(d'-w0))/ln(1-alpha_min)) with w*=K ln(1/tau)", "Not in the journal; replaces Eq.16", "Added: d_t >= d' > w* on every edge to C_t; C_t in H, i not in C_t; alpha_t >= alpha_min; w0 <= d'", "S <= tau at the boundary", "Independent derivation complete", "PROVEN AS STATED", "17,936 cases with time-varying alpha and reports, 0 violations", "deterministic grid", "THEORY Sec.4.2", TEST, "VALID WITH ADDITIONAL ASSUMPTIONS", "New conditional proposition; not attributed to the authors")
++row("T2-CONDITIONAL", "Corrected under R6b-1: strict flag S<tau by round floor(x)+1, x=ln((d'-w*)/(d'-w0))/ln(1-alpha_min), w*=K ln(1/tau)", "Not in the journal; replaces Eq.16", "Added: d_t >= d' on every edge to H; C_t nonempty subset of H, i not in C_t; alpha_min <= alpha_t <= 1; 0<alpha_min<1; edges start at or above w0; w0 < w* < d'", "None further; flagging is strict", "Independent derivation complete. Earlier ceil(x) form withdrawn: one round too small when x is an integer", "PROVEN AS STATED", "Equality w0=0, d'=2w*, alpha_min=1/2: old bound 1, corrected 2, actual 2, including frozen-core replay. 1,188 exact crossings: ceil form too small in all, floor(x)+1 exact in all; 3,564 varying cases 0 violations. 17,936 float grid cases 0 violations under the strict predicate, but that grid never reaches equality", "deterministic exact and grid", "THEORY Sec.4.2; R6B_CORRECTIONS", TEST, "VALID WITH ADDITIONAL ASSUMPTIONS", "New conditional proposition; not attributed to the authors. Tight under constant alpha. Evaluate with exact comparison, since floor(x)+1 in floats misrounds at integer crossings")
+ row("T2-HISTORY", "Bound independent of pre-attack history length", "p.9 end of proof of Theorem 2", "AEWMA", "Pre-attack weight at its stationary value", "Length does not enter; state does. Valid conditionally", "VALID WITH ADDITIONAL ASSUMPTIONS", "TtD 1,1,1 after 10,100,10000 honest rounds, noise-free", "deterministic exact", "THEORY Sec.4.2", TEST, "VALID WITH ADDITIONAL ASSUMPTIONS", "Does not rescue Eq.16's value")
+ row("ATTACK-VECTOR", "The paper proves the adaptation does not open a new attack vector", "p.2 Sec.1, citing Sect.7.4", "Coordinated attacks", "Report bounds; removal of flagged reporters from sigma_t", "No proof appears in Sect.7.4, which is experimental. A sacrificial outlier inflates sigma_t and suppresses alpha_t", "COUNTEREXAMPLE FOUND", "N=5, delta=3, outlier 10000: AEWMA does not flag the attacker in 40 rounds, static flags at round 10. Outlier 10000*t^2: weight stays below 0.00099 for all t", "deterministic exact with analytic limit", "THEORY Sec.4.3", TEST, "COUNTEREXAMPLE FOUND", "Outlier is flagged in round 1. If flagged nodes were removed from sigma_t, or reports capped, the attack changes; neither is specified. Slashing cost depends on A-15")
+ row("T3", "FPR_AEWMA(gamma) <= FPR_static/(1+beta*gamma*sigma_normal)", "p.9 Sec.5.2 Theorem 3 Eq.17", "Flash crash, multiplier gamma", "Distribution, K values, theta, FPR metric, attacker state; zero comparator", "Claim is universally stated and false. A restricted version for some configuration is not excluded", "COUNTEREXAMPLE FOUND", "N=3, K as Table 3: FPR 1/3 against static 0, right side 0. Positive comparator: 1/3 against right side 0.0168. Gaussian N=20 no attackers: gamma=10 44.75% against 35.1%, gamma=20 97.3% against 46.6%", "deterministic exact plus seeded Monte Carlo", "THEORY Sec.5", TEST, "COUNTEREXAMPLE FOUND", "At gamma<=5 no-attacker Monte Carlo gives 0=0. Paper's 0.06% vs 6.9% satisfies the inequality but is not explained by it. Fig.4 at 4x appears to violate it (visual read). E5 project data violates it under frozen assumptions")

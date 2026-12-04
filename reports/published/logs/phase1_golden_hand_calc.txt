@@ -1,0 +1,54 @@
+A_raw
+   round 0 sigma 0.4 alpha 0.571429 order [0, 1, 2, 3] flags [False, False, False, False, True]
+      averages [0.0, 0.0, 0.0, 0.0, 0.5714285714285715]
+      trust [1.0, 1.0, 1.0, 1.0, 0.3189065573239704]
+      stake [1.0, 1.0, 1.0, 1.0, 0.31890655732397044] consensus 0.0
+   round 1 sigma 0.0 alpha 0.8 order [0, 1, 2, 3, 4] flags [False, False, False, False, False]
+      averages [0.022857142857142857, 0.022857142857142857, 0.022857142857142857, 0.022857142857142857, 0.09142857142857143]
+      trust [0.9553148703077865, 0.9553148703077865, 0.9553148703077865, 0.9553148703077865, 0.8328871311145208]
+      stake [1.0, 1.0, 1.0, 1.0, 0.31890655732397044] consensus 0.1
+A_normalized
+   round 0 sigma 0.4 alpha 0.266667 order [0, 1, 2, 3] flags [False, False, False, False, False]
+      averages [0.0, 0.0, 0.0, 0.0, 0.26666666666666666]
+      trust [1.0, 1.0, 1.0, 1.0, 0.5866462195100318]
+      stake [1.0, 1.0, 1.0, 1.0, 1.0] consensus 0.0
+   round 1 sigma 0.0 alpha 0.8 order [0, 1, 2, 3, 4] flags [False, False, False, False, False]
+      averages [0.010666666666666665, 0.010666666666666665, 0.010666666666666665, 0.010666666666666665, 0.04266666666666666]
+      trust [0.9788926126429459, 0.9788926126429459, 0.9788926126429459, 0.9788926126429459, 0.9182061646627812]
+      stake [1.0, 1.0, 1.0, 1.0, 1.0] consensus 0.1
+B_raw
+   round 0 sigma 0.502494 alpha 0.532448 order [0, 1] flags [False, False, True, True]
+      averages [0.026622406364893943, 0.026622406364893943, 0.5058257209329848, 0.5590705336627728]
+      trust [0.9481478654000061, 0.9481478654000061, 0.3636179894869595, 0.3268868908950017]
+      stake [1.0, 1.0, 0.36361798948695956, 0.3268868908950018] consensus 0.05
+   round 1 sigma 0.502494 alpha 0.532448 order [0, 1] flags [False, False, True, True]
+      averages [0.039069762316636975, 0.039069762316636975, 0.7423254840161023, 0.8204650086493764]
+      trust [0.9248353802239139, 0.9248353802239139, 0.22658141103238358, 0.19379972135973833]
+      stake [1.0, 1.0, 0.08238907713471372, 0.06335058837160251] consensus 0.05
+B_normalized
+   round 0 sigma 0.502494 alpha 0.265783 order [1, 0] flags [False, False, False, False]
+      averages [0.013289146371370767, 0.013289146371370767, 0.25249378105604453, 0.2790720737987861]
+      trust [0.973771801585816, 0.973771801585816, 0.603513081808423, 0.5722701278467901]
+      stake [1.0, 1.0, 1.0, 1.0] consensus 0.05
+   round 1 sigma 0.502494 alpha 0.265783 order [0, 1] flags [False, False, False, True]
+      averages [0.023046264517147197, 0.023046264517147197, 0.43787902582579674, 0.48397155486009114]
+      trust [0.9549535971684706, 0.9549535971684706, 0.4165461364790217, 0.37986357278162347]
+      stake [1.0, 1.0, 1.0, 0.3798635727816235] consensus 0.05
+S_static
+   round 0 sigma 0.4 alpha 0.571429 order [0, 1, 2, 3] flags [False, False, False, False, False]
+      averages [0.0, 0.0, 0.0, 0.0, 1.0]
+      trust [1.0, 1.0, 1.0, 1.0, 0.6065306597126334]
+      stake [1.0, 1.0, 1.0, 1.0, 1.0] consensus 0.0
+   round 1 sigma 0.0 alpha 0.8 order [0, 1, 2, 3] flags [False, False, False, False, False]
+      averages [0.0, 0.0, 0.0, 0.0, 1.0]
+      trust [1.0, 1.0, 1.0, 1.0, 0.6065306597126334]
+      stake [1.0, 1.0, 1.0, 1.0, 1.0] consensus 0.1
+S_static_time_averaged
+   round 0 sigma 0.4 alpha 0.571429 order [0, 1, 2, 3] flags [False, False, False, False, True]
+      averages [0.0, 0.0, 0.0, 0.0, 1.0]
+      trust [1.0, 1.0, 1.0, 1.0, 0.1353352832366127]
+      stake [1.0, 1.0, 1.0, 1.0, 0.1353352832366127] consensus 0.0
+   round 1 sigma 0.0 alpha 0.8 order [0, 1, 2, 3] flags [False, False, False, False, True]
+      averages [0.0, 0.0, 0.0, 0.0, 0.5]
+      trust [1.0, 1.0, 1.0, 1.0, 0.36787944117144233]
+      stake [1.0, 1.0, 1.0, 1.0, 0.04978706836786395] consensus 0.1

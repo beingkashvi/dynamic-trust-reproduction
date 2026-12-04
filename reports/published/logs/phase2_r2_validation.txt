@@ -1,0 +1,191 @@
+
+=== Identities
+  git HEAD {'commit': 'bb0d94cefbc0dcb49edeb09de1d447b4b875fc89', 'dirty': True}
+  raw source hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+  analysis hash ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e
+  registry JSON 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+  registry YAML 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+  OK   frozen baseline equals the current raw source hash
+  OK   frozen baseline equals the current analysis hash
+  OK   registry code expands to the frozen F2 JSON (1,171 cells)
+  OK   EXPERIMENT_REGISTRY.json unchanged from F2
+  OK   PRE_REGISTERED_EXPERIMENTS.yaml unchanged from F2
+
+=== Negative tests: every corruption is refused with a nonzero exit and no official table
+  OK   missing_last_seed                exit 2 | SMOKE-734750899e seed 90003: missing record
+  OK   missing_first_seed               exit 2 | SMOKE-298be154e7 seed 90000: missing record
+  OK   missing_whole_cell               exit 2 | SMOKE-298be154e7: whole cell is missing
+  OK   wrong_source_hash                exit 2 | SMOKE-734750899e seed 90001: wrong source hash (00000000000000000000000000000000000000000000000000000000000000
+  OK   wrong_pdf_hash                   exit 2 | SMOKE-734750899e seed 90001: wrong PDF hash (0000000000000000000000000000000000000000000000000000000000000000 
+  OK   wrong_cell_id                    exit 2 | SMOKE-734750899e seed 90001: wrong cell id (SMOKE-298be154e7 vs expected SMOKE-734750899e)
+  OK   wrong_config_hash                exit 2 | SMOKE-734750899e seed 90001: wrong configuration hash (0000000000000000 vs expected c512d4613901902e)
+  OK   wrong_registry_version           exit 2 | SMOKE-734750899e seed 90001: wrong registry version (1 vs expected 2)
+  OK   wrong_seed_inside_file           exit 2 | SMOKE-734750899e seed 90001: record seed 90002 does not match its file name
+  OK   duplicated_record                exit 2 | SMOKE-734750899e seed 90001: record seed 90000 does not match its file name
+  OK   record_copied_from_other_cell    exit 2 | SMOKE-734750899e seed 90001: wrong cell id (SMOKE-298be154e7 vs expected SMOKE-734750899e)
+  OK   malformed_gzip                   exit 2 | SMOKE-734750899e seed 90002: malformed record file (BadGzipFile)
+  OK   truncated_gzip                   exit 2 | SMOKE-734750899e seed 90002: malformed record file (EOFError)
+  OK   gzip_of_invalid_json             exit 2 | SMOKE-734750899e seed 90002: malformed record file (JSONDecodeError)
+  OK   record_is_not_an_object          exit 2 | SMOKE-734750899e seed 90002: record is not a JSON object
+  OK   extra_unintended_seed            exit 2 | SMOKE-734750899e: unexpected file seed_090004.json.gz
+  OK   duplicate_under_another_name     exit 2 | SMOKE-734750899e: unexpected file seed_090000.json.gz.copy
+  OK   leftover_temporary_file          exit 2 | SMOKE-734750899e: unexpected file seed_090000.json.gz.tmp-123
+  OK   unregistered_cell_folder         exit 2 | unregistered cell folder under SMOKE: SMOKE-0000000000
+  OK   wrong_report_hash                exit 2 | SMOKE-734750899e seed 90001: report hash does not match the regenerated report stream
+  OK   wrong_schedule                   exit 2 | SMOKE-734750899e seed 90001: provenance schedule does not match the registered cell
+  OK   wrong_calibration                exit 2 | SMOKE-734750899e seed 90001: calibration values do not match the recomputed calibration
+  OK   wrong_honest_set                 exit 2 | SMOKE-734750899e seed 90001: counted honest nodes differ from the regenerated reports
+  OK   wrong_group_count                exit 2 | SMOKE-734750899e seed 90001: group counts are inconsistent with the group members
+  OK   wrong_denominator                exit 2 | SMOKE-734750899e seed 90001: FPR window event denominator differs from the counted honest set
+  OK   percent_disagrees_with_counts    exit 2 | SMOKE-734750899e seed 90001: FPR window event ever_pct is inconsistent with its counts
+  OK   impossible_counts                exit 2 | SMOKE-734750899e seed 90001: FPR window event counts are impossible
+  OK   changed_scoring_window           exit 2 | SMOKE-734750899e seed 90001: scoring windows differ from the protocol rule
+  OK   changed_primary_window           exit 2 | SMOKE-734750899e seed 90001: primary window differs from the registered cell
+  OK   preflagged_attacker_with_ttd     exit 2 | SMOKE-734750899e seed 90001: a pre-flagged attacker carries a fresh TtD
+  OK   trace_wrong_length               exit 2 | SMOKE-734750899e seed 90001: trace mis_size is not one value per round
+  OK   trace_disagrees_with_fpr         exit 2 | SMOKE-734750899e seed 90001: honest flag counts disagree with the full-run FPR block
+  OK   missing_block                    exit 2 | SMOKE-734750899e seed 90001: graph or trace block missing
+  OK   alpha_role_mislabelled           exit 2 | SMOKE-298be154e7 seed 90001: alpha role does not match the method
+  OK   cell_file_tampered               exit 2 | SMOKE-734750899e: cell.json differs from the registered cell, key or calibrated parameters
+  OK   cell_file_missing                exit 2 | SMOKE-734750899e: cell.json is missing
+
+=== Clean and resumed execution on the calm non-headline smoke cells (seeds 90000+)
+   SMOKE-e429ef245c interrupted after 5 seeds; resume skipped 5 and wrote 5
+   SMOKE-9baa21461f interrupted after 5 seeds; resume skipped 5 and wrote 5
+   SMOKE-c09826846c interrupted after 5 seeds; resume skipped 5 and wrote 5
+   SMOKE-0243dd2d66 interrupted after 2 seeds; resume skipped 2 and wrote 2
+   SMOKE-71729b67d5 interrupted after 2 seeds; resume skipped 2 and wrote 2
+   SMOKE-01c566c061 interrupted after 1 seeds; resume skipped 1 and wrote 2
+  OK   clean and resumed: 41 of 41 record files byte-identical
+  OK   idempotent rerun wrote 0 files
+
+=== Official summary pipeline on the completed smoke run (non-headline)
+written /Users/kashvi/Desktop/dtd/results/published/smoke_R2b_clean/official/SMOKE/analysis_A1-smoke__ada54e8c8586
+validated records: 41 | analysis hash: ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e
+  OK   official summary of the complete run succeeds
+  manifest: records 41 | cells 6 | replayed 6 | relation frozen_baseline | tables ['SMOKE_cells.csv', 'SMOKE_graph_degeneracy.csv', 'SMOKE_paired_fpr.csv', 'SMOKE_scoring_windows.csv']
+  OK   41 records validated, one seed per cell replayed
+identical /Users/kashvi/Desktop/dtd/results/published/smoke_R2b_clean/official/SMOKE/analysis_A1-smoke__ada54e8c8586
+validated records: 41 | analysis hash: ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e
+  OK   identical rerun reports identical and writes nothing
+verified /Users/kashvi/Desktop/dtd/results/published/smoke_R2b_clean/official/SMOKE/analysis_A1-smoke__ada54e8c8586 analysis A1-smoke records 41
+  OK   --verify accepts the current summary
+written /Users/kashvi/Desktop/dtd/results/published/smoke_R2b_resumed/official/SMOKE/analysis_A1-smoke__ada54e8c8586
+validated records: 41 | analysis hash: ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e
+  OK   clean and resumed runs give byte-identical official tables
+REFUSED: no official summary was produced or accepted.
+   SMOKE-e429ef245c: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-e429ef245c seed 90000: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90001: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90002: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90003: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90004: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90005: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90006: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90007: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90008: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-e429ef245c seed 90009: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-9baa21461f seed 90000: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90001: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90002: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90003: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90004: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90005: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90006: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90007: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90008: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-9baa21461f seed 90009: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-c09826846c seed 90000: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90001: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90002: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90003: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90004: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90005: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90006: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90007: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90008: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-c09826846c seed 90009: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-0243dd2d66: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-0243dd2d66 seed 90000: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-0243dd2d66 seed 90001: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-0243dd2d66 seed 90002: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-0243dd2d66 seed 90003: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-71729b67d5: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-71729b67d5 seed 90000: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-71729b67d5 seed 90001: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-71729b67d5 seed 90002: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-71729b67d5 seed 90003: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-01c566c061: cell.json differs from the registered cell, key or calibrated parameters
+   SMOKE-01c566c061 seed 90000: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-01c566c061 seed 90001: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+   SMOKE-01c566c061 seed 90002: wrong source hash (76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a vs expected 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839)
+  OK   real F2 smoke records (older source hash 76b3a002) are refused as stale
+REFUSED: no official summary was produced or accepted.
+   SMOKE-e429ef245c seed 90009: missing record
+  OK   real smoke run missing its last seed is refused
+INCOMPLETE — NOT A REPRODUCTION RESULT
+wrote /var/folders/t_/_zwvj33s4772s0lhd3v37spr0000gn/T/tmp4aetghix/partial/preview/SMOKE with 1 problem(s) listed
+  OK   preview is written only under preview/, labelled INCOMPLETE
+
+=== Paired comparisons
+  dormant and none report hashes equal: True | counted honest 6 vs 8
+  OK   dormant vs none refused: seed 90000: the arms differ in attacker_state (same reports do not imply the same evaluati
+  OK   registered E2 comparison pairs: 300, none across populations
+
+=== Approval gate
+  APPROVALS.json approved_stages = [] | sha256 da23f58d17da45603b6a201a5ccd1d8730fcbba1fb86caba6a688120b69cd19b
+  OK   APPROVALS.json is valid and approves nothing
+cells: 31 | runs: 3100 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   E1 refused before any write
+cells: 3 | runs: 90 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   A29 refused before any write
+cells: 490 | runs: 49000 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   E2 refused before any write
+cells: 50 | runs: 5000 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   E3 refused before any write
+cells: 450 | runs: 22500 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   E4 refused before any write
+cells: 120 | runs: 6000 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   E5 refused before any write
+cells: 27 | runs: 2700 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   E6 refused before any write
+cells: 1171 | runs: 88390 | run directory: /Users/kashvi/Desktop/dtd/results/published/gate_check_19494
+  OK   ALL refused before any write
+  OK   fails closed on {"approved_stages": {"phase3": false}}
+  OK   fails closed on {"approved_stages": "not phase3 yet"}
+  OK   fails closed on {"approved_stages": ["phase3 maybe"]}
+  OK   fails closed on {"approved": ["phase3"]}
+
+=== Release check as it stands now (NOT READY is the expected state: not committed, phase3 not approved)
+PASS stage is registered | phase3
+PASS APPROVALS.json is valid | approved_stages = []
+FAIL stage is approved | phase3
+FAIL work is committed (clean tree) | commit bb0d94cefbc0dcb49edeb09de1d447b4b875fc89, dirty True
+PASS raw_source_hash equals the frozen baseline | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS analysis_hash equals the frozen baseline | ada54e8c85869432b3cf8872184f721f6e94f9e4e7e5a00244a331a740e64e9e
+PASS registry_sha256 equals the frozen baseline | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS registry_yaml_sha256 equals the frozen baseline | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS registry code expands to the frozen JSON | True
+PASS free disk at least twice the storage estimate | 3648 MB free, 380 MB needed
+NOT READY: 2 check(s) failed; do not run this stage
+  OK   release check refuses phase3 today
+
+=== Frozen evidence and legacy state
+  OK   Phase 1 golden traces identical to commit bb0d94c
+  OK   Phase 1 test files identical to commit bb0d94c
+  OK   legacy code and results identical to the archival commit 080b5c6
+  OK   F2 protocol archived unchanged
+  OK   F2 graph note archived unchanged
+  OK   F1 design grid archived unchanged
+  OK   assumption register unchanged from F1
+  results/published: ['.DS_Store', 'phase1_diagnostics', 'phase2_samples', 'smoke_R2_clean', 'smoke_R2_resumed', 'smoke_R2b_clean', 'smoke_R2b_resumed']
+  OK   no E1-E6 or A29 raw results exist anywhere under results/published
+
+=== Arithmetic behind GRAPH_DEGENERACY_NOTE.md (DERIVED)
+  true mean disagreement 0.05867571668896666 | theta <= 3 x mean: True | P(d >= mean) 0.424937483683362
+  P(one pair below primary theta after 100 honest rounds) <= 2.6013656859825833e-21
+  K-scaled theta 4.612697217114448 | w after 100 rounds: mean 5.867571668896666 SD 0.4433012825422593 | P(pair below) 0.002321960869139334 | any of 3 attacker pairs 0.00694972061944199
+
+SUMMARY: failures = 0

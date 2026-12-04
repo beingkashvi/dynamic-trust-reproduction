@@ -1,0 +1,35 @@
+claim,experiment,paper_preprint,paper_published,ours_mean,ours_ci_low,ours_ci_high,ours_n,compared_with,compared_mean,compared_ci_low,compared_ci_high,verdict,verdict_published,note
+"TtD, static",E1,9.0,8.5,6.617,6.563,6.67,100,aewma,1.0,1.0,1.0,same direction,same direction,
+"TtD, AEWMA",E1,1.7,1.7,1.0,1.0,1.0,100,static,6.617,6.563,6.67,same direction,same direction,
+TtD improvement of AEWMA over static (%),E1,81.0,80.0,84.861,84.736,84.985,100,,,,,same direction,same direction,per-seed paired 100*(1 - TtD_aewma/TtD_static); published % computed from 8.5 vs 1.7
+"FPR at 1x, aewma, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,100,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+"FPR at 1x, static, D12a ever flagged (%)",E2,0.0,,0.0,0.0,0.0,100,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+"FPR at 1x, aewma, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,100,static,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+"FPR at 1x, static, D12b flagged at end (%)",E2,0.0,,0.0,0.0,0.0,100,aewma,0.0,0.0,0.0,matches,,paper does not define when FPR is measured (D12)
+"FPR at 5x, aewma, D12a ever flagged (%)",E2,0.4,< 0.1,85.15,83.487,86.813,100,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+"FPR at 5x, static, D12a ever flagged (%)",E2,7.1,6.9,0.0,0.0,0.0,100,aewma,85.15,83.487,86.813,contradicts,contradicts,paper does not define when FPR is measured (D12)
+"FPR at 5x, aewma, D12b flagged at end (%)",E2,0.4,< 0.1,4.4,3.374,5.426,100,static,0.0,0.0,0.0,contradicts,contradicts,paper does not define when FPR is measured (D12)
+"FPR at 5x, static, D12b flagged at end (%)",E2,7.1,6.9,0.0,0.0,0.0,100,aewma,4.4,3.374,5.426,contradicts,contradicts,paper does not define when FPR is measured (D12)
+"Pre-crash mean honest trust, aewma",E3,0.92,,0.901,0.899,0.902,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+"Pre-crash mean honest trust, static",E3,0.92,,0.898,0.898,0.899,30,,,,,differs (level claim),,D1 calibrates K so calm honest trust is about 0.90
+AEWMA recovery rounds after flash crash,E3,3-5,,5.2,4.699,5.701,30,static (share of runs recovered),0.0,0.0,0.0,matches,,"per-run mean over recovered runs; averaged-curve recovery: aewma 4, static not recovered; runs recovered: aewma 30/30, static 0/30"
+Static mean honest trust at round 119,E3,0.78,,0.568,0.558,0.579,30,aewma,0.898,0.893,0.903,same direction,,paper: static stuck at about 0.78
+"beta = 1.0 is a safe zone: AEWMA FPR at 5x (D12a, %)",E4,0.4,< 0.1,85.9,83.648,88.152,50,static at 5x (E2),0.0,0.0,0.0,contradicts,contradicts,"same setting as the E2 5x row, separate seeds-run in E4"
+"Higher beta lowers FPR at 5x: beta 2.0 vs 0.1 (D12a, %)",E4,lower at high beta,,77.5,74.547,80.453,50,beta = 0.1,91.7,90.256,93.144,same direction,,direction-only claim; ours = beta 2.0
+Higher beta slows detection: TtD at beta 2.0 vs 0.1,E4,slower at high beta,,1.0,1.0,1.0,50,beta = 0.1,1.0,1.0,1.0,no clear difference,,direction-only claim; 'better' here means faster detection at low beta
+TtD AEWMA at N = 10,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.53,6.431,6.629,same direction,,paper gives 1.7-2.1 across N
+TtD AEWMA at N = 20,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.673,6.595,6.751,same direction,,paper gives 1.7-2.1 across N
+TtD AEWMA at N = 50,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.635,6.583,6.687,same direction,,paper gives 1.7-2.1 across N
+TtD AEWMA at N = 100,E5,1.7-2.1,,1.0,1.0,1.0,50,static,6.637,6.603,6.672,same direction,,paper gives 1.7-2.1 across N
+"FPR at 5x, AEWMA, N = 10 (D12a, %)",E5,,,92.6,90.304,94.896,50,static,0.0,0.0,0.0,,,the paper gives no FPR value for N = 10 (P6-9 corrects P2-7)
+"FPR at 5x, static, N = 10 (D12a, %)",E5,,,0.0,0.0,0.0,50,aewma,92.6,90.304,94.896,,,the paper gives no FPR value for N = 10 (P6-9 corrects P2-7)
+"FPR at 5x, AEWMA, N = 20 (D12a, %)",E5,0.4,,85.9,83.648,88.152,50,static,0.0,0.0,0.0,contradicts,,paper p. 17: 0.4% (N = 20); static 7.1% at N = 20 (p. 18)
+"FPR at 5x, static, N = 20 (D12a, %)",E5,7.1,,0.0,0.0,0.0,50,aewma,85.9,83.648,88.152,contradicts,,paper p. 17: 0.4% (N = 20); static 7.1% at N = 20 (p. 18)
+"FPR at 5x, AEWMA, N = 100 (D12a, %)",E5,0.8,,72.56,71.233,73.887,50,static,0.0,0.0,0.0,contradicts,,paper p. 17-18: 0.8% and 11.3% at N = 100
+"FPR at 5x, static, N = 100 (D12a, %)",E5,11.3,,0.0,0.0,0.0,50,aewma,72.56,71.233,73.887,contradicts,,paper p. 17-18: 0.8% and 11.3% at N = 100
+"AEWMA FPR at 5x rises with N: N = 100 vs N = 20 (D12a, %)",E5,0.4 -> 0.8 (rises),,72.56,71.233,73.887,50,N = 20,85.9,83.648,88.152,contradicts,,direction-only claim; paper p. 17: 0.4% (N = 20) to 0.8% (N = 100)
+TtD AEWMA at |A| = 3,E6,1.7,,1.0,1.0,1.0,100,static,6.617,6.563,6.67,same direction,,
+TtD AEWMA at |A| = 5,E6,2.3,,1.0,1.0,1.0,100,static,6.616,6.571,6.661,same direction,,
+TtD AEWMA at |A| = 7,E6,3.1,,1.0,1.0,1.0,100,static,6.626,6.588,6.664,same direction,,
+TtD static at |A| = 7,E6,9.2,,6.626,6.588,6.664,100,aewma,1.0,1.0,1.0,same direction,,
+AEWMA TtD rises with |A|: |A| = 7 vs |A| = 3,E6,1.7 -> 3.1 (rises),,1.0,1.0,1.0,100,|A| = 3,1.0,1.0,1.0,no clear difference,,direction-only claim; paper says fewer attackers are caught faster

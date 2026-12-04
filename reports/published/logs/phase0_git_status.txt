@@ -1,0 +1,78 @@
+ M BASELINE_SUMMARY.md
+ M PHASE2_REPORT.md
+ M README.md
+ M benchmark/compare.py
+ M benchmark/methods/__init__.py
+ M benchmark/methods/dtd_methods.py
+ M benchmark/operating_curves.py
+ M benchmark/plot_style.py
+ M dtd/config.py
+ M dtd/core.py
+ M dtd/metrics.py
+ M dtd/mis.py
+ M dtd/simulation.py
+ M experiments/summarize.py
+ M narrative.md
+ M results/benchmark/compare_median_only_A.md
+ M results/benchmark/operating_points.csv
+ M results/benchmark/scorecard.csv
+ M results/phase2/summary/paper_vs_ours.csv
+?? .github/
+?? DTD_FULL_IMPLEMENTATION_CHECKLIST.md
+?? Makefile
+?? PAPER_COVERAGE.md
+?? PAPER_IMPLEMENTATION_REPORT.md
+?? PAPER_VS_OURS_METHODS.md
+?? PHASE6_REPORT.md
+?? PUBLISHED_PAPER_REPRODUCTION_PLAN.md
+?? REPRODUCIBILITY.md
+?? THEORY_VALIDATION.md
+?? audit/
+?? baseline/FROZEN_V2.json
+?? baseline/frozen_v2.py
+?? baseline/make_frozen_v2.py
+?? dynamic_trust_final_paper.pdf
+?? experiments/v2/
+?? reports/
+?? results/audit/
+?? results/benchmark/compare_dtd_v2_aewma_raw_A.csv
+?? results/benchmark/compare_dtd_v2_aewma_raw_A.md
+?? results/benchmark/compare_median_only_A_vs_v2.csv
+?? results/benchmark/compare_median_only_A_vs_v2.md
+?? results/benchmark/figures/operating_curve_drift_v2.png
+?? results/benchmark/figures/operating_curve_v2.png
+?? results/benchmark/logs_v2/
+?? results/benchmark/raw/dtd_v2_aewma_norm__A__t0.8.csv
+?? results/benchmark/raw/dtd_v2_aewma_norm__A__t0.85.csv
+?? results/benchmark/raw/dtd_v2_aewma_norm__A__t0.9.csv
+?? results/benchmark/raw/dtd_v2_aewma_norm__A__t0.95.csv
+?? results/benchmark/raw/dtd_v2_aewma_norm__A__t0.97.csv
+?? results/benchmark/raw/dtd_v2_aewma_norm__B__t0.9.csv
+?? results/benchmark/raw/dtd_v2_aewma_raw__A__t0.8.csv
+?? results/benchmark/raw/dtd_v2_aewma_raw__A__t0.85.csv
+?? results/benchmark/raw/dtd_v2_aewma_raw__A__t0.9.csv
+?? results/benchmark/raw/dtd_v2_aewma_raw__A__t0.95.csv
+?? results/benchmark/raw/dtd_v2_aewma_raw__A__t0.97.csv
+?? results/benchmark/raw/dtd_v2_aewma_raw__B__t0.9.csv
+?? results/benchmark/raw/dtd_v2_static_mean__A__t0.8.csv
+?? results/benchmark/raw/dtd_v2_static_mean__A__t0.85.csv
+?? results/benchmark/raw/dtd_v2_static_mean__A__t0.9.csv
+?? results/benchmark/raw/dtd_v2_static_mean__A__t0.95.csv
+?? results/benchmark/raw/dtd_v2_static_mean__A__t0.97.csv
+?? results/benchmark/raw/dtd_v2_static_mean__B__t0.9.csv
+?? results/benchmark/raw/dtd_v2_static_raw__A__t0.9.csv
+?? results/benchmark/raw/dtd_v2_static_raw__B__t0.9.csv
+?? results/theory/
+?? results/v2/
+?? tests/test_algorithm_round.py
+?? tests/test_benchmark_v2.py
+?? tests/test_frozen_v2.py
+?? tests/test_graph_spec.py
+?? tests/test_leakage.py
+?? tests/test_metrics_contract.py
+?? tests/test_theorem2_counterexample.py
+?? tests/test_theory_checks.py
+?? tests/test_trust_spec.py
+?? tests/test_v2_runner.py
+?? tests/test_verdicts_v2.py
+?? theory/

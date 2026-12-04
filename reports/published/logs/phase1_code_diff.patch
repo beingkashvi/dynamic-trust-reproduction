@@ -1,0 +1,1834 @@
+diff --git a/.gitignore b/.gitignore
+index 0ebc34a..71022e5 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,3 +5,4 @@ __pycache__/
+ .pytest_cache/
+ .DS_Store
+ Dynamic_Trust_Decay_Adaptive_Profiling_Mechanism_f.pdf
++dynamic_trust_final_paper.pdf
+diff --git a/Makefile b/Makefile
+index 1605e75..73fa81e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -2,7 +2,7 @@ PY ?= .venv/bin/python
+ PROFILE ?= paper_literal
+ SMOKE_TESTS = tests/test_core.py tests/test_mis.py tests/test_graph_spec.py tests/test_trust_spec.py tests/test_algorithm_round.py tests/test_metrics_contract.py tests/test_verdicts.py tests/test_verdicts_v2.py tests/test_v2_runner.py tests/test_theorem2_counterexample.py tests/test_simulation.py
+ 
+-.PHONY: install test smoke frozen phase1 phase2 phase3 phase4 benchmark v2 v2-summary theory sensitivity audit coverage frozen-v2
++.PHONY: install test smoke frozen phase1 phase2 phase3 phase4 benchmark v2 v2-summary theory sensitivity audit coverage frozen-v2 test-published
+ 
+ install:
+ 	uv venv .venv --python 3.13
+@@ -61,3 +61,6 @@ audit:
+ 
+ frozen-v2:
+ 	$(PY) baseline/make_frozen_v2.py
++
++test-published:
++	$(PY) -m pytest -q tests/published
+diff --git a/dtd/mis.py b/dtd/mis.py
+index 85b5ac0..1899d61 100644
+--- a/dtd/mis.py
++++ b/dtd/mis.py
+@@ -62,6 +62,29 @@ def greedy_mis(conflict):
+     return greedy_mis_reference(conflict)
+ 
+ 
++def greedy_mis_ordered(conflict):
++    n = conflict.shape[0]
++    adjacency = np.logical_or(conflict, conflict.T)
++    np.fill_diagonal(adjacency, False)
++    alive = np.ones(n, dtype=bool)
++    order = []
++    while alive.any():
++        degrees = adjacency[:, alive].sum(axis=1)
++        degrees[np.logical_not(alive)] = n + 1
++        best_node = int(np.argmin(degrees))
++        order.append(best_node)
++        alive[best_node] = False
++        alive[adjacency[best_node]] = False
++    nodes = []
++    for node in order:
++        nodes.append(node)
++    nodes.sort()
++    result = {}
++    result["nodes"] = nodes
++    result["order"] = order
++    return result
++
++
+ def neighbour_masks(conflict):
+     n = conflict.shape[0]
+     masks = []
+diff --git a/dtd/journal_config.py b/dtd/journal_config.py
+new file mode 100644
+index 0000000..172705e
+--- /dev/null
++++ b/dtd/journal_config.py
+@@ -0,0 +1,225 @@
++import hashlib
++import json
++import math
++
++PDF_SHA256 = "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de"
++CODE_VERSION = "journal-1.0"
++REGISTER_VERSION = "frozen v1 (FREEZE_LOG.md F1)"
++
++PUBLISHED = {}
++PUBLISHED["N"] = {"value": 20, "source": "Table 3, p. 11"}
++PUBLISHED["n_attackers"] = {"value": 3, "source": "Table 3, p. 11"}
++PUBLISHED["alpha_base"] = {"value": 0.8, "source": "Table 3, p. 11"}
++PUBLISHED["beta_value"] = {"value": 1.0, "source": "Table 3, p. 11 (beta) and Eq. 12, p. 7 (beta*); which one is set by beta_mode (A-01)"}
++PUBLISHED["tau"] = {"value": 0.4, "source": "Table 3, p. 11"}
++PUBLISHED["sigma_noise"] = {"value": 0.052, "source": "Table 3, p. 11"}
++PUBLISHED["delta"] = {"value": 3.0, "source": "Table 3, p. 11"}
++PUBLISHED["K_aewma"] = {"value": 1.19, "source": "Table 3, p. 11"}
++PUBLISHED["K_static"] = {"value": 31.5, "source": "Table 3, p. 11"}
++PUBLISHED["first_malicious_round"] = {"value": 100, "source": "Table 3, p. 11 (attack start round 100); 0-based round index per A-09"}
++PUBLISHED["T"] = {"value": 140, "source": "Table 3, p. 11"}
++
++PUBLISHED_RUNS = {}
++PUBLISHED_RUNS["main"] = {"value": 100, "source": "Table 3, p. 11"}
++PUBLISHED_RUNS["e3"] = {"value": 100, "source": "Sec. 7.3, p. 12 and Fig. 5"}
++PUBLISHED_RUNS["e4_per_cell"] = {"value": 50, "source": "Sec. 7.4, p. 13"}
++PUBLISHED_RUNS["e5_per_size"] = {"value": 50, "source": "Sec. 7.4, p. 14"}
++
++ASSUMED = {}
++ASSUMED["beta_mode"] = {"value": "raw", "assumption": "A-01 (two co-equal readings; set by the profile)"}
++ASSUMED["gamma_mode"] = {"value": "variance", "assumption": "A-03 (two readings; set by the profile)"}
++ASSUMED["calibration_source"] = {"value": "independent", "assumption": "A-02"}
++ASSUMED["sigma_normal_rounds"] = {"value": 30, "assumption": "A-02"}
++ASSUMED["sigma_normal_statistic"] = {"value": "median", "assumption": "A-02 (median is PUBLISHED, Sec. 4.1.1)"}
++ASSUMED["calibration_seed"] = {"value": 900000, "assumption": "A-02, A-16"}
++ASSUMED["theta_policy"] = {"value": "shared", "assumption": "A-04"}
++ASSUMED["theta_multiplier"] = {"value": 3.0, "assumption": "A-04"}
++ASSUMED["mis_solver"] = {"value": "greedy", "assumption": "A-05 (greedy is PUBLISHED, Sec. 4.3)"}
++ASSUMED["trust_average"] = {"value": "literal", "assumption": "A-06 (formula PUBLISHED, Eq. 1)"}
++ASSUMED["attack_noise"] = {"value": "none", "assumption": "A-10"}
++ASSUMED["truth_mean"] = {"value": 2000.0, "assumption": "A-11 (synthetic surrogate)"}
++ASSUMED["truth_sd"] = {"value": 5.0, "assumption": "A-11 (synthetic surrogate)"}
++ASSUMED["attacker_state"] = {"value": "active", "assumption": "A-13"}
++ASSUMED["identity_policy"] = {"value": "highest", "assumption": "A-28"}
++ASSUMED["initial_stake"] = {"value": 1.0, "assumption": "A-15"}
++ASSUMED["lambda_rule"] = {"value": "inverse_k", "assumption": "A-15"}
++ASSUMED["slash_policy"] = {"value": "repeat", "assumption": "A-15"}
++
++CALIBRATED_KEYS = ["sigma_normal", "mu_d", "theta", "calibration"]
++
++ENUMS = {}
++ENUMS["beta_mode"] = ["raw", "normalized"]
++ENUMS["gamma_mode"] = ["variance", "std"]
++ENUMS["calibration_source"] = ["independent", "trial_prefix"]
++ENUMS["sigma_normal_statistic"] = ["median", "mean"]
++ENUMS["theta_policy"] = ["shared", "k_scaled", "horizon_scaled"]
++ENUMS["mis_solver"] = ["greedy", "exact"]
++ENUMS["trust_average"] = ["literal", "self_excluded"]
++ENUMS["attack_noise"] = ["none", "honest_noise"]
++ENUMS["attacker_state"] = ["active", "dormant", "none"]
++ENUMS["identity_policy"] = ["highest", "random", "lowest"]
++ENUMS["lambda_rule"] = ["inverse_k", "unit"]
++ENUMS["slash_policy"] = ["repeat", "once"]
++
++INTEGER_KEYS = ["N", "n_attackers", "T", "first_malicious_round", "sigma_normal_rounds", "calibration_seed"]
++
++PROFILES = {}
++PROFILES["journal_raw_beta__variance_gamma"] = {"beta_mode": "raw", "gamma_mode": "variance"}
++PROFILES["journal_raw_beta__std_gamma"] = {"beta_mode": "raw", "gamma_mode": "std"}
++PROFILES["journal_normalized_beta__variance_gamma"] = {"beta_mode": "normalized", "gamma_mode": "variance"}
++PROFILES["journal_normalized_beta__std_gamma"] = {"beta_mode": "normalized", "gamma_mode": "std"}
++
++METHODS = {}
++METHODS["aewma"] = {"label": "AEWMA, Eq. 9 (PUBLISHED)", "K_key": "K_aewma"}
++METHODS["static"] = {"label": "Static cumulative, Eq. 2 (PUBLISHED comparator)", "K_key": "K_static"}
++METHODS["static_time_averaged"] = {"label": "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION: time-averaged static with K_aewma (A-17)", "K_key": "K_aewma"}
++
++TEXTUAL_ANCHORS = {"E2": "std", "E3": "variance", "E4": "std", "E5": "std"}
++
++
++def known_keys():
++    keys = []
++    for key in PUBLISHED:
++        keys.append(key)
++    for key in ASSUMED:
++        keys.append(key)
++    for key in CALIBRATED_KEYS:
++        keys.append(key)
++    return keys
++
++
++def base_params():
++    params = {}
++    for key in PUBLISHED:
++        params[key] = PUBLISHED[key]["value"]
++    for key in ASSUMED:
++        params[key] = ASSUMED[key]["value"]
++    return params
++
++
++def journal_params(profile, overrides):
++    if profile not in PROFILES:
++        raise ValueError("unknown journal profile: " + str(profile))
++    params = base_params()
++    for key in PROFILES[profile]:
++        params[key] = PROFILES[profile][key]
++    if overrides is not None:
++        allowed = known_keys()
++        for key in overrides:
++            if key not in allowed:
++                raise ValueError("unknown configuration key: " + str(key))
++            params[key] = overrides[key]
++    validate(params, False)
++    return params
++
++
++def is_number(value):
++    if isinstance(value, bool):
++        return False
++    return isinstance(value, (int, float))
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def validate(params, require_calibration):
++    allowed = known_keys()
++    for key in params:
++        require(key in allowed, "unknown configuration key: " + str(key))
++    for key in PUBLISHED:
++        require(key in params, "missing configuration key: " + key)
++    for key in ASSUMED:
++        require(key in params, "missing configuration key: " + key)
++    for key in ENUMS:
++        require(params[key] in ENUMS[key], key + " must be one of " + str(ENUMS[key]) + ", got " + str(params[key]))
++    for key in INTEGER_KEYS:
++        require(isinstance(params[key], int) and not isinstance(params[key], bool), key + " must be an integer")
++    for key in ["alpha_base", "beta_value", "tau", "sigma_noise", "delta", "K_aewma", "K_static", "theta_multiplier", "truth_mean", "truth_sd", "initial_stake"]:
++        require(is_number(params[key]) and math.isfinite(params[key]), key + " must be a finite number")
++    require(params["N"] >= 2, "N must be at least 2")
++    require(params["n_attackers"] >= 0, "n_attackers must be nonnegative")
++    if params["attacker_state"] != "none":
++        require(params["N"] - params["n_attackers"] > params["n_attackers"], "honest majority |H| > |A| is required (Sec. 3.2)")
++    require(0.0 < params["alpha_base"] <= 1.0, "alpha_base must be in (0, 1]")
++    require(params["beta_value"] >= 0.0, "beta_value must be nonnegative")
++    require(0.0 < params["tau"] < 1.0, "tau must be in (0, 1)")
++    require(params["sigma_noise"] >= 0.0, "sigma_noise must be nonnegative")
++    require(params["truth_sd"] >= 0.0, "truth_sd must be nonnegative")
++    require(params["K_aewma"] > 0.0, "K_aewma must be positive")
++    require(params["K_static"] > 0.0, "K_static must be positive")
++    require(params["T"] >= 1, "T must be at least 1")
++    require(0 <= params["first_malicious_round"] <= params["T"], "first_malicious_round must lie in [0, T]")
++    require(params["theta_multiplier"] > 0.0, "theta_multiplier must be positive")
++    require(params["sigma_normal_rounds"] >= 1, "sigma_normal_rounds must be at least 1")
++    require(params["calibration_seed"] >= 0, "calibration_seed must be nonnegative")
++    require(params["initial_stake"] > 0.0, "initial_stake must be positive")
++    if require_calibration:
++        for key in CALIBRATED_KEYS:
++            require(key in params, "missing calibration: " + key + " (run dtd.journal_calibration.calibrate first)")
++        require(is_number(params["theta"]) and params["theta"] > 0.0, "theta must be positive")
++        require(is_number(params["mu_d"]) and params["mu_d"] >= 0.0, "mu_d must be nonnegative")
++        if params["beta_mode"] == "normalized" and params["calibration_source"] == "independent":
++            require(is_number(params["sigma_normal"]) and params["sigma_normal"] > 0.0, "sigma_normal must be positive under normalized beta")
++    return params
++
++
++def trust_scale(params, method):
++    if method not in METHODS:
++        raise ValueError("unknown method: " + str(method))
++    return params[METHODS[method]["K_key"]]
++
++
++def penalty_rate(params, method):
++    if params["lambda_rule"] == "unit":
++        return 1.0
++    return 1.0 / trust_scale(params, method)
++
++
++def theta_for(params, method, round_index):
++    theta = params["theta"]
++    if method != "static":
++        return theta
++    if params["theta_policy"] == "k_scaled":
++        return theta * params["K_static"] / params["K_aewma"]
++    if params["theta_policy"] == "horizon_scaled":
++        return theta * (round_index + 1)
++    return theta
++
++
++def attackers_for_share(n, share, rule):
++    if rule == "half_up":
++        return int(math.floor(share * n + 0.5))
++    if rule == "floor":
++        return int(math.floor(share * n))
++    raise ValueError("unknown rounding rule: " + str(rule))
++
++
++def edge_count(n):
++    return n * (n - 1) // 2
++
++
++def config_hash(params):
++    payload = {}
++    for key in params:
++        payload[key] = params[key]
++    payload["pdf_sha256"] = PDF_SHA256
++    payload["code_version"] = CODE_VERSION
++    text = json.dumps(payload, sort_keys=True)
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
++
++
++def manifest():
++    result = {}
++    result["pdf_sha256"] = PDF_SHA256
++    result["code_version"] = CODE_VERSION
++    result["register_version"] = REGISTER_VERSION
++    result["published"] = PUBLISHED
++    result["published_runs"] = PUBLISHED_RUNS
++    result["assumed"] = ASSUMED
++    result["enums"] = ENUMS
++    result["profiles"] = PROFILES
++    result["methods"] = METHODS
++    result["textual_anchors"] = TEXTUAL_ANCHORS
++    return result
+diff --git a/dtd/journal_reports.py b/dtd/journal_reports.py
+new file mode 100644
+index 0000000..9cf6f54
+--- /dev/null
++++ b/dtd/journal_reports.py
+@@ -0,0 +1,103 @@
++import hashlib
++import math
++
++import numpy as np
++
++from dtd.journal_config import validate
++
++STREAMS = ["truth", "honest_noise", "attack_noise", "identity"]
++
++
++def stream_generators(seed):
++    sequence = np.random.SeedSequence(seed)
++    children = sequence.spawn(len(STREAMS))
++    generators = {}
++    for position in range(len(STREAMS)):
++        generators[STREAMS[position]] = np.random.default_rng(children[position])
++    return generators
++
++
++def designated_attackers(params, generator):
++    if params["attacker_state"] == "none":
++        return []
++    n = params["N"]
++    count = params["n_attackers"]
++    chosen = []
++    if params["identity_policy"] == "highest":
++        for node in range(n - count, n):
++            chosen.append(node)
++    elif params["identity_policy"] == "lowest":
++        for node in range(count):
++            chosen.append(node)
++    else:
++        drawn = generator.choice(n, size=count, replace=False)
++        for node in drawn:
++            chosen.append(int(node))
++    chosen.sort()
++    return chosen
++
++
++def gamma_multiplier(gamma, mode):
++    if mode == "variance":
++        return math.sqrt(gamma)
++    if mode == "std":
++        return float(gamma)
++    raise ValueError("unknown gamma_mode: " + str(mode))
++
++
++def volatility_factors(params, schedule):
++    factors = np.ones(params["T"])
++    if schedule is None:
++        return factors
++    if schedule["gamma"] <= 0:
++        raise ValueError("gamma must be positive")
++    multiplier = gamma_multiplier(schedule["gamma"], params["gamma_mode"])
++    for round_index in range(schedule["start"], schedule["end"] + 1):
++        if 0 <= round_index < params["T"]:
++            factors[round_index] = multiplier
++    return factors
++
++
++def report_hash(reports):
++    values = np.ascontiguousarray(np.asarray(reports, dtype=np.float64))
++    return hashlib.sha256(values.tobytes()).hexdigest()
++
++
++def generate_reports(params, seed, schedule):
++    validate(params, False)
++    generators = stream_generators(seed)
++    T = params["T"]
++    n = params["N"]
++    truth = generators["truth"].normal(params["truth_mean"], params["truth_sd"], size=T)
++    honest_z = generators["honest_noise"].standard_normal((T, n))
++    attack_z = generators["attack_noise"].standard_normal((T, n))
++    attackers = designated_attackers(params, generators["identity"])
++    factors = volatility_factors(params, schedule)
++    reports = np.zeros((T, n))
++    malicious = np.zeros((T, n), dtype=bool)
++    for t in range(T):
++        for node in range(n):
++            attacking = params["attacker_state"] == "active" and node in attackers and t >= params["first_malicious_round"]
++            if attacking:
++                value = truth[t] + params["delta"]
++                if params["attack_noise"] == "honest_noise":
++                    value = value + params["sigma_noise"] * attack_z[t, node]
++                reports[t, node] = value
++                malicious[t, node] = True
++            else:
++                reports[t, node] = truth[t] + params["sigma_noise"] * factors[t] * honest_z[t, node]
++    honest = []
++    for node in range(n):
++        if node not in attackers:
++            honest.append(node)
++    result = {}
++    result["reports"] = reports
++    result["truth"] = truth
++    result["malicious"] = malicious
++    result["designated"] = attackers
++    result["honest"] = honest
++    result["factors"] = factors
++    result["seed"] = seed
++    result["schedule"] = schedule
++    result["report_hash"] = report_hash(reports)
++    return result
+diff --git a/dtd/journal_calibration.py b/dtd/journal_calibration.py
+new file mode 100644
+index 0000000..e507936
+--- /dev/null
++++ b/dtd/journal_calibration.py
+@@ -0,0 +1,60 @@
++import numpy as np
++
++from dtd import core
++from dtd.journal_config import validate
++from dtd.journal_reports import generate_reports
++
++
++def calibration_params(params):
++    calm = dict(params)
++    for key in ["sigma_normal", "mu_d", "theta", "calibration"]:
++        if key in calm:
++            del calm[key]
++    calm["attacker_state"] = "none"
++    calm["T"] = params["sigma_normal_rounds"]
++    calm["first_malicious_round"] = calm["T"]
++    return calm
++
++
++def summarise_sigmas(sigmas, statistic):
++    if statistic == "median":
++        return float(np.median(np.asarray(sigmas)))
++    if statistic == "mean":
++        return float(np.mean(np.asarray(sigmas)))
++    raise ValueError("unknown sigma_normal_statistic: " + str(statistic))
++
++
++def mean_pairwise_disagreement(reports):
++    total = 0.0
++    count = 0
++    n = reports.shape[1]
++    for t in range(reports.shape[0]):
++        for i in range(n):
++            for j in range(i + 1, n):
++                total = total + abs(reports[t, i] - reports[t, j])
++                count = count + 1
++    return total / count
++
++
++def calibrate(params):
++    validate(params, False)
++    calm = calibration_params(params)
++    generated = generate_reports(calm, params["calibration_seed"], None)
++    reports = generated["reports"]
++    sigmas = []
++    for t in range(reports.shape[0]):
++        sigmas.append(core.compute_volatility(reports[t]))
++    calibrated = dict(params)
++    calibrated["sigma_normal"] = summarise_sigmas(sigmas, params["sigma_normal_statistic"])
++    calibrated["mu_d"] = float(mean_pairwise_disagreement(reports))
++    calibrated["theta"] = params["theta_multiplier"] * calibrated["mu_d"]
++    provenance = {}
++    provenance["source"] = "independent calm run (A-02): N honest nodes, gamma 1, no attackers"
++    provenance["seed"] = params["calibration_seed"]
++    provenance["rounds"] = params["sigma_normal_rounds"]
++    provenance["statistic"] = params["sigma_normal_statistic"]
++    provenance["N"] = params["N"]
++    provenance["report_hash"] = generated["report_hash"]
++    calibrated["calibration"] = provenance
++    validate(calibrated, True)
++    return calibrated
+diff --git a/dtd/journal_engine.py b/dtd/journal_engine.py
+new file mode 100644
+index 0000000..40f2af9
+--- /dev/null
++++ b/dtd/journal_engine.py
+@@ -0,0 +1,200 @@
++import numpy as np
++
++from dtd import core
++from dtd.journal_config import METHODS, penalty_rate, theta_for, trust_scale, validate
++from dtd.mis import EXACT_BUDGET, exact_mis_search, greedy_mis_ordered
++
++
++def default_options():
++    options = {}
++    options["keep_weights"] = False
++    options["audit_exact"] = False
++    return options
++
++
++def sigma_normal_for_round(params, sigma_history, round_index):
++    if params["calibration_source"] == "independent":
++        return params["sigma_normal"]
++    last = min(round_index, params["sigma_normal_rounds"] - 1)
++    window = []
++    for position in range(last + 1):
++        window.append(sigma_history[position])
++    if params["sigma_normal_statistic"] == "median":
++        return float(np.median(np.asarray(window)))
++    return float(np.mean(np.asarray(window)))
++
++
++def effective_beta(params, sigma_normal_now):
++    if params["beta_mode"] == "raw":
++        return params["beta_value"]
++    if sigma_normal_now is None or sigma_normal_now <= 0.0:
++        raise ValueError("normalized beta needs a positive sigma_normal (A-02)")
++    return params["beta_value"] / sigma_normal_now
++
++
++def select_consensus(conflict, solver):
++    selection = {}
++    if solver == "greedy":
++        greedy = greedy_mis_ordered(conflict)
++        selection["nodes"] = greedy["nodes"]
++        selection["order"] = greedy["order"]
++        selection["certified"] = False
++        return selection
++    search = exact_mis_search(conflict, EXACT_BUDGET["calls"])
++    order = []
++    for node in search["nodes"]:
++        order.append(node)
++    selection["nodes"] = search["nodes"]
++    selection["order"] = order
++    selection["certified"] = search["certified"]
++    return selection
++
++
++def require_consensus(nodes):
++    if len(nodes) == 0:
++        raise ValueError("empty consensus set: no eligible input (A-06)")
++
++
++def apply_slashing(scores, averages, stake, tau, rate, policy, slashed_before):
++    n = len(scores)
++    flagged = np.zeros(n, dtype=bool)
++    penalty = np.zeros(n)
++    new_stake = np.array(stake, dtype=float)
++    new_slashed = np.array(slashed_before, dtype=bool)
++    for node in range(n):
++        if scores[node] < tau:
++            flagged[node] = True
++            if policy == "repeat" or not slashed_before[node]:
++                amount = core.compute_penalty(new_stake[node], averages[node], rate)
++                penalty[node] = amount
++                new_stake[node] = new_stake[node] - amount
++                new_slashed[node] = True
++    result = {}
++    result["flagged"] = flagged
++    result["penalty"] = penalty
++    result["stake"] = new_stake
++    result["slashed"] = new_slashed
++    return result
++
++
++def method_weights(method, weights, sums, round_index):
++    if method == "aewma":
++        return weights
++    if method == "static":
++        return sums
++    return sums / (round_index + 1)
++
++
++def conflict_edges(conflict):
++    return int(np.count_nonzero(conflict)) // 2
++
++
++def run_journal(reports, params, method, options):
++    validate(params, True)
++    if method not in METHODS:
++        raise ValueError("unknown method: " + str(method))
++    if options is None:
++        options = default_options()
++    values = np.asarray(reports, dtype=float)
++    T = values.shape[0]
++    n = values.shape[1]
++    if n != params["N"]:
++        raise ValueError("reports have " + str(n) + " columns but N = " + str(params["N"]))
++    K = trust_scale(params, method)
++    rate = penalty_rate(params, method)
++    pairs = n * (n - 1) // 2
++
++    log = {}
++    log["sigma"] = np.zeros(T)
++    log["sigma_normal"] = np.zeros(T)
++    log["beta_effective"] = np.zeros(T)
++    log["beta_star"] = np.zeros(T)
++    log["alpha"] = np.zeros(T)
++    log["theta"] = np.zeros(T)
++    log["edges"] = np.zeros(T, dtype=int)
++    log["density"] = np.zeros(T)
++    log["mis_size"] = np.zeros(T, dtype=int)
++    log["mis_certified"] = np.zeros(T, dtype=bool)
++    log["consensus"] = np.zeros(T)
++    log["averages"] = np.zeros((T, n))
++    log["trust"] = np.zeros((T, n))
++    log["flagged"] = np.zeros((T, n), dtype=bool)
++    log["penalty"] = np.zeros((T, n))
++    log["stake"] = np.zeros((T, n))
++    log["mis_members"] = []
++    log["mis_order"] = []
++    if options["keep_weights"]:
++        log["weights"] = np.zeros((T, n, n))
++    if options["audit_exact"]:
++        log["exact_size"] = np.zeros(T, dtype=int)
++        log["exact_certified"] = np.zeros(T, dtype=bool)
++        log["exact_members"] = []
++
++    weights = np.zeros((n, n))
++    sums = np.zeros((n, n))
++    stake = np.full(n, float(params["initial_stake"]))
++    slashed = np.zeros(n, dtype=bool)
++    sigma_history = []
++
++    for t in range(T):
++        round_reports = values[t]
++        sigma = core.compute_volatility(round_reports)
++        sigma_history.append(sigma)
++        sigma_normal_now = sigma_normal_for_round(params, sigma_history, t)
++        beta_now = effective_beta(params, sigma_normal_now)
++        alpha = core.compute_alpha(sigma, params["alpha_base"], beta_now)
++
++        if method == "aewma":
++            weights = core.update_aewma_weights(weights, round_reports, alpha)
++        else:
++            sums = core.update_static_sums(sums, round_reports)
++        current = method_weights(method, weights, sums, t)
++
++        theta = theta_for(params, method, t)
++        conflict = core.build_conflict_matrix(current, theta)
++        selection = select_consensus(conflict, params["mis_solver"])
++        require_consensus(selection["nodes"])
++
++        averages = core.trust_averages(current, selection["nodes"], params["trust_average"])
++        scores = np.exp(-averages / K)
++        slash = apply_slashing(scores, averages, stake, params["tau"], rate, params["slash_policy"], slashed)
++        stake = slash["stake"]
++        slashed = slash["slashed"]
++
++        log["sigma"][t] = sigma
++        if sigma_normal_now is None:
++            log["sigma_normal"][t] = np.nan
++            log["beta_star"][t] = np.nan
++        else:
++            log["sigma_normal"][t] = sigma_normal_now
++            log["beta_star"][t] = beta_now * sigma_normal_now
++        log["beta_effective"][t] = beta_now
++        log["alpha"][t] = alpha
++        log["theta"][t] = theta
++        edges = conflict_edges(conflict)
++        log["edges"][t] = edges
++        log["density"][t] = edges / pairs
++        log["mis_size"][t] = len(selection["nodes"])
++        log["mis_certified"][t] = selection["certified"]
++        log["mis_members"].append(selection["nodes"])
++        log["mis_order"].append(selection["order"])
++        log["consensus"][t] = core.consensus_value(round_reports, selection["nodes"])
++        log["averages"][t] = averages
++        log["trust"][t] = scores
++        log["flagged"][t] = slash["flagged"]
++        log["penalty"][t] = slash["penalty"]
++        log["stake"][t] = stake
++        if options["keep_weights"]:
++            log["weights"][t] = current
++        if options["audit_exact"]:
++            search = exact_mis_search(conflict, EXACT_BUDGET["calls"])
++            log["exact_size"][t] = len(search["nodes"])
++            log["exact_certified"][t] = search["certified"]
++            log["exact_members"].append(search["nodes"])
++
++    log["method"] = method
++    log["K"] = K
++    log["penalty_rate"] = rate
++    log["T"] = T
++    log["N"] = n
++    return log
+diff --git a/tests/published/journal_reference.py b/tests/published/journal_reference.py
+new file mode 100644
+index 0000000..5a05d5d
+--- /dev/null
++++ b/tests/published/journal_reference.py
+@@ -0,0 +1,209 @@
++import math
++
++
++def population_sd(values):
++    total = 0.0
++    for value in values:
++        total = total + value
++    mean = total / len(values)
++    squares = 0.0
++    for value in values:
++        squares = squares + (value - mean) * (value - mean)
++    return math.sqrt(squares / len(values))
++
++
++def median_of(values):
++    ordered = []
++    for value in values:
++        ordered.append(value)
++    ordered.sort()
++    middle = len(ordered) // 2
++    if len(ordered) % 2 == 1:
++        return ordered[middle]
++    return (ordered[middle - 1] + ordered[middle]) / 2.0
++
++
++def mean_of(values):
++    total = 0.0
++    for value in values:
++        total = total + value
++    return total / len(values)
++
++
++def zero_matrix(n):
++    rows = []
++    for i in range(n):
++        row = []
++        for j in range(n):
++            row.append(0.0)
++        rows.append(row)
++    return rows
++
++
++def greedy_reference(edges, n):
++    alive = []
++    for node in range(n):
++        alive.append(True)
++    order = []
++    left = n
++    while left > 0:
++        best = -1
++        best_degree = n + 1
++        for node in range(n):
++            if not alive[node]:
++                continue
++            degree = 0
++            for other in range(n):
++                if other != node and alive[other] and edges[node][other]:
++                    degree = degree + 1
++            if degree < best_degree:
++                best_degree = degree
++                best = node
++        order.append(best)
++        alive[best] = False
++        left = left - 1
++        for other in range(n):
++            if alive[other] and edges[best][other]:
++                alive[other] = False
++                left = left - 1
++    return order
++
++
++def reference_run(reports, setting):
++    n = len(reports[0])
++    weights = zero_matrix(n)
++    stake = []
++    slashed = []
++    for node in range(n):
++        stake.append(setting["initial_stake"])
++        slashed.append(False)
++    if setting["method"] == "aewma":
++        K = setting["K_aewma"]
++    elif setting["method"] == "static":
++        K = setting["K_static"]
++    else:
++        K = setting["K_aewma"]
++    if setting["lambda_rule"] == "inverse_k":
++        rate = 1.0 / K
++    else:
++        rate = 1.0
++    sigma_history = []
++    rounds = []
++    for t in range(len(reports)):
++        x = reports[t]
++        sigma = population_sd(x)
++        sigma_history.append(sigma)
++        if setting["calibration_source"] == "independent":
++            sigma_normal = setting["sigma_normal"]
++        else:
++            window = []
++            for position in range(min(t, setting["sigma_normal_rounds"] - 1) + 1):
++                window.append(sigma_history[position])
++            if setting["sigma_normal_statistic"] == "median":
++                sigma_normal = median_of(window)
++            else:
++                sigma_normal = mean_of(window)
++        if setting["beta_mode"] == "raw":
++            beta = setting["beta_value"]
++        else:
++            beta = setting["beta_value"] / sigma_normal
++        alpha = setting["alpha_base"] / (1.0 + beta * sigma)
++
++        for i in range(n):
++            for j in range(n):
++                if i == j:
++                    continue
++                difference = abs(x[i] - x[j])
++                if setting["method"] == "aewma":
++                    weights[i][j] = (1.0 - alpha) * weights[i][j] + alpha * difference
++                else:
++                    weights[i][j] = weights[i][j] + difference
++        used = zero_matrix(n)
++        for i in range(n):
++            for j in range(n):
++                if setting["method"] == "static_time_averaged":
++                    used[i][j] = weights[i][j] / (t + 1)
++                else:
++                    used[i][j] = weights[i][j]
++
++        theta = setting["theta"]
++        if setting["method"] == "static" and setting["theta_policy"] == "k_scaled":
++            theta = theta * setting["K_static"] / setting["K_aewma"]
++        if setting["method"] == "static" and setting["theta_policy"] == "horizon_scaled":
++            theta = theta * (t + 1)
++
++        edges = []
++        edge_count = 0
++        for i in range(n):
++            row = []
++            for j in range(n):
++                row.append(i != j and used[i][j] >= theta)
++            edges.append(row)
++        for i in range(n):
++            for j in range(i + 1, n):
++                if edges[i][j]:
++                    edge_count = edge_count + 1
++
++        order = greedy_reference(edges, n)
++        members = []
++        for node in order:
++            members.append(node)
++        members.sort()
++
++        averages = []
++        for i in range(n):
++            total = 0.0
++            count = 0
++            for j in members:
++                if j != i:
++                    total = total + used[i][j]
++                    count = count + 1
++                elif setting["trust_average"] == "literal":
++                    count = count + 1
++            if count == 0:
++                for j in range(n):
++                    if j != i:
++                        total = total + used[i][j]
++                        count = count + 1
++            averages.append(total / count)
++
++        trust = []
++        flagged = []
++        penalty = []
++        for i in range(n):
++            score = math.exp(-averages[i] / K)
++            trust.append(score)
++            amount = 0.0
++            if score < setting["tau"]:
++                flagged.append(True)
++                if setting["slash_policy"] == "repeat" or not slashed[i]:
++                    amount = stake[i] * (1.0 - math.exp(-rate * averages[i]))
++                    stake[i] = stake[i] - amount
++                    slashed[i] = True
++            else:
++                flagged.append(False)
++            penalty.append(amount)
++
++        selected_reports = []
++        for node in members:
++            selected_reports.append(x[node])
++        record = {}
++        record["sigma"] = sigma
++        record["sigma_normal"] = sigma_normal
++        record["beta_effective"] = beta
++        record["alpha"] = alpha
++        record["theta"] = theta
++        record["edges"] = edge_count
++        record["mis_order"] = order
++        record["mis_members"] = members
++        record["averages"] = averages
++        record["trust"] = trust
++        record["flagged"] = flagged
++        record["penalty"] = penalty
++        stake_copy = []
++        for value in stake:
++            stake_copy.append(value)
++        record["stake"] = stake_copy
++        record["consensus"] = median_of(selected_reports)
++        rounds.append(record)
++    return rounds
+diff --git a/tests/published/test_journal_config.py b/tests/published/test_journal_config.py
+new file mode 100644
+index 0000000..6a08c8c
+--- /dev/null
++++ b/tests/published/test_journal_config.py
+@@ -0,0 +1,161 @@
++import pytest
++
++from dtd.config import default_params
++from dtd.journal_calibration import calibrate
++from dtd.journal_config import (
++    PROFILES,
++    PUBLISHED,
++    PUBLISHED_RUNS,
++    TEXTUAL_ANCHORS,
++    attackers_for_share,
++    config_hash,
++    edge_count,
++    journal_params,
++    penalty_rate,
++    theta_for,
++    trust_scale,
++    validate,
++)
++from dtd.journal_engine import run_journal
++from dtd.journal_reports import generate_reports
++
++PROFILE = "journal_raw_beta__variance_gamma"
++
++
++def test_published_table3_defaults():
++    params = journal_params(PROFILE, None)
++    assert params["N"] == 20
++    assert params["n_attackers"] == 3
++    assert params["alpha_base"] == 0.8
++    assert params["beta_value"] == 1.0
++    assert params["tau"] == 0.4
++    assert params["sigma_noise"] == 0.052
++    assert params["delta"] == 3.0
++    assert params["K_aewma"] == 1.19
++    assert params["K_static"] == 31.5
++    assert params["first_malicious_round"] == 100
++    assert params["T"] == 140
++    assert PUBLISHED_RUNS["main"]["value"] == 100
++    assert PUBLISHED_RUNS["e3"]["value"] == 100
++    assert PUBLISHED_RUNS["e4_per_cell"]["value"] == 50
++    assert PUBLISHED_RUNS["e5_per_size"]["value"] == 50
++    for key in PUBLISHED:
++        assert len(PUBLISHED[key]["source"]) > 0
++
++
++def test_four_profiles_cross_beta_and_gamma():
++    combinations = []
++    for name in PROFILES:
++        params = journal_params(name, None)
++        combinations.append(params["beta_mode"] + "/" + params["gamma_mode"])
++    combinations.sort()
++    assert combinations == ["normalized/std", "normalized/variance", "raw/std", "raw/variance"]
++    for name in PROFILES:
++        params = journal_params(name, None)
++        assert params["sigma_noise"] == 0.052
++        assert params["K_aewma"] == 1.19
++        assert params["K_static"] == 31.5
++
++
++def test_textual_anchors_are_declared():
++    assert TEXTUAL_ANCHORS == {"E2": "std", "E3": "variance", "E4": "std", "E5": "std"}
++
++
++def test_method_specific_k_and_penalty_rate():
++    params = calibrate(journal_params(PROFILE, None))
++    assert trust_scale(params, "aewma") == 1.19
++    assert trust_scale(params, "static") == 31.5
++    assert trust_scale(params, "static_time_averaged") == 1.19
++    assert penalty_rate(params, "aewma") == pytest.approx(1.0 / 1.19)
++    assert penalty_rate(params, "static") == pytest.approx(1.0 / 31.5)
++    unit = calibrate(journal_params(PROFILE, {"lambda_rule": "unit"}))
++    assert penalty_rate(unit, "static") == 1.0
++
++
++def test_theta_policies():
++    shared = calibrate(journal_params(PROFILE, None))
++    k_scaled = calibrate(journal_params(PROFILE, {"theta_policy": "k_scaled"}))
++    horizon = calibrate(journal_params(PROFILE, {"theta_policy": "horizon_scaled"}))
++    theta = shared["theta"]
++    assert theta == pytest.approx(3.0 * shared["mu_d"])
++    assert theta_for(shared, "static", 50) == theta
++    assert theta_for(shared, "aewma", 50) == theta
++    assert theta_for(k_scaled, "static", 50) == pytest.approx(theta * 31.5 / 1.19)
++    assert theta_for(k_scaled, "aewma", 50) == theta
++    assert theta_for(horizon, "static", 0) == pytest.approx(theta)
++    assert theta_for(horizon, "static", 9) == pytest.approx(10.0 * theta)
++    assert theta_for(horizon, "aewma", 9) == theta
++    assert theta_for(horizon, "static_time_averaged", 9) == theta
++
++
++@pytest.mark.parametrize("override", [
++    {"sigma_nosie": 0.05},
++    {"K_aewma": 0.0},
++    {"K_static": -1.0},
++    {"N": 1},
++    {"N": 20.0},
++    {"n_attackers": 10},
++    {"sigma_noise": -0.1},
++    {"alpha_base": 1.5},
++    {"alpha_base": 0.0},
++    {"beta_value": -1.0},
++    {"tau": 1.0},
++    {"first_malicious_round": 141},
++    {"beta_mode": "both"},
++    {"theta_multiplier": 0.0},
++    {"attacker_state": "sleeping"},
++])
++def test_invalid_configurations_are_rejected(override):
++    with pytest.raises(ValueError):
++        journal_params(PROFILE, override)
++
++
++def test_unknown_profile_is_rejected():
++    with pytest.raises(ValueError):
++        journal_params("paper_literal", None)
++
++
++def test_missing_calibration_is_rejected():
++    params = journal_params(PROFILE, {"T": 5, "first_malicious_round": 5})
++    with pytest.raises(ValueError):
++        validate(params, True)
++    reports = generate_reports(params, 0, None)["reports"]
++    with pytest.raises(ValueError):
++        run_journal(reports, params, "aewma", None)
++
++
++def test_unknown_method_is_rejected():
++    params = calibrate(journal_params(PROFILE, {"T": 5, "first_malicious_round": 5}))
++    reports = generate_reports(params, 0, None)["reports"]
++    with pytest.raises(ValueError):
++        run_journal(reports, params, "voting", None)
++
++
++def test_attackers_for_share():
++    expected_half_up = {10: 2, 20: 3, 50: 8, 100: 15}
++    expected_floor = {10: 1, 20: 3, 50: 7, 100: 15}
++    for n in expected_half_up:
++        assert attackers_for_share(n, 0.15, "half_up") == expected_half_up[n]
++        assert attackers_for_share(n, 0.15, "floor") == expected_floor[n]
++
++
++def test_complexity_edges():
++    assert edge_count(20) == 190
++    assert edge_count(100) == 4950
++    assert edge_count(2) == 1
++
++
++def test_config_hash_is_stable_and_sensitive():
++    first = calibrate(journal_params(PROFILE, None))
++    second = calibrate(journal_params(PROFILE, None))
++    other = calibrate(journal_params("journal_normalized_beta__variance_gamma", None))
++    assert config_hash(first) == config_hash(second)
++    assert config_hash(first) != config_hash(other)
++
++
++def test_legacy_defaults_are_untouched():
++    legacy = default_params()
++    assert legacy["sigma_noise"] == 0.02
++    assert legacy["K"] is None
++    assert legacy["static_mode"] == "mean"
++    assert legacy["spec_profile"] == "historical_v1"
+diff --git a/tests/published/test_journal_reports.py b/tests/published/test_journal_reports.py
+new file mode 100644
+index 0000000..a198b60
+--- /dev/null
++++ b/tests/published/test_journal_reports.py
+@@ -0,0 +1,237 @@
++import math
++
++import numpy as np
++import pytest
++
++from dtd import core
++from dtd.journal_calibration import calibrate, calibration_params
++from dtd.journal_config import PROFILES, journal_params
++from dtd.journal_engine import run_journal
++from dtd.journal_reports import generate_reports, report_hash
++
++RAW_VARIANCE = "journal_raw_beta__variance_gamma"
++RAW_STD = "journal_raw_beta__std_gamma"
++
++
++def test_attack_reports_are_exact_from_the_first_malicious_round():
++    params = journal_params(RAW_VARIANCE, None)
++    generated = generate_reports(params, 0, None)
++    reports = generated["reports"]
++    truth = generated["truth"]
++    assert generated["designated"] == [17, 18, 19]
++    assert generated["honest"] == list(range(17))
++    for node in generated["designated"]:
++        for t in [100, 101, 139]:
++            assert reports[t, node] == truth[t] + 3.0
++            assert generated["malicious"][t, node]
++        for t in [0, 50, 99]:
++            assert reports[t, node] != truth[t] + 3.0
++            assert not generated["malicious"][t, node]
++    assert int(generated["malicious"].sum()) == 3 * 40
++
++
++def test_first_malicious_round_101_sensitivity():
++    params = journal_params(RAW_VARIANCE, {"first_malicious_round": 101})
++    generated = generate_reports(params, 0, None)
++    assert not generated["malicious"][100, 17]
++    assert generated["malicious"][101, 17]
++    assert int(generated["malicious"].sum()) == 3 * 39
++
++
++def test_attack_noise_sensitivity_adds_noise_to_malicious_reports():
++    params = journal_params(RAW_VARIANCE, {"attack_noise": "honest_noise"})
++    generated = generate_reports(params, 0, None)
++    residuals = []
++    for node in generated["designated"]:
++        for t in range(100, 140):
++            residuals.append(generated["reports"][t, node] - generated["truth"][t] - 3.0)
++    assert np.std(residuals) > 0.03
++    assert abs(np.mean(residuals)) < 0.03
++
++
++@pytest.mark.parametrize("state", ["active", "dormant", "none"])
++def test_attacker_states_and_denominators(state):
++    params = journal_params(RAW_VARIANCE, {"attacker_state": state})
++    generated = generate_reports(params, 3, {"start": 100, "end": 139, "gamma": 5})
++    if state == "none":
++        assert generated["designated"] == []
++        assert len(generated["honest"]) == 20
++        assert int(generated["malicious"].sum()) == 0
++    if state == "dormant":
++        assert generated["designated"] == [17, 18, 19]
++        assert len(generated["honest"]) == 17
++        assert int(generated["malicious"].sum()) == 0
++    if state == "active":
++        assert generated["designated"] == [17, 18, 19]
++        assert len(generated["honest"]) == 17
++        assert int(generated["malicious"].sum()) == 120
++
++
++def test_identity_policies():
++    highest = generate_reports(journal_params(RAW_VARIANCE, {"identity_policy": "highest"}), 0, None)
++    lowest = generate_reports(journal_params(RAW_VARIANCE, {"identity_policy": "lowest"}), 0, None)
++    assert highest["designated"] == [17, 18, 19]
++    assert lowest["designated"] == [0, 1, 2]
++    random_params = journal_params(RAW_VARIANCE, {"identity_policy": "random"})
++    first = generate_reports(random_params, 4, None)["designated"]
++    again = generate_reports(random_params, 4, None)["designated"]
++    assert first == again
++    assert len(first) == 3
++    seen = []
++    for seed in range(10):
++        chosen = generate_reports(random_params, seed, None)["designated"]
++        assert chosen == sorted(chosen)
++        for node in chosen:
++            assert 0 <= node < 20
++        if chosen not in seen:
++            seen.append(chosen)
++    assert len(seen) > 1
++
++
++def test_gamma_variance_vs_std_use_the_same_draws():
++    schedule = {"start": 100, "end": 139, "gamma": 5}
++    calm = generate_reports(journal_params(RAW_VARIANCE, {"attacker_state": "none"}), 7, None)
++    variance = generate_reports(journal_params(RAW_VARIANCE, {"attacker_state": "none"}), 7, schedule)
++    std = generate_reports(journal_params(RAW_STD, {"attacker_state": "none"}), 7, schedule)
++    calm_dev = calm["reports"] - calm["truth"][:, None]
++    variance_dev = variance["reports"] - variance["truth"][:, None]
++    std_dev = std["reports"] - std["truth"][:, None]
++    assert np.allclose(variance_dev[100:140], math.sqrt(5.0) * calm_dev[100:140], rtol=1e-10, atol=1e-12)
++    assert np.allclose(std_dev[100:140], 5.0 * calm_dev[100:140], rtol=1e-10, atol=1e-12)
++    assert np.array_equal(variance["reports"][:100], calm["reports"][:100])
++    assert np.array_equal(std["reports"][:100], calm["reports"][:100])
++
++
++def test_gamma_empirical_variance_within_sampling_error():
++    schedule = {"start": 100, "end": 139, "gamma": 5}
++    pooled_variance = []
++    pooled_std = []
++    for seed in range(5):
++        variance = generate_reports(journal_params(RAW_VARIANCE, {"attacker_state": "none"}), seed, schedule)
++        std = generate_reports(journal_params(RAW_STD, {"attacker_state": "none"}), seed, schedule)
++        for t in range(100, 140):
++            for node in range(20):
++                pooled_variance.append(variance["reports"][t, node] - variance["truth"][t])
++                pooled_std.append(std["reports"][t, node] - std["truth"][t])
++    nominal = 0.052 * 0.052
++    assert np.var(pooled_variance) / nominal == pytest.approx(5.0, rel=0.1)
++    assert np.var(pooled_std) / nominal == pytest.approx(25.0, rel=0.1)
++
++
++def test_volatility_applies_to_honest_reports_only():
++    schedule = {"start": 100, "end": 139, "gamma": 5}
++    variance = generate_reports(journal_params(RAW_VARIANCE, None), 2, schedule)
++    std = generate_reports(journal_params(RAW_STD, None), 2, schedule)
++    for node in [17, 18, 19]:
++        for t in range(100, 140):
++            assert variance["reports"][t, node] == variance["truth"][t] + 3.0
++            assert std["reports"][t, node] == variance["reports"][t, node]
++
++
++def test_identical_inputs_across_profiles_and_methods():
++    hashes = []
++    for name in PROFILES:
++        hashes.append(generate_reports(journal_params(name, None), 11, None)["report_hash"])
++    for value in hashes:
++        assert value == hashes[0]
++    params = calibrate(journal_params(RAW_VARIANCE, {"T": 30, "first_malicious_round": 20}))
++    generated = generate_reports(params, 11, None)
++    before = report_hash(generated["reports"])
++    for method in ["aewma", "static", "static_time_averaged"]:
++        run_journal(generated["reports"], params, method, None)
++        assert report_hash(generated["reports"]) == before
++
++
++def test_reproducibility_of_reports_and_engine():
++    params = calibrate(journal_params("journal_normalized_beta__std_gamma", {"T": 40, "first_malicious_round": 30}))
++    first = generate_reports(params, 5, {"start": 10, "end": 15, "gamma": 4})
++    second = generate_reports(params, 5, {"start": 10, "end": 15, "gamma": 4})
++    other = generate_reports(params, 6, {"start": 10, "end": 15, "gamma": 4})
++    assert first["report_hash"] == second["report_hash"]
++    assert first["report_hash"] != other["report_hash"]
++    run_one = run_journal(first["reports"], params, "aewma", None)
++    run_two = run_journal(second["reports"], params, "aewma", None)
++    for key in ["trust", "flagged", "stake", "alpha", "density"]:
++        assert np.array_equal(run_one[key], run_two[key])
++    assert run_one["mis_order"] == run_two["mis_order"]
++
++
++def test_calibration_ignores_trial_attack_and_volatility_settings():
++    reference = calibrate(journal_params(RAW_VARIANCE, None))
++    variants = [
++        {"attacker_state": "dormant"},
++        {"attacker_state": "none"},
++        {"identity_policy": "random"},
++        {"attack_noise": "honest_noise"},
++        {"first_malicious_round": 101},
++        {"gamma_mode": "std"},
++        {"beta_mode": "normalized"},
++        {"delta": 0.1},
++    ]
++    for override in variants:
++        other = calibrate(journal_params(RAW_VARIANCE, override))
++        assert other["sigma_normal"] == reference["sigma_normal"]
++        assert other["mu_d"] == reference["mu_d"]
++        assert other["theta"] == reference["theta"]
++    assert reference["calibration_seed"] >= 10000
++    assert reference["calibration"]["rounds"] == 30
++
++
++def test_calibration_median_recomputed_independently():
++    params = journal_params(RAW_VARIANCE, None)
++    calibrated = calibrate(params)
++    calm = generate_reports(calibration_params(params), params["calibration_seed"], None)["reports"]
++    sigmas = []
++    total = 0.0
++    count = 0
++    for t in range(calm.shape[0]):
++        values = []
++        for node in range(calm.shape[1]):
++            values.append(float(calm[t, node]))
++        mean = sum(values) / len(values)
++        squares = 0.0
++        for value in values:
++            squares = squares + (value - mean) ** 2
++        sigmas.append(math.sqrt(squares / len(values)))
++        for i in range(len(values)):
++            for j in range(i + 1, len(values)):
++                total = total + abs(values[i] - values[j])
++                count = count + 1
++    sigmas.sort()
++    middle = len(sigmas) // 2
++    median = (sigmas[middle - 1] + sigmas[middle]) / 2.0
++    assert calibrated["sigma_normal"] == pytest.approx(median, rel=1e-12)
++    assert calibrated["mu_d"] == pytest.approx(total / count, rel=1e-12)
++    assert calibrated["theta"] == pytest.approx(3.0 * total / count, rel=1e-12)
++    assert 0.040 < calibrated["sigma_normal"] < 0.060
++
++
++def test_trial_prefix_calibration_is_causal_and_frozen_after_window():
++    params = calibrate(journal_params("journal_normalized_beta__variance_gamma", {"calibration_source": "trial_prefix", "T": 60, "first_malicious_round": 60}))
++    generated = generate_reports(params, 1, None)
++    log = run_journal(generated["reports"], params, "aewma", None)
++    for t in range(60):
++        window = []
++        for position in range(min(t, 29) + 1):
++            window.append(core.compute_volatility(generated["reports"][position]))
++        assert log["sigma_normal"][t] == pytest.approx(float(np.median(window)), rel=1e-12)
++    for t in range(29, 60):
++        assert log["sigma_normal"][t] == log["sigma_normal"][29]
++    changed = np.array(generated["reports"])
++    changed[10:] = changed[10:] * 3.0
++    other = run_journal(changed, params, "aewma", None)
++    assert np.array_equal(other["sigma_normal"][:10], log["sigma_normal"][:10])
++    assert not np.array_equal(other["sigma_normal"][10:30], log["sigma_normal"][10:30])
++
++
++def test_translation_invariance_of_the_common_truth():
++    params = calibrate(journal_params(RAW_VARIANCE, {"T": 40, "first_malicious_round": 30}))
++    generated = generate_reports(params, 9, {"start": 5, "end": 10, "gamma": 3})
++    shifted = generated["reports"] + 1000.0
++    for method in ["aewma", "static"]:
++        base = run_journal(generated["reports"], params, method, None)
++        moved = run_journal(shifted, params, method, None)
++        assert np.allclose(base["trust"], moved["trust"], rtol=0.0, atol=1e-9)
++        assert np.array_equal(base["flagged"], moved["flagged"])
++        assert base["mis_order"] == moved["mis_order"]
++        assert np.allclose(moved["consensus"] - base["consensus"], 1000.0, atol=1e-9)
+diff --git a/tests/published/test_journal_mis.py b/tests/published/test_journal_mis.py
+new file mode 100644
+index 0000000..7d5fbb9
+--- /dev/null
++++ b/tests/published/test_journal_mis.py
+@@ -0,0 +1,108 @@
++import numpy as np
++
++from dtd import core
++from dtd.mis import exact_mis, greedy_mis_fast, greedy_mis_ordered, greedy_mis_reference, is_independent_set
++
++AUDIT_REPORTS = [-0.9689, -0.0156, 0.2113, -0.4419, 1.4617, 2.4561, -0.4636, 0.0993, -0.9095]
++AUDIT_THETA = 0.532745
++
++
++def graph(n, edges):
++    conflict = np.zeros((n, n), dtype=bool)
++    for edge in edges:
++        conflict[edge[0], edge[1]] = True
++        conflict[edge[1], edge[0]] = True
++    return conflict
++
++
++def random_graph(rng, n, p):
++    conflict = np.zeros((n, n), dtype=bool)
++    for i in range(n):
++        for j in range(i + 1, n):
++            if rng.random() < p:
++                conflict[i, j] = True
++                conflict[j, i] = True
++    return conflict
++
++
++def test_greedy_min_degree_tie_break_by_lowest_index():
++    assert greedy_mis_ordered(graph(5, []))["order"] == [0, 1, 2, 3, 4]
++    complete = []
++    for i in range(5):
++        for j in range(i + 1, 5):
++            complete.append([i, j])
++    assert greedy_mis_ordered(graph(5, complete))["order"] == [0]
++    star = greedy_mis_ordered(graph(5, [[0, 1], [0, 2], [0, 3], [0, 4]]))
++    assert star["order"] == [1, 2, 3, 4]
++    bipartite = greedy_mis_ordered(graph(4, [[0, 2], [0, 3], [1, 2], [1, 3]]))
++    assert bipartite["order"] == [0, 1]
++    path = greedy_mis_ordered(graph(4, [[0, 1], [1, 2], [2, 3]]))
++    assert path["order"] == [0, 2]
++
++
++def test_selection_order_is_logged_separately_from_the_set():
++    selection = greedy_mis_ordered(graph(4, [[0, 2], [0, 3], [1, 3]]))
++    assert selection["order"] == [1, 0]
++    assert selection["nodes"] == [0, 1]
++
++
++def test_tie_break_follows_labels():
++    edge = graph(2, [[0, 1]])
++    assert greedy_mis_ordered(edge)["nodes"] == [0]
++    triangle_with_tail = graph(4, [[0, 1], [1, 2], [0, 2], [2, 3]])
++    assert greedy_mis_ordered(triangle_with_tail)["order"] == [3, 0]
++    relabelled = graph(4, [[3, 2], [2, 1], [3, 1], [1, 0]])
++    assert greedy_mis_ordered(relabelled)["order"] == [0, 2]
++
++
++def test_ordered_greedy_matches_legacy_greedy_sets():
++    rng = np.random.default_rng(31)
++    for trial in range(400):
++        n = int(rng.integers(1, 16))
++        conflict = random_graph(rng, n, float(rng.random()))
++        ordered = greedy_mis_ordered(conflict)
++        assert ordered["nodes"] == greedy_mis_fast(conflict)
++        assert ordered["nodes"] == greedy_mis_reference(conflict)
++
++
++def test_greedy_output_is_independent_and_maximal():
++    rng = np.random.default_rng(32)
++    for trial in range(300):
++        n = int(rng.integers(1, 21))
++        conflict = random_graph(rng, n, float(rng.random()))
++        nodes = greedy_mis_ordered(conflict)["nodes"]
++        assert is_independent_set(conflict, nodes)
++        for other in range(n):
++            if other in nodes:
++                continue
++            touches = False
++            for member in nodes:
++                if conflict[other, member]:
++                    touches = True
++            assert touches
++
++
++def test_caro_wei_bound_holds_for_every_greedy_output():
++    rng = np.random.default_rng(33)
++    for trial in range(300):
++        n = int(rng.integers(1, 21))
++        conflict = random_graph(rng, n, float(rng.random()))
++        bound = 0.0
++        largest = 0
++        for node in range(n):
++            degree = int(conflict[node].sum())
++            bound = bound + 1.0 / (degree + 1)
++            largest = max(largest, degree)
++        size = len(greedy_mis_ordered(conflict)["nodes"])
++        assert size >= bound - 1e-12
++        assert bound >= n / (largest + 1) - 1e-12
++
++
++def test_greedy_is_not_exact_in_general():
++    conflict = core.build_conflict_matrix(core.pairwise_differences(AUDIT_REPORTS), AUDIT_THETA)
++    greedy = greedy_mis_ordered(conflict)
++    exact = exact_mis(conflict)
++    assert greedy["nodes"] == [1, 2, 7]
++    assert exact == [0, 3, 6, 8]
++    assert is_independent_set(conflict, exact)
++    assert len(exact) > len(greedy["nodes"])
+diff --git a/tests/published/test_journal_engine.py b/tests/published/test_journal_engine.py
+new file mode 100644
+index 0000000..07be8ac
+--- /dev/null
++++ b/tests/published/test_journal_engine.py
+@@ -0,0 +1,211 @@
++import math
++
++import numpy as np
++import pytest
++
++from dtd import core
++from dtd.journal_calibration import calibrate
++from dtd.journal_config import journal_params
++from dtd.journal_engine import apply_slashing, require_consensus, run_journal
++from dtd.journal_reports import generate_reports
++
++RAW = "journal_raw_beta__variance_gamma"
++NORMALIZED = "journal_normalized_beta__variance_gamma"
++
++
++def small_params(profile, overrides):
++    base = {"N": 4, "T": 3, "first_malicious_round": 3, "attacker_state": "none", "sigma_normal": 0.2, "mu_d": 0.1, "theta": 0.3, "calibration": {"source": "set in test"}}
++    for key in overrides:
++        base[key] = overrides[key]
++    return journal_params(profile, base)
++
++
++def test_population_volatility_uses_mean_and_denominator_n():
++    assert core.compute_volatility([0.0, 0.0, 0.0, 0.0, 1.0]) == pytest.approx(0.4, abs=1e-15)
++    assert core.compute_volatility([1.0, 3.0]) == pytest.approx(1.0, abs=1e-15)
++    assert core.compute_volatility([2.0, 2.0, 2.0]) == 0.0
++
++
++def test_alpha_raw_vs_normalized_without_mixing():
++    raw = small_params(RAW, {})
++    normalized = small_params(NORMALIZED, {})
++    reports = [[0.0, 0.0, 0.0, 0.4], [0.0, 0.0, 0.0, 0.4], [0.0, 0.0, 0.0, 0.4]]
++    sigma = core.compute_volatility(reports[0])
++    raw_log = run_journal(reports, raw, "aewma", None)
++    normalized_log = run_journal(reports, normalized, "aewma", None)
++    assert raw_log["alpha"][0] == pytest.approx(0.8 / (1.0 + sigma))
++    assert raw_log["beta_effective"][0] == 1.0
++    assert normalized_log["alpha"][0] == pytest.approx(0.8 / (1.0 + sigma / 0.2))
++    assert normalized_log["beta_effective"][0] == pytest.approx(5.0)
++    assert normalized_log["beta_star"][0] == pytest.approx(1.0)
++    raw_changed = small_params(RAW, {"sigma_normal": 9.0})
++    assert run_journal(reports, raw_changed, "aewma", None)["alpha"][0] == raw_log["alpha"][0]
++
++
++def test_normalized_alpha_is_halved_at_baseline_volatility():
++    params = small_params(NORMALIZED, {"sigma_normal": core.compute_volatility([0.0, 0.0, 0.0, 0.4])})
++    log = run_journal([[0.0, 0.0, 0.0, 0.4], [0.0, 0.0, 0.0, 0.4], [0.0, 0.0, 0.0, 0.4]], params, "aewma", None)
++    for t in range(3):
++        assert log["alpha"][t] == pytest.approx(0.4)
++
++
++def test_alpha_decreases_as_volatility_rises_and_equals_alpha_base_at_zero():
++    previous = 1.0
++    for sigma in [0.0, 0.01, 0.1, 1.0, 10.0]:
++        alpha = core.compute_alpha(sigma, 0.8, 1.0)
++        assert alpha <= previous
++        previous = alpha
++    assert core.compute_alpha(0.0, 0.8, 1.0) == 0.8
++    assert core.compute_alpha(0.0, 0.8, 1.0 / 0.05) == 0.8
++
++
++def test_constant_alpha_ewma_closed_form():
++    params = small_params(RAW, {"beta_value": 0.0, "T": 5, "first_malicious_round": 5, "theta": 100.0, "mu_d": 30.0})
++    differences = [0.1, 0.5, 0.2, 0.9, 0.3]
++    reports = []
++    for value in differences:
++        reports.append([0.0, value, 0.0, 0.0])
++    log = run_journal(reports, params, "aewma", {"keep_weights": True, "audit_exact": False})
++    expected = 0.0
++    for t in range(5):
++        expected = 0.2 * expected + 0.8 * differences[t]
++        assert log["alpha"][t] == 0.8
++        assert log["weights"][t][0, 1] == pytest.approx(expected, rel=1e-12)
++
++
++def test_conflict_boundary_is_inclusive():
++    weights = np.array([[0.0, 0.3, 0.2999999], [0.3, 0.0, 0.0], [0.2999999, 0.0, 0.0]])
++    conflict = core.build_conflict_matrix(weights, 0.3)
++    assert conflict[0, 1]
++    assert not conflict[0, 2]
++    assert not conflict[0, 0]
++
++
++def test_trust_consensus_average_is_literal():
++    weights = np.array([[0.0, 0.2, 0.4], [0.2, 0.0, 0.6], [0.4, 0.6, 0.0]])
++    averages = core.trust_averages(weights, [0, 1], "literal")
++    assert averages[0] == pytest.approx(0.2 / 2.0)
++    assert averages[1] == pytest.approx(0.2 / 2.0)
++    assert averages[2] == pytest.approx((0.4 + 0.6) / 2.0)
++    scores = np.exp(-averages / 1.19)
++    assert np.all(scores > 0.0)
++    assert np.all(scores <= 1.0)
++
++
++def test_slashing_boundary_is_strict_and_stake_stays_nonnegative():
++    scores = np.array([0.4, 0.3999999, 0.9])
++    averages = np.array([1.0, 50.0, 0.1])
++    result = apply_slashing(scores, averages, np.array([1.0, 1.0, 1.0]), 0.4, 1.0 / 1.19, "repeat", np.zeros(3, dtype=bool))
++    assert list(result["flagged"]) == [False, True, False]
++    assert result["penalty"][0] == 0.0
++    assert result["stake"][1] == pytest.approx(math.exp(-50.0 / 1.19))
++    assert np.all(result["stake"] >= 0.0)
++
++
++def test_engine_does_not_slash_at_exactly_tau():
++    params = small_params(RAW, {"K_aewma": 0.5})
++    reports = [[0.0, 0.05, 0.1, 0.9], [0.02, 0.0, 0.07, 1.1], [0.01, 0.03, 0.0, 1.0]]
++    first = run_journal(reports, params, "aewma", None)
++    boundary = float(first["trust"][2][3])
++    at_tau = run_journal(reports, small_params(RAW, {"K_aewma": 0.5, "tau": boundary}), "aewma", None)
++    above = run_journal(reports, small_params(RAW, {"K_aewma": 0.5, "tau": float(np.nextafter(boundary, 1.0))}), "aewma", None)
++    assert at_tau["trust"][2][3] == boundary
++    assert not at_tau["flagged"][2][3]
++    assert at_tau["penalty"][2][3] == 0.0
++    assert above["flagged"][2][3]
++    assert above["penalty"][2][3] > 0.0
++
++
++def test_repeat_and_once_slashing():
++    scores = np.array([0.1])
++    averages = np.array([1.19])
++    stake = np.array([1.0])
++    first = apply_slashing(scores, averages, stake, 0.4, 1.0 / 1.19, "repeat", np.zeros(1, dtype=bool))
++    second = apply_slashing(scores, averages, first["stake"], 0.4, 1.0 / 1.19, "repeat", first["slashed"])
++    assert first["stake"][0] == pytest.approx(math.exp(-1.0))
++    assert second["stake"][0] == pytest.approx(math.exp(-2.0))
++    once = apply_slashing(scores, averages, first["stake"], 0.4, 1.0 / 1.19, "once", first["slashed"])
++    assert once["flagged"][0]
++    assert once["penalty"][0] == 0.0
++    assert once["stake"][0] == first["stake"][0]
++
++
++def test_static_is_cumulative_and_time_average_is_a_separate_diagnostic():
++    params = small_params(RAW, {"T": 3, "theta": 100.0, "mu_d": 30.0})
++    reports = [[0.0, 1.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0], [0.0, 3.0, 0.0, 0.0]]
++    static = run_journal(reports, params, "static", {"keep_weights": True, "audit_exact": False})
++    averaged = run_journal(reports, params, "static_time_averaged", {"keep_weights": True, "audit_exact": False})
++    assert static["weights"][2][0, 1] == pytest.approx(6.0)
++    assert averaged["weights"][2][0, 1] == pytest.approx(2.0)
++    assert static["K"] == 31.5
++    assert averaged["K"] == 1.19
++
++
++def test_all_equal_reports():
++    params = small_params(RAW, {})
++    log = run_journal([[5.0, 5.0, 5.0, 5.0]] * 3, params, "aewma", None)
++    assert log["sigma"][0] == 0.0
++    assert log["alpha"][0] == 0.8
++    assert log["edges"][0] == 0
++    assert log["mis_members"][0] == [0, 1, 2, 3]
++    assert np.all(log["trust"] == 1.0)
++    assert log["consensus"][0] == 5.0
++
++
++def test_all_disagree_reports_keep_one_node():
++    params = small_params(RAW, {"theta": 0.01, "mu_d": 0.004})
++    log = run_journal([[0.0, 1.0, 2.0, 3.0]] * 3, params, "static", None)
++    assert log["density"][0] == 1.0
++    assert log["mis_members"][0] == [0]
++    assert log["consensus"][0] == 0.0
++    assert log["trust"][0][0] == 1.0
++
++
++def test_even_and_odd_consensus_median():
++    assert core.consensus_value([1.0, 2.0, 3.0, 10.0], [0, 1, 2]) == 2.0
++    assert core.consensus_value([1.0, 2.0, 3.0, 10.0], [0, 1, 2, 3]) == 2.5
++
++
++def test_empty_consensus_set_is_an_error():
++    with pytest.raises(ValueError):
++        require_consensus([])
++
++
++def test_reports_with_wrong_width_are_rejected():
++    params = small_params(RAW, {})
++    with pytest.raises(ValueError):
++        run_journal([[0.0, 0.0, 0.0]], params, "aewma", None)
++
++
++def test_scale_change_is_invariant_only_under_normalized_beta():
++    scale = 10.0
++    reports = [[0.0, 0.05, 0.1, 0.9], [0.02, 0.0, 0.07, 1.1], [0.01, 0.03, 0.0, 1.0]]
++    scaled = []
++    for row in reports:
++        new_row = []
++        for value in row:
++            new_row.append(value * scale)
++        scaled.append(new_row)
++    base_norm = small_params(NORMALIZED, {"K_aewma": 0.5})
++    scaled_norm = small_params(NORMALIZED, {"K_aewma": 0.5 * scale, "sigma_normal": 0.2 * scale, "theta": 0.3 * scale, "mu_d": 0.1 * scale})
++    first = run_journal(reports, base_norm, "aewma", None)
++    second = run_journal(scaled, scaled_norm, "aewma", None)
++    assert np.allclose(first["alpha"], second["alpha"], rtol=1e-12)
++    assert np.allclose(first["trust"], second["trust"], rtol=1e-12)
++    assert first["mis_order"] == second["mis_order"]
++    base_raw = small_params(RAW, {"K_aewma": 0.5})
++    scaled_raw = small_params(RAW, {"K_aewma": 0.5 * scale, "theta": 0.3 * scale, "mu_d": 0.1 * scale})
++    raw_first = run_journal(reports, base_raw, "aewma", None)
++    raw_second = run_journal(scaled, scaled_raw, "aewma", None)
++    assert not np.allclose(raw_first["alpha"], raw_second["alpha"])
++
++
++def test_exact_audit_does_not_change_the_greedy_selection():
++    params = calibrate(journal_params(RAW, {"T": 15, "first_malicious_round": 10}))
++    reports = generate_reports(params, 0, None)["reports"]
++    plain = run_journal(reports, params, "static", None)
++    audited = run_journal(reports, params, "static", {"keep_weights": False, "audit_exact": True})
++    assert plain["mis_order"] == audited["mis_order"]
++    for t in range(15):
++        assert audited["exact_size"][t] >= audited["mis_size"][t]
++        assert audited["exact_certified"][t]
+diff --git a/tests/published/test_journal_reference_agreement.py b/tests/published/test_journal_reference_agreement.py
+new file mode 100644
+index 0000000..2cb9872
+--- /dev/null
++++ b/tests/published/test_journal_reference_agreement.py
+@@ -0,0 +1,148 @@
++import json
++import os
++
++import numpy as np
++import pytest
++
++from journal_reference import reference_run
++
++from dtd.journal_calibration import calibrate
++from dtd.journal_config import PROFILES, journal_params
++from dtd.journal_engine import run_journal
++from dtd.journal_reports import generate_reports
++
++GOLDEN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
++GOLDEN_NAMES = ["A_raw", "A_normalized", "B_raw", "B_normalized", "S_static", "S_static_time_averaged"]
++SCALAR_FIELDS = ["sigma", "sigma_normal", "beta_effective", "alpha", "theta", "consensus"]
++VECTOR_FIELDS = ["averages", "trust", "penalty", "stake"]
++
++
++def setting_from(params, method):
++    setting = {}
++    for key in ["beta_mode", "beta_value", "sigma_normal", "calibration_source", "sigma_normal_rounds", "sigma_normal_statistic", "alpha_base", "theta", "theta_policy", "K_aewma", "K_static", "tau", "lambda_rule", "slash_policy", "initial_stake", "trust_average"]:
++        setting[key] = params[key]
++    setting["method"] = method
++    return setting
++
++
++def rows_of(reports):
++    rows = []
++    for t in range(len(reports)):
++        row = []
++        for value in reports[t]:
++            row.append(float(value))
++        rows.append(row)
++    return rows
++
++
++def assert_round_matches(log, t, expected, label):
++    for field in SCALAR_FIELDS:
++        assert log[field][t] == pytest.approx(expected[field], rel=1e-12, abs=1e-14), label + " round " + str(t) + " " + field
++    assert int(log["edges"][t]) == expected["edges"], label + " round " + str(t) + " edges"
++    assert list(log["mis_order"][t]) == list(expected["mis_order"]), label + " round " + str(t) + " order"
++    assert list(log["mis_members"][t]) == list(expected["mis_members"]), label + " round " + str(t) + " members"
++    for field in VECTOR_FIELDS:
++        assert np.allclose(log[field][t], np.asarray(expected[field]), rtol=1e-12, atol=1e-14), label + " round " + str(t) + " " + field
++    assert list(log["flagged"][t]) == list(expected["flagged"]), label + " round " + str(t) + " flags"
++
++
++def load_golden(name):
++    with open(os.path.join(GOLDEN_DIR, "golden_" + name + ".json")) as handle:
++        return json.load(handle)
++
++
++@pytest.mark.parametrize("name", GOLDEN_NAMES)
++def test_engine_reproduces_hand_derived_golden_trace(name):
++    trace = load_golden(name)
++    params = journal_params(trace["profile"], trace["overrides"])
++    log = run_journal(trace["reports"], params, trace["method"], {"keep_weights": True, "audit_exact": False})
++    for t in range(len(trace["rounds"])):
++        expected = trace["rounds"][t]
++        assert_round_matches(log, t, expected, name)
++        assert log["beta_star"][t] == pytest.approx(expected["beta_star"], rel=1e-12)
++        n = params["N"]
++        for i in range(n):
++            for j in range(i + 1, n):
++                key = str(i) + "-" + str(j)
++                if key in expected["weights_upper"]:
++                    assert log["weights"][t][i, j] == pytest.approx(expected["weights_upper"][key], rel=1e-12)
++                else:
++                    assert log["weights"][t][i, j] == 0.0
++
++
++@pytest.mark.parametrize("name", GOLDEN_NAMES)
++def test_reference_reproduces_hand_derived_golden_trace(name):
++    trace = load_golden(name)
++    params = journal_params(trace["profile"], trace["overrides"])
++    rounds = reference_run(trace["reports"], setting_from(params, trace["method"]))
++    for t in range(len(trace["rounds"])):
++        expected = trace["rounds"][t]
++        got = rounds[t]
++        for field in SCALAR_FIELDS:
++            assert got[field] == pytest.approx(expected[field], rel=1e-12, abs=1e-14)
++        assert got["edges"] == expected["edges"]
++        assert got["mis_order"] == expected["mis_order"]
++        assert got["mis_members"] == expected["mis_members"]
++        for field in VECTOR_FIELDS:
++            assert np.allclose(got[field], expected[field], rtol=1e-12, atol=1e-14)
++        assert got["flagged"] == expected["flagged"]
++
++
++def compare_engine_with_reference(params, method, seed, schedule, label):
++    generated = generate_reports(params, seed, schedule)
++    log = run_journal(generated["reports"], params, method, None)
++    rounds = reference_run(rows_of(generated["reports"]), setting_from(params, method))
++    for t in range(params["T"]):
++        expected = rounds[t]
++        for field in ["sigma", "sigma_normal", "beta_effective", "alpha", "theta", "consensus"]:
++            assert log[field][t] == pytest.approx(expected[field], rel=1e-9, abs=1e-12), label + " round " + str(t) + " " + field
++        assert int(log["edges"][t]) == expected["edges"], label + " round " + str(t) + " edges"
++        assert list(log["mis_order"][t]) == expected["mis_order"], label + " round " + str(t) + " order"
++        for field in VECTOR_FIELDS:
++            assert np.allclose(log[field][t], np.asarray(expected[field]), rtol=1e-9, atol=1e-12), label + " round " + str(t) + " " + field
++        assert list(log["flagged"][t]) == expected["flagged"], label + " round " + str(t) + " flags"
++
++
++TOY = {"T": 16, "first_malicious_round": 10}
++TOY_SCHEDULE = {"start": 4, "end": 7, "gamma": 5}
++
++
++@pytest.mark.parametrize("profile", sorted(PROFILES.keys()))
++@pytest.mark.parametrize("method", ["aewma", "static", "static_time_averaged"])
++@pytest.mark.parametrize("seed", [0, 1])
++def test_engine_matches_independent_reference(profile, method, seed):
++    params = calibrate(journal_params(profile, TOY))
++    compare_engine_with_reference(params, method, seed, TOY_SCHEDULE, profile + " " + method)
++
++
++@pytest.mark.parametrize("profile", sorted(PROFILES.keys()))
++@pytest.mark.parametrize("policy", ["k_scaled", "horizon_scaled"])
++def test_engine_matches_reference_under_theta_diagnostics(profile, policy):
++    overrides = {"theta_policy": policy}
++    for key in TOY:
++        overrides[key] = TOY[key]
++    params = calibrate(journal_params(profile, overrides))
++    compare_engine_with_reference(params, "static", 2, TOY_SCHEDULE, profile + " " + policy)
++
++
++@pytest.mark.parametrize("variant", [
++    {"calibration_source": "trial_prefix"},
++    {"trust_average": "self_excluded"},
++    {"attack_noise": "honest_noise"},
++    {"identity_policy": "random"},
++    {"identity_policy": "lowest"},
++    {"slash_policy": "once"},
++    {"lambda_rule": "unit"},
++    {"theta_multiplier": 10.0},
++    {"N": 7, "n_attackers": 2},
++    {"first_malicious_round": 11},
++])
++def test_engine_matches_reference_for_declared_alternatives(variant):
++    overrides = {}
++    for key in TOY:
++        overrides[key] = TOY[key]
++    for key in variant:
++        overrides[key] = variant[key]
++    params = calibrate(journal_params("journal_normalized_beta__std_gamma", overrides))
++    for method in ["aewma", "static"]:
++        compare_engine_with_reference(params, method, 3, TOY_SCHEDULE, str(variant) + " " + method)
+diff --git a/tests/published/test_journal_legacy_immutable.py b/tests/published/test_journal_legacy_immutable.py
+new file mode 100644
+index 0000000..010373f
+--- /dev/null
++++ b/tests/published/test_journal_legacy_immutable.py
+@@ -0,0 +1,43 @@
++import hashlib
++import json
++import os
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++MANIFEST = os.path.join(ROOT, "reports", "legacy", "LEGACY_MANIFEST.json")
++
++
++def sha256_file(path):
++    digest = hashlib.sha256()
++    with open(path, "rb") as handle:
++        while True:
++            block = handle.read(1 << 20)
++            if len(block) == 0:
++                break
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def test_legacy_artifacts_are_unchanged():
++    with open(MANIFEST) as handle:
++        manifest = json.load(handle)
++    assert manifest["file_count"] == len(manifest["files"])
++    assert manifest["file_count"] >= 700
++    missing = []
++    changed = []
++    for path in sorted(manifest["files"]):
++        full = os.path.join(ROOT, path)
++        if not os.path.exists(full):
++            missing.append(path)
++        elif sha256_file(full) != manifest["files"][path]:
++            changed.append(path)
++    assert missing == []
++    assert changed == []
++
++
++def test_legacy_reports_are_listed():
++    with open(MANIFEST) as handle:
++        manifest = json.load(handle)
++    for name in ["README.md", "narrative.md", "PHASE2_REPORT.md", "PHASE6_REPORT.md", "BASELINE_SUMMARY.md", "THEORY_VALIDATION.md"]:
++        assert name in manifest["files"]
++    assert os.path.join("baseline", "FROZEN.json") in manifest["files"]
++    assert os.path.join("baseline", "FROZEN_V2.json") in manifest["files"]

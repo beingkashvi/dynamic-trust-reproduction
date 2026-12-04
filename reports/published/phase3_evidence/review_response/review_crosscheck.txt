@@ -1,0 +1,24 @@
+Project cross-check of independent reviews R3 and R3-M. Uses the project's copies of the official tables and mechanism CSVs.
+OK   R3 2: official CSV tables matching manifests | review: 13 | project data: 13
+OK   R3 2: cells and trials | review: [31, 3100, 490, 49000, 3, 90] | project data: [31, 3100, 490, 49000, 3, 90]
+OK   R3 2: E1 paired-FPR rows | review: 72 | project data: 72
+OK   R3 2: E2 paired-FPR rows | review: 1200 | project data: 1200
+OK   R3 2: E1 scoring-window rows primary/secondary | review: [31, 93] | project data: [31, 93]
+OK   R3 2: E2 scoring-window rows primary/secondary | review: [490, 2090] | project data: [490, 2090]
+OK   R3 2: A29 scoring-window rows primary/secondary | review: [3, 9] | project data: [3, 9]
+OK   R3 2: E1 paired TtD statuses | review: {'COMPLETE_COMPARABLE': 28, 'CONDITIONAL_NON_COMPARABLE': 4, 'NOT_COMPARABLE': 4} | project data: {'COMPLETE_COMPARABLE': 28, 'CONDITIONAL_NON_COMPARABLE': 4, 'NOT_COMPARABLE': 4}
+OK   R3 2: E2 paired TtD statuses | review: {'COMPLETE_COMPARABLE': 272, 'CONDITIONAL_NON_COMPARABLE': 48, 'NOT_COMPARABLE': 40} | project data: {'COMPLETE_COMPARABLE': 272, 'CONDITIONAL_NON_COMPARABLE': 48, 'NOT_COMPARABLE': 40}
+OK   R3 2.2: SD x 5 pooled flags raw / normalized / static | review: ['102', '1258', '0'] | project data: ['102', '1258', '0']
+OK   R3 2.2: exact interval, 6 of 100 | review: [2.23, 12.6] | project data: [2.23, 12.6]
+OK   R3 2.2: exact interval, 74 of 100 | review: [64.27, 82.26] | project data: [64.27, 82.26]
+OK   R3 2.2: two-sided sign test, 6 discordant | review: 0.03125 | project data: 0.03125
+OK   R3 2.3: static singleton fraction of rounds, rounded | review: 0.948 | project data: 0.948
+OK   R3 2.3: self-excluded static SD x 5 FPR | review: 5.88235 | project data: 5.88235
+OK   R3 3: A29 named raw beta | review: ['4200', '4200', '0', '23'] | project data: ['4200', '4200', '0', '23']
+OK   R3 3: A29 normalized beta | review: ['4200', '4200', '0', '0'] | project data: ['4200', '4200', '0', '0']
+OK   R3 3: A29 static | review: ['4200', '4197', '3', '45'] | project data: ['4200', '4197', '3', '45']
+OK   R3 4 and R3-M 2: AEWMA cells, all-flagged runs, partial runs | review: [310, 1148, 0] | project data: [310, 1148, 0]
+OK   R3-M 2: AEWMA cells whose pooled count differs from all-flagged x denominator | review: 0 | project data: 0
+OK   R3-M 3: normalized SD x 5, all flagged / present / present without flag | review: ['74', '80', '6'] | project data: ['74', '80', '6']
+OK   R3-M 6: E1 attacker average weight at round 100 | review: ['1.1955', '0.1638', '8.7939'] | project data: ['1.1955', '0.1638', '8.7939']
+failures: 0

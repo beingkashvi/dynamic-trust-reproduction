@@ -1,0 +1,14 @@
+i3 : 360 runs, 0 already in /Users/kashvi/Desktop/dtd/results/phase4/raw/i3_on_off.csv
+  progress 30 of 360 skipped 0 elapsed s 22.1
+  progress 60 of 360 skipped 0 elapsed s 44.7
+  progress 90 of 360 skipped 0 elapsed s 63.6
+  progress 120 of 360 skipped 0 elapsed s 86.1
+  progress 150 of 360 skipped 0 elapsed s 109.4
+  progress 180 of 360 skipped 0 elapsed s 127.9
+  progress 210 of 360 skipped 0 elapsed s 149.5
+  progress 240 of 360 skipped 0 elapsed s 170.6
+  progress 270 of 360 skipped 0 elapsed s 187.9
+  progress 300 of 360 skipped 0 elapsed s 206.7
+  progress 330 of 360 skipped 0 elapsed s 224.9
+  progress 360 of 360 skipped 0 elapsed s 239.7
+i3 finished in 239.7 s

@@ -1,0 +1,9 @@
+data/raw/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Dynamic_Trust_Decay_Adaptive_Profiling_Mechanism_f.pdf
+dynamic_trust_final_paper.pdf
+results/published/journal_*/

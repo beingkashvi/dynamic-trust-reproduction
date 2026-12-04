@@ -1,0 +1,93 @@
+# Preregistered experiment design grid, v1 (2026-11-05), required by review R0 (C1).
+# Factors, levels, labels and required output columns are frozen here, before any journal-setting run.
+# Phase 2 completes the protocol (seeds per cell, metric definitions, aggregation, storage) and freezes it for the Phase 2 review.
+# No condition below was chosen by closeness to a published number.
+design_version: 1
+status: "factors frozen; protocol to be completed and frozen in Phase 2"
+reference_pdf_sha256: "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de"
+register: "ASSUMPTION_REGISTER.md frozen v1"
+
+run_labels:
+  PRIMARY-BY-PROVENANCE: "the preregistered main assumption for an unreported protocol detail, chosen by textual provenance, never described as the paper's confirmed design"
+  TEXTUAL-ANCHOR: "the gamma reading named by the section describing the experiment (A-03)"
+  CROSS-READING: "the other gamma reading, reported equally visibly"
+  SENSITIVITY: "a predeclared alternative assumption"
+  DIAGNOSTIC: "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION; never replaces a primary result"
+
+factors:
+  beta_mode: {levels: [raw, normalized], register: A-01, note: "co-equal; both always run"}
+  gamma_mode: {levels: [variance, std], register: A-03, anchors: {E2: std, E3: variance, E4: std, E5: std}}
+  attacker_state: {levels: [active, dormant, none], register: A-13, primary_by_provenance: active}
+  event_window: {levels: [[100, 139], [75, 85], [0, 139]], register: A-12, primary_by_provenance: [100, 139], fpr_window: "equal to the event window"}
+  theta_policy:
+    register: A-04
+    primary: {policy: shared, multiplier: 3.0}
+    diagnostics: [{policy: shared, multiplier: 2.0}, {policy: shared, multiplier: 5.0}, {policy: shared, multiplier: 10.0}, {policy: k_scaled, multiplier: 3.0}, {policy: horizon_scaled, multiplier: 3.0}]
+  identity_policy: {levels: [highest, random, lowest], register: A-28, primary: highest, sensitivity: random, stress: lowest}
+  first_malicious_round: {levels: [100, 101], register: A-09, primary: 100}
+  attack_noise: {levels: [none, honest_noise], register: A-10, primary: none}
+  calibration_source: {levels: [independent, trial_prefix], register: A-02, primary: independent, applies_to: "normalized beta only"}
+  method: {levels: [aewma, static, static_time_averaged], primary: [aewma, static], diagnostic: static_time_averaged}
+  mis_solver: {levels: [greedy, exact], primary: greedy, audit: "exact, only in the A-29 scenario and labelled audits"}
+
+experiments:
+  E1:
+    paper: "Fig. 3, Table 4 TtD (Sec. 7.2)"
+    design: {N: 20, n_attackers: 3, attacker_state: active, first_malicious_round: 100, T: 140, volatility: none}
+    cells: "beta_mode x method; gamma_mode not applicable (no volatility event; reports identical across gamma readings, verified by test)"
+    trials: 100
+    sensitivities: ["first_malicious_round 101", "attack_noise honest_noise", "identity random", "identity lowest", "calibration trial_prefix (normalized)"]
+    diagnostics: ["theta diagnostics (5)", "static_time_averaged"]
+    audits: ["A-29: greedy vs exact, AEWMA raw beta, seeds 0-29"]
+  E2:
+    paper: "Fig. 4, Table 4 FPR (Sec. 7.3)"
+    design: {N: 20, n_attackers: 3, gamma: [1, 2, 3, 4, 5], T: 140}
+    cells: "4 profiles x attacker_state (3) x event_window (3) x method (2)"
+    primary_by_provenance_cell: {attacker_state: active, event_window: [100, 139]}
+    trials: 100
+    sensitivities_on_primary_cell: ["identity random", "identity lowest", "calibration trial_prefix (normalized)"]
+    diagnostics_on_primary_cell: ["theta diagnostics (5)", "static_time_averaged"]
+  E3:
+    paper: "Fig. 5, recovery (Sec. 7.3, Theorem 4)"
+    design: {N: 20, attacker_state: none, crash: [75, 85], gamma: 50, T: 140, plot_rounds: [0, 119], epsilon: 0.01}
+    cells: "4 profiles (anchor variance) x method (2)"
+    trials: 100
+    diagnostics: ["theta diagnostics (5)", "static_time_averaged"]
+    mandatory_harm_metrics: ["min honest trust during crash", "threshold crossings during crash", "honest nodes slashed", "repeated penalties per node", "total honest stake lost", "penalties persisting after trust recovery"]
+  E4:
+    paper: "Fig. 6 (Sec. 7.4)"
+    design: {N: 20, beta_or_beta_star: [0.1, 2.0, 0.1], gamma: [1, 2, 3, 4, 5], fpr_design: "E2 primary-by-provenance cell"}
+    cells: "beta_mode (2) x gamma_mode (2; anchor std) x 20 beta values x 5 gamma, AEWMA; static once per gamma_mode and gamma (beta-independent)"
+    trials: 50
+    extra: "detection latency per beta value at gamma 1, E1 design, same seeds"
+  E5:
+    paper: "scalability (Sec. 7.4)"
+    design: {N: [10, 20, 50, 100], n_attackers: [2, 3, 8, 15], rounding: "half up (A-19)"}
+    ttd_cells: "E1 design x beta_mode x method"
+    fpr_cells: "gamma 5, 4 profiles (anchor std) x attacker_state (3) at window 100-139 x method (2)"
+    trials: 50
+    extra: ["edge count N(N-1)/2", "timing per component", "N = 40, 60 and floor rounding as EXTENSION outside the headline table"]
+  E6:
+    paper: "coordinated attackers (Sec. 7.4)"
+    design: {N: 20, n_attackers: [3, 5, 7], attacker_state: active, first_malicious_round: 100}
+    cells: "beta_mode x method"
+    trials: 100
+    extra: ["coalition consistency", "MIS membership by ID", "honest nodes slashed"]
+
+required_row_columns:
+  identity: [experiment, run_label, beta_mode, gamma_mode, attacker_state, event_start, event_end, fpr_window_start, fpr_window_end, theta_policy, theta_multiplier, identity_policy, first_malicious_round, attack_noise, calibration_source, method, mis_solver, seed, config_hash, pdf_sha256, code_version]
+  calibration_and_alpha: [sigma_normal, mu_d, theta, beta_effective_raw, beta_star, alpha_min, alpha_mean, sigma_mean, calibration_seed]
+  graph_degeneracy: [density_mean, density_max, mis_size_mean, mis_size_min, mis_members_by_round_file, attackers_in_mis_rounds]
+  pre_event: [honest_flagged_pre_event, attackers_flagged_pre_switch, attackers_flagged_last_honest_round]
+  detection: [attackers_total, attackers_eligible, attackers_detected, attackers_censored, fresh_ttd_mean, fresh_ttd_defined]
+  fpr: [honest_denominator, fpr_ever_numerator, fpr_ever, fpr_end, fpr_node_rounds, fpr_conditional, honest_stake_lost]
+  per_round_trace_fields: [sigma, sigma_normal, beta_effective, alpha, theta, density, mis_size, mis_members, mis_order, consensus, trust, flagged, penalty, stake]
+
+estimated_runs_before_phase2_budget_review:
+  E1: "2 beta x 3 methods x 100 = 600 primary; ~4,000 with sensitivities and diagnostics"
+  E2: "36,000 factorial cells; +20,000 theta diagnostics and +8,000 identity sensitivities on the primary cell"
+  E3: "800 primary; +4,000 theta diagnostics"
+  E4: "20,000 AEWMA + static + 2,000 detection"
+  E5: "~15,600"
+  E6: "1,800"
+  note: "per-run cost to be measured in Phase 2 before any full sweep; any reduced subset must be declared before running and must keep complete factorial blocks"

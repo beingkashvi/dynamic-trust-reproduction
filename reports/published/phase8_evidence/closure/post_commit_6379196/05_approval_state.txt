@@ -1,0 +1,21 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:07:26Z
+command approval state
+----
+{
+ "purpose": "Run interlock read by experiments/published/runner.py. A stage listed in approved_stages may run; every other non-smoke cell is refused. Only the user (after independent review) edits this file.",
+ "approved_stages": ["phase8"],
+ "history": [
+  {"date": "2026-11-05", "change": "created during Phase 2 with no approved stages; smoke runs only"},
+  {"date": "2026-11-05", "change": "phase3 approved at the user's instruction after independent review R2c (PHASE2_FINAL_INDEPENDENT_APPROVAL.md); phase2 base commit c3a3bfc5b4371271e9f936ff3165781d410887d4; phase4 and phase5 remain unapproved"},
+  {"date": "2026-11-05", "change": "phase4 approved and phase3 removed, at the user's instruction after independent reviews R3 and R3-M (PHASE3_REVIEW_RESPONSE.md); phase3 execution commit 211f483db5e6f3915e4ffbcd56726306fd7b7c54, phase3 closing commit a367021f076df0a6845e0793583c63f63f9ef884; phase5 remains unapproved"},
+  {"date": "2026-11-05", "change": "phase5 approved and phase4 removed, at the user's instruction after independent review R4 (PHASE4_REVIEW_RESPONSE.md); phase4 execution commit 1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450, phase4 closing commit 307c069cd7eb17403064ff497d2919cbeec36ce5"},
+  {"date": "2026-11-06", "change": "phase6 approved and phase5 removed, at the user's instruction after independent review R5 (PHASE5_REVIEW_RESPONSE.md); phase5 execution commit e5e63b24ae3e83a84b75b7bc7e5522835c3ac1ae, phase5 closing commit 3d7c1b0232ee66600959dae878d1675bbf583c89. phase6 is analytical: the runner refuses every simulation under this file, and theory_published/release_gate.py is its gate"},
+  {"date": "2026-11-07", "change": "phase8 approved and phase6 removed, at the user's instruction after final independent approval R6c (PHASE6_FINAL_INDEPENDENT_APPROVAL.md); phase6 closing commit 5b75b49df0132fe384061438257c2c3eb3b697bf. phase7 is OUT OF SCOPE (PHASE7_SCOPE_EXCLUSION.md) and is never approved. phase8 is a final reporting stage: the runner refuses every simulation under this file, and final_published/release_gate.py is its gate"}
+ ]
+}
+----
+approved_stages ['phase8']
+only phase8 True
+phase7 absent True

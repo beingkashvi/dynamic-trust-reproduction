@@ -1,0 +1,47 @@
+Published values located in the journal PDF text layer (SHA-256 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de).
+Extracted with macOS PDFKit (JavaScript for Automation) on 2026-11-07; format 'PDF page: line'. Equations and figure values are not in the text layer.
+
+1: whitewashing attacks by approximately 80% compared to static baseline (from 8.5 ± 0.6 to 1.7 ± 0.5 rounds). It also
+1: maintained a False Positive Rate (FPR) below 0.1% even under extreme volatility conditions (5× standard deviation),
+7: exhibits a wide “safe plateau” around β∗ ∈ [0.8, 1.3], so
+9: 4 rounds; the measured per-run recovery of 4.7 ± 0.8
+11: average detection delay of 8.5 ± 0.6 rounds. The proposed
+11: rapidly. This yields a mean TtD of only 1.7 ± 0.5 rounds
+11: (95% CI [1.6, 1.8]).
+11: TtD by approximately 80% compared to the static profiling
+11: has a standard deviation of only 0.5 rounds (95% of runs
+11: detect within 2 rounds), so the rapid detection is not an arti-
+11: from the discrete granularity of the metric: with 17 honest
+11: nodes, a single flagged node corresponds to 1/17 ≈ 5.9%
+11: levels; the AEWMA mean of 0.06% corresponds to a single
+12: TtD (Rounds)1 8.5 ± 0.6 1.7 ± 0.5 80%
+12: [8.4, 8.6] [1.6, 1.8]
+12: FPR (5× Vol.) 6.9% ± 8.5% 0.06% ± 0.59% 99%
+12: [5.2%, 8.6%] [0.0%, 0.2%]
+12: boundary, falsely flagging 6.9% ± 8.5% of honest nodes at
+12: 5× (95% CI [5.2%, 8.6%]). The proposed volatility-aware
+12: 0.06% at 5× volatility (a single flagged honest node across
+12: all 100 runs)—a 99% reduction over the baseline.
+12: crash at rounds 75–85, where honest report variance spikes
+12: by 50× before returning to normal. Figure 5 presents the
+12: maintains stable trust at approximately 0.94, while the static
+13: intervals. A volatility spike (50×
+13: rounds (mean 4.7 ± 0.8), while the
+13: method’s trust slowly erodes to 0.85 as cumulative weights
+13: crash trust within 4.7 ± 0.8 rounds (95% CI [4.5, 4.9]) and
+13: 0.22 ± 0.03—well below the slashing threshold τ = 0.4,
+13: regime (β < 0.5), insufficient volatility compensation
+13: FPR. In the optimal regime (β ≈ 1.0), a “safe zone” (dark
+13: regime (β > 1.5), false positives are suppressed universally,
+14: network sizes (1.0 ± 0.0 at N = 10, 1.8 ± 0.4 at N = 20,
+14: 1.7 ± 0.5 at N = 50, and 1.9 ± 0.3 at N = 100), confirm-
+14: work scale. The FPR at 5× volatility remains below 0.15%
+14: at every network size (0.12% at N = 100), well below the
+14: static baseline, which ranges between 5.4% and 8.7% across
+14: 2 )= 4,950 edge updates, which
+14: is 1.7 ± 0.5 rounds; at |A| = 5 and |A| = 7, it settles at 2.0
+14: ting (from 8.4 rounds at |A| = 3 to 10.7 rounds at |A| = 7),
+14: the attack within 2 rounds, an 81% improvement over the
+14: (4.7 ± 0.8 measured), unlike static methods that suffer per-
+15: (β∗ ∈ [0.8, 1.3]) makes the mechanism forgiving of coarse
+15: Time-to-Detection and a 99% reduction in False Positive

@@ -1,0 +1,11 @@
+i5 : 270 runs, 0 already in /Users/kashvi/Desktop/dtd/results/phase4/raw/i5_events.csv
+  progress 30 of 270 skipped 0 elapsed s 20.8
+  progress 60 of 270 skipped 0 elapsed s 42.8
+  progress 90 of 270 skipped 0 elapsed s 60.2
+  progress 120 of 270 skipped 0 elapsed s 81.7
+  progress 150 of 270 skipped 0 elapsed s 103.9
+  progress 180 of 270 skipped 0 elapsed s 121.9
+  progress 210 of 270 skipped 0 elapsed s 142.7
+  progress 240 of 270 skipped 0 elapsed s 162.8
+  progress 270 of 270 skipped 0 elapsed s 178.1
+i5 finished in 178.1 s

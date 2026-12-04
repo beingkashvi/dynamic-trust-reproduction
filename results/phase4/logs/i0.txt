@@ -1,0 +1,7 @@
+i0 temperature aewma_raw fpr_d12c 0.0 fpr_d12a 0.0 training fpr_d12c 0.0
+i0 temperature aewma_norm fpr_d12c 0.0 fpr_d12a 0.0 training fpr_d12c 0.0
+i0 temperature static fpr_d12c 0.0 fpr_d12a 0.0 training fpr_d12c 0.0
+i0 humidity aewma_raw fpr_d12c 0.0 fpr_d12a 0.0 training fpr_d12c 0.0
+i0 humidity aewma_norm fpr_d12c 0.0 fpr_d12a 0.0 training fpr_d12c 0.0
+i0 humidity static fpr_d12c 0.0 fpr_d12a 0.0 training fpr_d12c 0.0
+wrote i0_no_attack.csv, i0_sensors.csv and i0_curves.csv in /Users/kashvi/Desktop/dtd/results/phase4/raw

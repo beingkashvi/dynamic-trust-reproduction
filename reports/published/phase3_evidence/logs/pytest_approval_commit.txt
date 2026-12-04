@@ -1,0 +1,36 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................F............................................... [ 46%]
+........................................................................ [ 62%]
+...F.................................................................... [ 77%]
+........................................................................ [ 93%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+________________ test_repository_approvals_are_valid_and_empty _________________
+
+    def test_repository_approvals_are_valid_and_empty():
+        with open(runner.APPROVALS_PATH) as handle:
+            approved = json.load(handle)
+>       assert runner.approved_stage_list(approved) == []
+E       AssertionError: assert ['phase3'] == []
+E         
+E         Left contains one more item: 'phase3'
+E         Use -v to get more diff
+
+tests/published/test_journal_r2_provenance.py:300: AssertionError
+_____________ test_repository_approvals_file_approves_nothing_yet ______________
+
+    def test_repository_approvals_file_approves_nothing_yet():
+        with open(runner.APPROVALS_PATH) as handle:
+            approvals = json.load(handle)
+>       assert approvals["approved_stages"] == []
+E       AssertionError: assert ['phase3'] == []
+E         
+E         Left contains one more item: 'phase3'
+E         Use -v to get more diff
+
+tests/published/test_journal_runner.py:239: AssertionError
+=========================== short test summary info ============================
+FAILED tests/published/test_journal_r2_provenance.py::test_repository_approvals_are_valid_and_empty
+FAILED tests/published/test_journal_runner.py::test_repository_approvals_file_approves_nothing_yet
+2 failed, 460 passed in 81.09s (0:01:21)

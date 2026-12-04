@@ -1,0 +1,42 @@
+unmodified fixes: 26 passed in 3.45s
+
+R2b-1: build_context no longer refuses an unverified PDF
+   4 failed, 22 passed in 3.46s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_official_summary_refuses_a_missing_pdf
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_official_summary_refuses_changed_pdf_bytes
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_analysis_metadata_cannot_bypass_the_pdf_check
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_verify_mode_refuses_a_missing_pdf
+
+R2b-1: write_official guard removed
+   1 failed, 25 passed in 3.38s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_write_official_refuses_an_unverified_context_directly
+
+R2b-1: release check ignores the PDF
+   3 failed, 23 passed in 3.15s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_release_gate_needs_a_verified_pdf
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_release_check_command_is_not_ready_without_the_real_pdf_bytes[missing]
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_release_check_command_is_not_ready_without_the_real_pdf_bytes[changed]
+
+R2b-2: rerun trusts the existing manifest without verifying
+   6 failed, 20 passed in 3.25s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[edit_table]
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[delete_table]
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[delete_manifest]
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[corrupt_manifest]
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[add_unexpected_table]
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[manifest_records_fail
+
+R2b-2: unexpected files accepted
+   1 failed, 25 passed in 3.12s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[add_unexpected_table]
+
+R2b-2: failed validation outcome accepted
+   1 failed, 25 passed in 3.08s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_rerun_refuses_a_tampered_official_summary_and_leaves_it_alone[manifest_records_fail
+
+R2b-3: pairs re-read storage after validation
+   2 failed, 24 passed in 3.15s
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_paired_tables_never_read_storage_after_validation
+   FAILED tests/published/test_journal_r2b_release_integrity.py::test_paired_tables_use_validated_records_when_files_change_after_validation
+
+reverts tried: 7 | problems: 0

@@ -1,0 +1,134 @@
+
+== A4 / trust_all == D5/D3: trust averaged over all other nodes; MIS still used for consensus
+   K: 0.2089  theta: 0.066  mu: 0.02201
+A4 / trust_all / e1_whitewashing : 100 runs, 0 already in A4_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 1.2 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 2.3 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 3.5 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 4.6 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 5.8 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 7.0 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 8.1 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 9.3 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 10.4 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 11.5 )
+A4 / trust_all / e1_whitewashing finished in 11.5 s
+A4 / trust_all / e2_fpr_volatility : 500 runs, 0 already in A4_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 5.8 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 11.6 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 17.2 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 23.2 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 28.6 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 34.5 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 39.6 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 45.5 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 50.6 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 56.5 )
+A4 / trust_all / e2_fpr_volatility finished in 56.5 s
+A4 / trust_all / e3_flash_crash : 60 runs, 0 already in A4_e3_flash_crash.csv
+  progress 10 %  ( 6 of 60 , skipped 0 , elapsed s 0.6 )
+  progress 20 %  ( 12 of 60 , skipped 0 , elapsed s 1.2 )
+  progress 30 %  ( 18 of 60 , skipped 0 , elapsed s 1.8 )
+  progress 40 %  ( 24 of 60 , skipped 0 , elapsed s 2.4 )
+  progress 50 %  ( 30 of 60 , skipped 0 , elapsed s 3.0 )
+  progress 60 %  ( 36 of 60 , skipped 0 , elapsed s 3.5 )
+  progress 70 %  ( 42 of 60 , skipped 0 , elapsed s 4.0 )
+  progress 80 %  ( 48 of 60 , skipped 0 , elapsed s 4.5 )
+  progress 90 %  ( 54 of 60 , skipped 0 , elapsed s 5.0 )
+  progress 100 %  ( 60 of 60 , skipped 0 , elapsed s 5.4 )
+A4 / trust_all / e3_flash_crash finished in 5.4 s
+
+== A5a / target_0.8 == D1: calm trust target 0.8 (recalibrated K)
+   K: 0.0986  theta: 0.066  mu: 0.02201
+A5a / target_0.8 / e1_whitewashing : 100 runs, 0 already in A5a_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 1.1 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 2.1 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 3.2 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 4.1 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 5.1 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 5.9 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 6.8 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 7.6 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 8.5 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 9.3 )
+A5a / target_0.8 / e1_whitewashing finished in 9.3 s
+A5a / target_0.8 / e2_fpr_volatility : 500 runs, 0 already in A5a_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 4.6 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 9.2 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 13.6 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 18.3 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 22.5 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 27.3 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 31.4 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 36.3 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 40.4 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 45.3 )
+A5a / target_0.8 / e2_fpr_volatility finished in 45.3 s
+
+== A5a / target_0.95 == D1: calm trust target 0.95 (recalibrated K)
+   K: 0.429  theta: 0.066  mu: 0.02201
+A5a / target_0.95 / e1_whitewashing : 100 runs, 100 already in A5a_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 0.9 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 1.9 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 2.8 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 3.8 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 4.7 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 5.6 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 6.5 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 7.5 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 8.4 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 9.3 )
+A5a / target_0.95 / e1_whitewashing finished in 9.3 s
+A5a / target_0.95 / e2_fpr_volatility : 500 runs, 500 already in A5a_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 5.0 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 10.0 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 14.7 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 19.7 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 24.4 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 29.1 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 32.9 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 37.6 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 41.4 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 45.9 )
+A5a / target_0.95 / e2_fpr_volatility finished in 45.9 s
+
+== A5b / authors_K == D1: authors' per-method K (0.47 / 30) with static raw sums; not a fair comparison
+   K by method: {'aewma': 0.47, 'static': 30.0}  theta: 0.066  mu: 0.02201
+A5b / authors_K / e1_whitewashing : 100 runs, 0 already in A5b_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 0.9 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 1.7 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 2.6 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 3.4 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 4.3 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 4.6 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 4.9 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 5.2 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 5.6 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 5.9 )
+A5b / authors_K / e1_whitewashing finished in 5.9 s
+A5b / authors_K / e2_fpr_volatility : 500 runs, 0 already in A5b_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 4.6 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 6.2 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 10.6 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 12.2 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 16.3 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 18.0 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 22.0 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 23.6 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 27.4 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 29.0 )
+A5b / authors_K / e2_fpr_volatility finished in 29.0 s
+A5b / authors_K / e6_coordinated : 300 runs, 0 already in A5b_e6_coordinated.csv
+  progress 10 %  ( 30 of 300 , skipped 0 , elapsed s 2.6 )
+  progress 20 %  ( 60 of 300 , skipped 0 , elapsed s 4.6 )
+  progress 30 %  ( 90 of 300 , skipped 0 , elapsed s 5.5 )
+  progress 40 %  ( 120 of 300 , skipped 0 , elapsed s 7.4 )
+  progress 50 %  ( 150 of 300 , skipped 0 , elapsed s 9.9 )
+  progress 60 %  ( 180 of 300 , skipped 0 , elapsed s 10.8 )
+  progress 70 %  ( 210 of 300 , skipped 0 , elapsed s 12.2 )
+  progress 80 %  ( 240 of 300 , skipped 0 , elapsed s 14.6 )
+  progress 90 %  ( 270 of 300 , skipped 0 , elapsed s 16.0 )
+  progress 100 %  ( 300 of 300 , skipped 0 , elapsed s 16.9 )
+A5b / authors_K / e6_coordinated finished in 16.9 s
+
+run_ablations total time (s): 235.3

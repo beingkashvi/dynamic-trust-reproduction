@@ -1,0 +1,7 @@
+cell_id,run_label,method,beta_mode,gamma_mode,event_ever_count_by_runs,event_end_flagged_mean,post_event_ever_flagged_mean,flagged_at_round_139_mean
+E3-c5ab4e42f9,PRIMARY-BY-PROVENANCE;CROSS-READING,aewma,raw,std,"[[19, 53], [20, 47]]",18.89,0.51,0.0
+E3-9598282076,PRIMARY-BY-PROVENANCE;CROSS-READING,aewma,normalized,std,"[[0, 100]]",0.0,0.0,0.0
+E3-6a4b92eb9f,PRIMARY-BY-PROVENANCE;CROSS-READING,static,not_applicable,std,"[[7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 2], [13, 6], [14, 6], [15, 11], [16, 14], [17, 11], [18, 23], [19, 22]]",16.39,17.99,17.99
+E3-08b8edf6bd,PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR,aewma,raw,variance,"[[0, 95], [1, 5]]",0.01,0.0,0.0
+E3-82124cd3d3,PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR,aewma,normalized,variance,"[[0, 100]]",0.0,0.0,0.0
+E3-c083c56f82,PRIMARY-BY-PROVENANCE;TEXTUAL-ANCHOR,static,not_applicable,variance,"[[0, 100]]",0.0,0.0,0.0

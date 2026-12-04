@@ -1,0 +1,16 @@
+dtd_aewma_norm window B target 0.9 : 812 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_aewma_norm__B__t0.9.csv
+  progress 60 of 812 skipped 0 elapsed s 33.1
+  progress 120 of 812 skipped 0 elapsed s 72.3
+  progress 180 of 812 skipped 0 elapsed s 117.8
+  progress 240 of 812 skipped 0 elapsed s 159.5
+  progress 300 of 812 skipped 0 elapsed s 202.8
+  progress 360 of 812 skipped 0 elapsed s 243.4
+  progress 420 of 812 skipped 0 elapsed s 285.8
+  progress 480 of 812 skipped 0 elapsed s 333.6
+  progress 540 of 812 skipped 0 elapsed s 377.6
+  progress 600 of 812 skipped 0 elapsed s 422.1
+  progress 660 of 812 skipped 0 elapsed s 466.5
+  progress 720 of 812 skipped 0 elapsed s 510.2
+  progress 780 of 812 skipped 0 elapsed s 601.0
+dtd_aewma_norm B 0.9 finished in 632.9 s
+run_benchmark total time (s): 633.2

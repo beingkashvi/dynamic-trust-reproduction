@@ -1,0 +1,135 @@
+--- reports/published/phase6_evidence/r6b/pre_correction/PHASE6_THEORY.md	2026-11-06 22:11:13
++++ reports/published/PHASE6_THEORY.md	2026-11-07 13:34:12
+@@ -1,7 +1,7 @@
+ # Phase 6: independent audit of the published mathematical claims
+ 
+ **Paper:** Ababneh et al., *Dynamic trust decay: adaptive profiling mechanism for blockchain oracles*, Cluster Computing (2026) 29:725. PDF SHA-256 `7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de`.
+-**Status:** complete, stopped for independent review. Phase 7 and Phase 8 have not started.
++**Status:** R6 review accepted the journal-claim findings conditionally. Corrections R6b-1 and R6b-2 to this project's own new statements are applied here, and await final independent approval. Phase 7 and Phase 8 have not started.
+ **Authority:** the published journal PDF only. The earlier preprint, the authors' repository, `theory/` and `THEORY_VALIDATION.md` were not consulted in this phase.
+ 
+ ## 1. Summary and method
+@@ -23,7 +23,8 @@
+ 
+ - Counterexamples are chosen to break a claim, so they aren't typical cases. Sec. 2 says which fall inside the paper's stated regime.
+ - The reproduction plan listed several suspected issues in advance (for example α correlated with disagreement and a low-δ case). I tested those rather than assuming them, but the audit was not blind to them.
+-- All of this is project-generated. No reviewer has rerun it.
++- All of this is project-generated. The R6 reviewer recalculated the central counterexamples and spot-ran eight functions, but did not rerun the full suite, the Monte Carlo or the graph enumeration.
++- R6b changed only Prop. C2 and the conditional Theorem 1, Sec. 4.1 and 4.2. No journal verdict changed. See `PHASE6_R6B_CORRECTIONS.md`.
+ 
+ **Notation.** N oracles, honest H, attackers A. x_{i,t} is a report, d_t = |x_{i,t} − x_{j,t}|. σ_t is the population SD of the round's reports (Eq. 10). α_t = α_base / (1 + βσ_t) (Eq. 11). AEWMA: w_t = (1 − α_t)w_{t−1} + α_t d_t (Eq. 9). Cumulative: w_t = w_{t−1} + d_t (Eq. 2). w̄_{i,t} = (1/|C_t|) Σ_{j∈C_t} w_{ij,t}, S_{i,t} = exp(−w̄_{i,t}/K) (Eq. 1). A node is flagged when S < τ, which means w̄ > **w\* = K ln(1/τ)**.
+ 
+@@ -199,8 +200,21 @@
+ 
+ So at N = 20 under calm honest reporting, the error is small. This is a proof failure with a small practical effect in that regime, not a large practical error.
+ 
+-**Prop. (conditional, proven).** If α_t is independent of (d_t, w_{t−1}) and E[d_t] = μ, then E[w_t] − μ = (w₀ − μ)Π(1 − E[α_s]), which tends to 0 if and only if Σ E[α_s] = ∞. For constant α, stationary variance is α/(2 − α)·Var(d) when d is uncorrelated, which supports the theorem's closing remark.
++**Prop. (conditional, proven; corrected under R6b-2).** Let α_t ∈ [0, 1] be independent of (d_t, w_{t−1}), let E[d_t] = μ for every t, and write a_s = E[α_s] and e_t = E[w_t] − μ. Then e_t = e₀ Π_{s≤t}(1 − a_s), and:
+ 
++1. **Start already on target.** If e₀ = 0, then e_t = 0 for every t, whatever Σ a_s is.
++2. **Divergence is sufficient.** If Σ a_s = ∞, then e_t → 0 from every start, because 1 − a ≤ e^{−a}.
++3. **Divergence is necessary only with qualifiers.** If a_s < 1 for every s and e₀ ≠ 0, then e_t → 0 if and only if Σ a_s = ∞.
++4. **The excluded case.** If a_s = 1 at some round, then α_s = 1 almost surely, and e_t = 0 from that round on with a finite sum.
++
++*Proof of 3, necessity:* if Σ a_s < ∞, then a_s ≤ 1/2 for all s > s₀. On [0, 1/2], −ln(1 − a) ≤ (2 ln 2)a by convexity, so the tail of the product is positive. The first s₀ factors are positive because each a_s < 1. So the product has a positive limit, and e_t tends to a nonzero value. ∎
++
++This withdraws the earlier wording, "tends to 0 if and only if Σ E[α_s] = ∞", which is false as an unqualified statement. *Exact witnesses:* a_s = 1/(s + 1)² gives product (t + 2)/(2(t + 1)) → 1/2, so w₀ = 5, μ = 2 leaves an error tending to 3/2, while w₀ = μ gives 0 at every t. a₁ = 1 with the same tail gives 0 from round 1. a_s = 1/(s + 1) gives product 1/(t + 1) → 0.
++
++**Table 3 setting.** α_t ≤ α_base = 0.8, so a_s ≤ 0.8 and case 4 can't occur. This doesn't make the proposition apply to Eq. 11 in general, because α_t computed from the same reports as d_t isn't independent of d_t; that dependence is the Theorem 1 counterexample above.
++
++For constant α, stationary variance is α/(2 − α)·Var(d) when d is uncorrelated, which supports the theorem's closing remark.
++
+ **Verdict.** As stated: **COUNTEREXAMPLE FOUND.** α_min step: **COUNTEREXAMPLE FOUND.** Conditional form: **VALID WITH ADDITIONAL ASSUMPTIONS.**
+ 
+ ### 4.2 Theorem 2, Eq. 16 (p. 9, Sec. 5.1)
+@@ -227,14 +241,26 @@
+ 
+ **Capture example (honest majority, large δ).** N = 5, H = {0, 1, 2}, A = {3, 4}, θ = 1. Reports are (−2, 0, 2, 0, 0) for 30 rounds, then (−2, 0, 2, 10, 10). At round 31 the set is {3, 4}: honest degrees are 4 and attacker degrees are 3. The attacker average weight never exceeds 0.18, so attackers are **never flagged**, and all honest nodes are flagged by round 60. Honest disagreement of ±2 is large, and it violates condition (i) of Proposition 1, which is how this happens.
+ 
+-**Prop. C2 (new; proven, replaces Eq. 16).** Suppose that from the switch on: d_{ij,t} ≥ d′ on every edge from attacker i to H; C_t ⊆ H, i ∉ C_t; α_t ≥ α_min with α_min ∈ (0, 1); every such edge starts at or above w₀; and d′ > w\* > w₀. Then S_{i,t} ≤ τ within
++**Prop. C2 (new; proven, replaces Eq. 16; corrected under R6b-1).** Suppose that from the switch on: d_{ij,t} ≥ d′ on every edge from attacker i to H; C_t ⊆ H is nonempty, i ∉ C_t; α_min ≤ α_t ≤ 1 with α_min ∈ (0, 1); every such edge starts at or above w₀; and w₀ < w\* < d′. Let x = ln((d′ − w\*)/(d′ − w₀)) / ln(1 − α_min), so x > 0. Then the strict flag S_{i,t} < τ holds at every round t ≥
+ 
+-⌈ ln((d′ − w\*)/(d′ − w₀)) / ln(1 − α_min) ⌉ rounds.
++⌊x⌋ + 1.
+ 
+-*Proof:* let L_t = d′ − (d′ − w₀)(1 − α_min)^t, so L_t ≤ d′. If w_{t−1} ≥ L_{t−1}, then w_t = (1 − α_t)w_{t−1} + α_t d_t ≥ (1 − α_t)L_{t−1} + α_t d′ ≥ (1 − α_min)L_{t−1} + α_min d′ = L_t, where the second inequality holds because L_{t−1} ≤ d′ and α_t ≥ α_min. So every edge to H stays above L_t, and any average over C_t ⊆ H does too. L_t reaches w\* at the stated round. ∎
++*Proof:* let L_t = d′ − (d′ − w₀)(1 − α_min)^t, so L_t ≤ d′. If w_{t−1} ≥ L_{t−1}, then w_t = (1 − α_t)w_{t−1} + α_t d_t ≥ (1 − α_t)L_{t−1} + α_t d′ ≥ (1 − α_min)L_{t−1} + α_min d′ = L_t. The first inequality uses α_t ≤ 1; the second holds because L_{t−1} ≤ d′ and α_t ≥ α_min. So every edge to H stays at or above L_t, and any average over C_t ⊆ H does too. Now S < τ means w̄ > w\*, and L_t > w\* is (d′ − w₀)(1 − α_min)^t < d′ − w\*. Since ln(1 − α_min) < 0, that is t > x, and the smallest such integer is ⌊x⌋ + 1. L_t is increasing, so the flag persists while the assumptions hold. ∎
+ 
+-**Checked:** 17,936 cases with varying α and reports, 0 violations, and exact in the constant case. Strict S < τ may need one more round at exact equality.
++**Tightness.** With constant α = α_min, d = d′ and every edge starting at w₀, w_t = L_t, so the bound is the exact TtD.
+ 
++**What was wrong.** This project first claimed ⌈x⌉ with "S ≤ τ", while a flag requires S < τ. The two differ only when x is an integer, and there ⌈x⌉ is one round too small. Example: w₀ = 0, d′ = 2w\*, α_min = 1/2 gives x = 1, w₁ = w\*, S₁ = τ with no flag, and w₂ = 3w\*/2, S₂ = τ^{3/2} < τ. So (old bound, true TtD) = (1, 2) and (corrected bound, true TtD) = (2, 2). The earlier remark that strict S < τ "may need one more round" didn't make the claimed bound true.
++
++**Checked:**
++
++- **Equality case:** exact rationals; IEEE floats at Table 3's K and τ, where S₁ is exactly 0.4; the full `model.simulate`; and the frozen core. All give no flag at round 1 and a flag at round 2.
++- **Exact crossings:** 1,188 rational cases. The ⌈x⌉ form is too small in all 1,188. ⌊x⌋ + 1 equals the true constant-α TtD in all 1,188, with 0 violations across 3,564 varying-α and varying-report cases.
++- **Original grid, now with the strict predicate:** 17,936 float cases, 0 violations. **This grid can't test the boundary**: it never lands on exact equality, so ⌈x⌉ also shows 0 violations on it. Its loop also treated w = w\* as detected, which is corrected. Its earlier "0 violations" was never evidence for the boundary case.
++
++**Implementation.** `model.corrected_ttd_bound` tests the strict inequality in exact rational arithmetic on its inputs. Evaluating ⌊x⌋ + 1 directly in floats is unsafe: a rounded x such as 1.9999999999999998 returned the wrong integer in 340 of those 1,188 cases.
++
++**Related checks for the same fault.** Prop. C1 was already strict. Eq. 18's ceiling in Prop. C3 stays valid at exact equality, because S_pre(1 − e^{−E/K}) < S_pre·E/K is itself strict. Four noise-free static TtD computations used a ceiling for a strict crossing and now use ⌊·⌋ + 1; their inputs aren't integer crossings, so **no printed value changed**.
++
+ **Holding pre-attack length out.** "Independent of the pre-attack history length" holds when w̄_pre is stationary: TtD 1, 1, 1 after 10, 100, 10,000 honest rounds, noise-free. **VALID WITH ADDITIONAL ASSUMPTIONS.**
+ 
+ **Verdict.** As stated: **COUNTEREXAMPLE FOUND.** Prop. C2 is new and is not the published theorem.
+@@ -435,8 +461,9 @@
+ 
+ **Limitations of this audit:**
+ 
+-- All evidence is project-generated and unreviewed.
+-- Prop. C1–C3 and the conditional Theorem 1 are mine. They need independent checking.
++- All evidence is project-generated. The R6 reviewer's spot checks are described in Sec. 1.
++- Prop. C1–C3 and the conditional Theorem 1 are mine. R6 found errors in C2 and the conditional Theorem 1, both corrected in R6b; the corrections await final independent approval. C1 and C3 have been re-examined only by me for this fault.
++- The READY transcript from the theory gate is a point-in-time attestation. At run time `require_theory_stage` checks only the approved stage and gate record; it doesn't rerun the 17 checks or revalidate frozen hashes.
+ - Monte Carlo uses θ = 3μ_d (A-04) and the frozen assumptions, 100–300 runs per setting, with no multiplicity adjustment. FPR above 90% at huge γ is consistent with a near-complete graph, and it's far outside the paper's γ range.
+ - Fig. 4's 4× bar is a visual read of a small mark.
+ - Exhaustive checks stop at N = 7 or 8. Grids are finite.
+--- reports/published/phase6_evidence/r6b/pre_correction/PHASE6_SUMMARY.md	2026-11-06 22:11:12
++++ reports/published/PHASE6_SUMMARY.md	2026-11-07 13:34:12
+@@ -2,7 +2,7 @@
+ 
+ **The four theorems do not hold as stated, and neither does Definition 4's Eq. 3.** Each has a reproducible counterexample, and each theorem's proof has a specific error. Proposition 1 and the classical greedy bound do hold. Corrected versions exist for most claims, but they need assumptions the paper doesn't state.
+ 
+-The Phase 1–5 results don't change, and this doesn't show the authors' experiments were wrong. All of this is project-generated and awaits independent review.
++The Phase 1–5 results don't change, and this doesn't show the authors' experiments were wrong. All of this is project-generated. The independent review accepted these journal-claim findings conditionally and found two errors in my own new results (Prop. C2 and the conditional Theorem 1). Both are now corrected and await final approval; no verdict below changed.
+ 
+ ## Verdicts
+ 
+@@ -37,9 +37,9 @@
+ ## Corrected results (new, not the authors')
+ 
+ - **Prop. C1:** exact TtD under constant α. Flagged if and only if δ > K ln(1/τ).
+-- **Prop. C2:** a valid upper bound, ⌈ln((d′ − w\*)/(d′ − w₀))/ln(1 − α_min)⌉, given a sustained disagreement floor and C_t ⊆ H.
++- **Prop. C2 (corrected):** the strict flag S < τ occurs by round ⌊x⌋ + 1, where x = ln((d′ − w\*)/(d′ − w₀))/ln(1 − α_min), given a sustained disagreement floor, C_t ⊆ H, α_min ≤ α_t ≤ 1 and w₀ < w\* < d′. My earlier ⌈x⌉ form is withdrawn: at exact equality it gives 1 where the true TtD is 2.
+ - **Prop. C3:** Eq. 18 with the applied α, noise-free, with a fixed set and E₀ > 0.
+-- **Theorem 1, conditional:** holds if α_t is independent of d_t and w_{t−1} and Σ E[α_t] diverges.
++- **Theorem 1, conditional (corrected):** with α_t independent of d_t and w_{t−1}, divergence of Σ E[α_t] is sufficient for convergence of the mean from any start. It is necessary only if w₀ ≠ μ and every E[α_t] < 1. If w₀ = μ, the mean is on target at every t, and one round with E[α_t] = 1 also gives convergence with a finite sum. My earlier "if and only if" is withdrawn.
+ 
+ ## What this changes in how to read Phases 1–5
+ 
+@@ -54,7 +54,7 @@
+ 
+ ## Open concerns
+ 
+-1. Prop. C1–C3 need independent checking.
++1. The corrected Prop. C2 and conditional Theorem 1 await final independent approval. Prop. C1 and C3 have been re-examined only by me for the same fault.
+ 2. No general corrected form of Theorem 3 was found.
+ 3. No probabilistic per-node replacement for Property 3 has been written.
+ 4. Report caps or flagged-node removal might stop the volatility freeze. Neither was examined.
+--- reports/published/phase6_evidence/r6b/pre_correction/THEOREM_VERDICT_MATRIX.csv	2026-11-06 17:44:22
++++ reports/published/THEOREM_VERDICT_MATRIX.csv	2026-11-07 13:34:13
+@@ -11,11 +11,11 @@
+ T1,"For any pair with stationary disagreement (mean mu_d, finite variance), lim E[w_t]=mu_d",p.9 Sec.5.1 Theorem 1 Eq.14,Stationary d_t; finite variance,alpha_t independent of d_t and w_{t-1}; sum of E[alpha_t] diverges,"The proof takes expectations as if weights were independent of d_t, but alpha_t and d_t come from the same reports",COUNTEREXAMPLE FOUND,"Exact: N=2, d in {1,3}: limit 7/4, mu_d=2. Gaussian: bias -1.307% (normalized) and -0.127% (raw) at N=20",deterministic exact plus quadrature and seeded Monte Carlo,THEORY Sec.4.1,tests/published/test_phase6_theory.py::test_theorem1_two_point_counterexample_is_exact,COUNTEREXAMPLE FOUND,"Stationary limit is E[alpha d]/E[alpha] = mu_d + Cov(alpha,d)/E[alpha] for i.i.d. rounds. Practically small for honest N=20 under raw beta"
+ T1-ALPHAMIN,"alpha_t >= alpha_min > 0 for all t, since sigma_t is finite and beta bounded",p.9 proof of Theorem 1,sigma_t finite each round,A uniform bound on sigma_t,Finite each round does not give a uniform bound. Gaussian reports have unbounded sigma_t,COUNTEREXAMPLE FOUND,"Pair with constant d=1, third node at s^2: w tends to 0.8316, not 1; initial-state weight 0.1684 never decays",deterministic numeric with stated tail bound,THEORY Sec.4.1,tests/published/test_phase6_theory.py::test_theorem1_no_uniform_alpha_min_freezes_a_stationary_pair,COUNTEREXAMPLE FOUND,"alpha_min exists only if sigma_t is bounded, for example by a report cap, which the paper does not state"
+ T1-EQ15,Unrolled w_t with weights summing to 1,p.9 Eq.15,Infinite past,Product of (1-alpha) tends to 0,Finite horizon omits the initial-state term; Eq.15 as printed also has a typo-level notation gap,INCOMPLETE OR UNSUPPORTED PROOF,"Three rounds: data weights 47/50, initial weight 3/50",deterministic exact,THEORY Sec.4.1,tests/published/test_phase6_theory.py::test_theorem1_initial_state_weight_is_not_zero_at_finite_horizon,INCOMPLETE OR UNSUPPORTED PROOF,Correct identity: data weights plus product of (1-alpha) equal 1
+-T1-CONDITIONAL,Convergence when alpha_t is constant or independent; rate and variance remark,"p.9 proof of Theorem 1, last sentence","Added: alpha_t independent of (d_t, w_{t-1}); sum E[alpha_t]=infinity",None further,Independent derivation complete,PROVEN AS STATED,Identity exact for t=1..20; variance factor alpha/(2-alpha),deterministic exact,THEORY Sec.4.1,tests/published/test_phase6_theory.py::test_theorem1_constant_alpha_identity_is_exact,VALID WITH ADDITIONAL ASSUMPTIONS,"New conditional statement, not the published theorem. Variance remark requires constant alpha and uncorrelated d_t"
++T1-CONDITIONAL,Corrected under R6b-2: E[w_t]-mu=(w0-mu)prod(1-E[alpha_s]). Sum E[alpha_s]=infinity is sufficient from every start; it is necessary only if w0 != mu and every E[alpha_s]<1,"p.9 proof of Theorem 1, last sentence; corrected statement is not in the journal","Added: alpha_t in [0,1] independent of (d_t, w_{t-1}); E[d_t]=mu for every t",w0=mu gives zero error at every t with any sum; E[alpha_s]=1 at one round gives zero error with a finite sum,Independent derivation complete. Earlier unqualified 'if and only if' withdrawn; it was false for w0=mu,PROVEN AS STATED,"Identity exact for t=1..20 and by path enumeration; a_s=1/(s+1)^2: product (t+2)/(2(t+1)), w0=5 mu=2 error tends to 3/2, w0=mu error 0; a_1=1 then summable: error 0; variance factor alpha/(2-alpha)",deterministic exact,THEORY Sec.4.1; R6B_CORRECTIONS,tests/published/test_phase6_theory.py::test_conditional_theorem1_quantifiers,VALID WITH ADDITIONAL ASSUMPTIONS,"New conditional statement, not the published theorem. Table 3 has alpha_t<=0.8 so E[alpha_s]=1 cannot occur, but Eq.11 alpha is not independent of d_t in general. Variance remark requires constant alpha and uncorrelated d_t"
+ T2-LOWDELTA,TtD <= ceil((-ln tau - w_pre/K)/((delta-eps_bar)*alpha_min/K)) for a whitewashing attack of magnitude delta,p.9 Sec.5.1 Theorem 2 Eq.16,alpha_t >= alpha_min > 0,delta > K ln(1/tau) + margin; delta > eps_bar,"No lower limit on delta. Weight converges to delta, so below K ln(1/tau) it never crosses",COUNTEREXAMPLE FOUND,"delta=1.0, N=5: Eq.16=2, no flag in 2000 rounds, trust settles at 0.4316",deterministic exact,THEORY Sec.4.2,tests/published/test_phase6_theory.py::test_theorem2_counterexamples,COUNTEREXAMPLE FOUND,See T2-CONDITIONAL
+ T2-LINEAR,Proof step: weight increases by at least alpha_min(delta-eps_bar) each round,p.9 proof of Theorem 2,Same,Same,"Invalid: increment is alpha_t(d_t-w_{t-1}), which shrinks geometrically. For constant alpha=alpha_min and w_pre=eps_bar, Eq.16 is a lower bound on TtD (Bernoulli)",COUNTEREXAMPLE FOUND,"39,501 grid cases: Eq.16 never above true TtD, strictly below in 3,742. delta=3, normalized beta: bound 10, true 12. delta=1.1, alpha=0.8: bound 2, true 3",deterministic exact,THEORY Sec.4.2,tests/published/test_phase6_theory.py::test_eq16_never_exceeds_true_ttd_under_constant_alpha,COUNTEREXAMPLE FOUND,"The bound can hold when alpha_t exceeds alpha_min, or by coincidence of ceil: raw beta delta=3 gives bound 1, true 1"
+ T2-CAPTURE,Eq.16 with no graph assumption,p.9 Theorem 2,None on C_t,C_t contained in honest nodes,"Attacker average weight depends on C_t, which the proof ignores. Honest disagreement can give an attackers-only set",COUNTEREXAMPLE FOUND,"N=5, |H|=3: attackers never flagged, trust 1.0, all honest flagged by round 60",deterministic exact,THEORY Sec.4.2,tests/published/test_phase6_theory.py::test_attackers_only_set_keeps_attackers_unflagged_with_honest_majority,COUNTEREXAMPLE FOUND,"Consistent with the project's E2, E4, E5 audits (project-generated)"
+-T2-CONDITIONAL,Corrected bound: TtD <= ceil(ln((d'-w*)/(d'-w0))/ln(1-alpha_min)) with w*=K ln(1/tau),Not in the journal; replaces Eq.16,"Added: d_t >= d' > w* on every edge to C_t; C_t in H, i not in C_t; alpha_t >= alpha_min; w0 <= d'",S <= tau at the boundary,Independent derivation complete,PROVEN AS STATED,"17,936 cases with time-varying alpha and reports, 0 violations",deterministic grid,THEORY Sec.4.2,tests/published/test_phase6_theory.py::test_corrected_bound_has_no_violation,VALID WITH ADDITIONAL ASSUMPTIONS,New conditional proposition; not attributed to the authors
++T2-CONDITIONAL,"Corrected under R6b-1: strict flag S<tau by round floor(x)+1, x=ln((d'-w*)/(d'-w0))/ln(1-alpha_min), w*=K ln(1/tau)",Not in the journal; replaces Eq.16,"Added: d_t >= d' on every edge to H; C_t nonempty subset of H, i not in C_t; alpha_min <= alpha_t <= 1; 0<alpha_min<1; edges start at or above w0; w0 < w* < d'",None further; flagging is strict,Independent derivation complete. Earlier ceil(x) form withdrawn: one round too small when x is an integer,PROVEN AS STATED,"Equality w0=0, d'=2w*, alpha_min=1/2: old bound 1, corrected 2, actual 2, including frozen-core replay. 1,188 exact crossings: ceil form too small in all, floor(x)+1 exact in all; 3,564 varying cases 0 violations. 17,936 float grid cases 0 violations under the strict predicate, but that grid never reaches equality",deterministic exact and grid,THEORY Sec.4.2; R6B_CORRECTIONS,tests/published/test_phase6_theory.py::test_corrected_bound_exact_equality_needs_one_more_round,VALID WITH ADDITIONAL ASSUMPTIONS,"New conditional proposition; not attributed to the authors. Tight under constant alpha. Evaluate with exact comparison, since floor(x)+1 in floats misrounds at integer crossings"
+ T2-HISTORY,Bound independent of pre-attack history length,p.9 end of proof of Theorem 2,AEWMA,Pre-attack weight at its stationary value,Length does not enter; state does. Valid conditionally,VALID WITH ADDITIONAL ASSUMPTIONS,"TtD 1,1,1 after 10,100,10000 honest rounds, noise-free",deterministic exact,THEORY Sec.4.2,tests/published/test_phase6_theory.py::test_theorem2_history_length_absent_when_stationary,VALID WITH ADDITIONAL ASSUMPTIONS,Does not rescue Eq.16's value
+ ATTACK-VECTOR,The paper proves the adaptation does not open a new attack vector,"p.2 Sec.1, citing Sect.7.4",Coordinated attacks,Report bounds; removal of flagged reporters from sigma_t,"No proof appears in Sect.7.4, which is experimental. A sacrificial outlier inflates sigma_t and suppresses alpha_t",COUNTEREXAMPLE FOUND,"N=5, delta=3, outlier 10000: AEWMA does not flag the attacker in 40 rounds, static flags at round 10. Outlier 10000*t^2: weight stays below 0.00099 for all t",deterministic exact with analytic limit,THEORY Sec.4.3,tests/published/test_phase6_theory.py::test_volatility_freeze_blocks_detection_that_static_makes,COUNTEREXAMPLE FOUND,"Outlier is flagged in round 1. If flagged nodes were removed from sigma_t, or reports capped, the attack changes; neither is specified. Slashing cost depends on A-15"
+ T3,FPR_AEWMA(gamma) <= FPR_static/(1+beta*gamma*sigma_normal),p.9 Sec.5.2 Theorem 3 Eq.17,"Flash crash, multiplier gamma","Distribution, K values, theta, FPR metric, attacker state; zero comparator",Claim is universally stated and false. A restricted version for some configuration is not excluded,COUNTEREXAMPLE FOUND,"N=3, K as Table 3: FPR 1/3 against static 0, right side 0. Positive comparator: 1/3 against right side 0.0168. Gaussian N=20 no attackers: gamma=10 44.75% against 35.1%, gamma=20 97.3% against 46.6%",deterministic exact plus seeded Monte Carlo,THEORY Sec.5,tests/published/test_phase6_theory.py::test_theorem3_counterexamples,COUNTEREXAMPLE FOUND,At gamma<=5 no-attacker Monte Carlo gives 0=0. Paper's 0.06% vs 6.9% satisfies the inequality but is not explained by it. Fig.4 at 4x appears to violate it (visual read). E5 project data violates it under frozen assumptions

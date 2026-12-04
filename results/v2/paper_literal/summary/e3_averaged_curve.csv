@@ -1,0 +1,4 @@
+profile,method,runs,pre_crash_mean,min_during_crash,value_at_end,recovery_rounds
+paper_literal,aewma,30,0.905172,0.569101,0.90243,3
+paper_literal,static_raw,30,0.050587,0.05,0.05,1
+paper_literal,static_mean,30,0.902967,0.83384,0.852647,not recovered

@@ -1,0 +1,7 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:04:48Z
+command git status --short
+
+/private/tmp/claude-501/-Users-kashvi-Desktop-dtd/87fdcfb7-eed8-48a3-816d-5d8f01a04080/scratchpad/p8close/post_commit_verify.sh:print:11: bad option: - 
+porcelain line count 0

@@ -1,0 +1,4 @@
+wrote /Users/kashvi/Desktop/dtd/reports/published/EXPERIMENT_REGISTRY.json
+summary {"A29": {"cells": 3, "runs": 90, "stage": "phase3"}, "E1": {"cells": 31, "runs": 3100, "stage": "phase3"}, "E2": {"cells": 490, "runs": 49000, "stage": "phase3"}, "E3": {"cells": 50, "runs": 5000, "stage": "phase4"}, "E4": {"cells": 450, "runs": 22500, "stage": "phase4"}, "E5": {"cells": 120, "runs": 6000, "stage": "phase5"}, "E6": {"cells": 27, "runs": 2700, "stage": "phase5"}, "TOTAL": {"cells": 1171, "runs": 88390}}
+labels {"AUDIT-A29-NAMED": 1, "AUDIT-EXTRA": 2, "CROSS-READING": 523, "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION": 156, "E4-DETECTION": 40, "E4-GRID": 400, "E4-STATIC-REFERENCE": 10, "EXTENSION": 18, "MANDATORY-ALTERNATIVE": 288, "PRIMARY-BY-PROVENANCE": 132, "SENSITIVITY": 172, "TEXTUAL-ANCHOR": 523}
+journal source hash 76b3a002a428a96095d0aa566ff048240548914cd1aeedc4e2833788555a171a

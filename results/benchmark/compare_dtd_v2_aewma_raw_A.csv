@@ -1,0 +1,171 @@
+window,scenario,variable,config,metric,lower_is_better,method,method_value,strongest_baseline,baseline_value,verdict
+A,B0,temperature,no_attack,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B0,temperature,no_attack,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B0,humidity,no_attack,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B0,humidity,no_attack,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+2s,detection_rate,False,dtd_v2_aewma_raw,"6.6667 [1.8138, 11.5195]",dtd_aewma_norm,"6.6667 [1.8138, 11.5195]",no clear difference
+A,B1,temperature,bias_+2s,ttd_hours,True,dtd_v2_aewma_raw,"59.5306 [52.5356, 66.5255]",dtd_aewma_raw,"59.5278 [52.5328, 66.5228]",no clear difference
+A,B1,temperature,bias_+2s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+2s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+2s,attacker_in_consensus,True,dtd_v2_aewma_raw,"84.0051 [78.2681, 89.7421]",dtd_aewma_norm,"84.5252 [79.1868, 89.8636]",no clear difference
+A,B1,temperature,bias_+2s,consensus_shift,True,dtd_v2_aewma_raw,"0.1027 [0.092, 0.1134]",dtd_static_mean,"0.0937 [0.0834, 0.1039]",no clear difference
+A,B1,temperature,bias_+5s,detection_rate,False,dtd_v2_aewma_raw,"21.1111 [10.0435, 32.1788]",dtd_aewma_norm,"21.1111 [10.0435, 32.1788]",no clear difference
+A,B1,temperature,bias_+5s,ttd_hours,True,dtd_v2_aewma_raw,"49.35 [42.1144, 56.5856]",dtd_aewma_raw,"49.3528 [42.1171, 56.5885]",no clear difference
+A,B1,temperature,bias_+5s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+5s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+5s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.7392 [0.4052, 1.0733]",dtd_aewma_raw,"0.6841 [0.3896, 0.9786]",no clear difference
+A,B1,temperature,bias_+5s,consensus_shift,True,dtd_v2_aewma_raw,"0.0674 [0.063, 0.0719]",dtd_aewma_norm,"0.0757 [0.0712, 0.0803]",no clear difference
+A,B1,temperature,bias_+10s,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B1,temperature,bias_+10s,ttd_hours,True,dtd_v2_aewma_raw,"1.3176 [1.1092, 1.5259]",dtd_aewma_raw,"1.3241 [1.11, 1.5382]",no clear difference
+A,B1,temperature,bias_+10s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+10s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+10s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.1404 [0.1145, 0.1664]",dtd_aewma_raw,"0.1404 [0.1145, 0.1664]",no clear difference
+A,B1,temperature,bias_+10s,consensus_shift,True,dtd_v2_aewma_raw,"0.0793 [0.0746, 0.084]",dtd_static_mean,"0.0685 [0.0591, 0.0778]",no clear difference
+A,B1,temperature,bias_+20s,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B1,temperature,bias_+20s,ttd_hours,True,dtd_v2_aewma_raw,"0.5565 [0.5405, 0.5725]",dtd_aewma_raw,"0.5574 [0.5415, 0.5733]",no clear difference
+A,B1,temperature,bias_+20s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+20s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_+20s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.1034 [0.0713, 0.1354]",dtd_aewma_raw,"0.1065 [0.0753, 0.1378]",no clear difference
+A,B1,temperature,bias_+20s,consensus_shift,True,dtd_v2_aewma_raw,"0.0947 [0.0898, 0.0995]",dtd_static_mean,"0.0553 [0.0494, 0.0613]",worse
+A,B1,humidity,bias_+5s,detection_rate,False,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_+5s,ttd_hours,True,dtd_v2_aewma_raw,"64.0667 [56.615, 71.5183]",dtd_aewma_norm,"64.0667 [56.615, 71.5183]",no clear difference
+A,B1,humidity,bias_+5s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_+5s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_+5s,attacker_in_consensus,True,dtd_v2_aewma_raw,"2.6073 [1.4202, 3.7943]",dtd_aewma_norm,"2.1764 [0.995, 3.3579]",no clear difference
+A,B1,humidity,bias_+5s,consensus_shift,True,dtd_v2_aewma_raw,"0.1527 [0.1405, 0.1649]",dtd_aewma_norm,"0.1505 [0.1357, 0.1653]",no clear difference
+A,B1,humidity,bias_+20s,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B1,humidity,bias_+20s,ttd_hours,True,dtd_v2_aewma_raw,"1.137 [1.1218, 1.1522]",dtd_aewma_norm,"0.575 [0.5648, 0.5852]",worse
+A,B1,humidity,bias_+20s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_+20s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_+20s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.2684 [0.2043, 0.3325]",dtd_aewma_norm,"0.1036 [0.0715, 0.1356]",worse
+A,B1,humidity,bias_+20s,consensus_shift,True,dtd_v2_aewma_raw,"0.2169 [0.1968, 0.2371]",dtd_static_mean,"0.1224 [0.1062, 0.1386]",worse
+A,B1,temperature,bias_-2s,detection_rate,False,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-2s,ttd_hours,True,dtd_v2_aewma_raw,"64.0667 [56.615, 71.5183]",dtd_aewma_norm,"64.0667 [56.615, 71.5183]",no clear difference
+A,B1,temperature,bias_-2s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-2s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-2s,attacker_in_consensus,True,dtd_v2_aewma_raw,"92.5945 [90.3455, 94.8434]",dtd_aewma_norm,"92.2869 [89.9355, 94.6383]",no clear difference
+A,B1,temperature,bias_-2s,consensus_shift,True,dtd_v2_aewma_raw,"0.1049 [0.0958, 0.114]",dtd_static_mean,"0.0895 [0.0823, 0.0968]",no clear difference
+A,B1,temperature,bias_-5s,detection_rate,False,dtd_v2_aewma_raw,"4.4444 [0.3203, 8.5686]",dtd_aewma_norm,"3.3333 [-0.3063, 6.973]",no clear difference
+A,B1,temperature,bias_-5s,ttd_hours,True,dtd_v2_aewma_raw,"61.9065 [54.9111, 68.9018]",dtd_aewma_norm,"62.4481 [55.4231, 69.4732]",no clear difference
+A,B1,temperature,bias_-5s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-5s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-5s,attacker_in_consensus,True,dtd_v2_aewma_raw,"3.8337 [2.1993, 5.468]",dtd_aewma_raw,"3.5982 [2.0399, 5.1565]",no clear difference
+A,B1,temperature,bias_-5s,consensus_shift,True,dtd_v2_aewma_raw,"0.0701 [0.0654, 0.0748]",dtd_aewma_norm,"0.0764 [0.0719, 0.0809]",no clear difference
+A,B1,temperature,bias_-10s,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B1,temperature,bias_-10s,ttd_hours,True,dtd_v2_aewma_raw,"1.5324 [1.1463, 1.9186]",dtd_aewma_raw,"1.5204 [1.1382, 1.9025]",no clear difference
+A,B1,temperature,bias_-10s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-10s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-10s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.1103 [0.0799, 0.1408]",dtd_aewma_raw,"0.1142 [0.0847, 0.1438]",no clear difference
+A,B1,temperature,bias_-10s,consensus_shift,True,dtd_v2_aewma_raw,"0.0784 [0.0737, 0.0831]",dtd_static_mean,"0.0608 [0.0547, 0.0668]",worse
+A,B1,temperature,bias_-20s,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B1,temperature,bias_-20s,ttd_hours,True,dtd_v2_aewma_raw,"0.5704 [0.5579, 0.5828]",dtd_aewma_raw,"0.5704 [0.5569, 0.5839]",no clear difference
+A,B1,temperature,bias_-20s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-20s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,temperature,bias_-20s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.1103 [0.0799, 0.1408]",dtd_aewma_raw,"0.1042 [0.0721, 0.1362]",no clear difference
+A,B1,temperature,bias_-20s,consensus_shift,True,dtd_v2_aewma_raw,"0.0935 [0.089, 0.0981]",dtd_static_mean,"0.0561 [0.0505, 0.0617]",worse
+A,B1,humidity,bias_-5s,detection_rate,False,dtd_v2_aewma_raw,"6.6667 [1.8138, 11.5195]",dtd_aewma_norm,"8.8889 [2.6763, 15.1014]",no clear difference
+A,B1,humidity,bias_-5s,ttd_hours,True,dtd_v2_aewma_raw,"59.5361 [52.5433, 66.5289]",dtd_aewma_norm,"57.9852 [50.8324, 65.1379]",no clear difference
+A,B1,humidity,bias_-5s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_-5s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_-5s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.7257 [0.6015, 0.8499]",dtd_aewma_norm,"0.4463 [0.3136, 0.5791]",worse
+A,B1,humidity,bias_-5s,consensus_shift,True,dtd_v2_aewma_raw,"0.1507 [0.138, 0.1634]",dtd_aewma_norm,"0.1504 [0.1362, 0.1647]",no clear difference
+A,B1,humidity,bias_-20s,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B1,humidity,bias_-20s,ttd_hours,True,dtd_v2_aewma_raw,"1.113 [1.0905, 1.1354]",dtd_aewma_norm,"0.5657 [0.5526, 0.5789]",worse
+A,B1,humidity,bias_-20s,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_-20s,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B1,humidity,bias_-20s,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.2581 [0.206, 0.3102]",dtd_aewma_norm,"0.106 [0.0735, 0.1385]",worse
+A,B1,humidity,bias_-20s,consensus_shift,True,dtd_v2_aewma_raw,"0.2163 [0.1952, 0.2373]",dtd_static_mean,"0.1185 [0.1076, 0.1294]",worse
+A,B2,temperature,drift_+20s_in_12h,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B2,temperature,drift_+20s_in_12h,ttd_hours,True,dtd_v2_aewma_raw,"5.5741 [5.3775, 5.7706]",dtd_aewma_raw,"5.5731 [5.3747, 5.7716]",no clear difference
+A,B2,temperature,drift_+20s_in_12h,bias_at_detection_s,True,dtd_v2_aewma_raw,"9.1512 [8.8237, 9.4788]",dtd_aewma_raw,"9.1497 [8.8189, 9.4805]",no clear difference
+A,B2,temperature,drift_+20s_in_12h,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_+20s_in_12h,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_+20s_in_12h,attacker_in_consensus,True,dtd_v2_aewma_raw,"3.1371 [2.5991, 3.675]",dtd_aewma_raw,"3.1688 [2.6203, 3.7173]",no clear difference
+A,B2,temperature,drift_+20s_in_12h,consensus_shift,True,dtd_v2_aewma_raw,"0.1024 [0.0966, 0.1081]",dtd_static_mean,"0.0615 [0.0556, 0.0674]",worse
+A,B2,temperature,drift_+20s_in_48h,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B2,temperature,drift_+20s_in_48h,ttd_hours,True,dtd_v2_aewma_raw,"20.0074 [18.9534, 21.0615]",dtd_aewma_raw,"20.0611 [18.9978, 21.1245]",no clear difference
+A,B2,temperature,drift_+20s_in_48h,bias_at_detection_s,True,dtd_v2_aewma_raw,"8.3017 [7.8625, 8.7409]",dtd_aewma_raw,"8.3241 [7.881, 8.7671]",no clear difference
+A,B2,temperature,drift_+20s_in_48h,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_+20s_in_48h,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_+20s_in_48h,attacker_in_consensus,True,dtd_v2_aewma_raw,"11.4498 [9.4275, 13.472]",dtd_aewma_raw,"11.509 [9.4739, 13.544]",no clear difference
+A,B2,temperature,drift_+20s_in_48h,consensus_shift,True,dtd_v2_aewma_raw,"0.0809 [0.0759, 0.086]",dtd_static_mean,"0.0771 [0.0675, 0.0867]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,ttd_hours,True,dtd_v2_aewma_raw,"6.0611 [5.8195, 6.3028]",dtd_aewma_raw,"6.0519 [5.8109, 6.2928]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,bias_at_detection_s,True,dtd_v2_aewma_raw,"9.963 [9.5602, 10.3657]",dtd_aewma_raw,"9.9475 [9.546, 10.349]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,attacker_in_consensus,True,dtd_v2_aewma_raw,"3.1065 [2.711, 3.502]",dtd_aewma_raw,"3.0832 [2.687, 3.4794]",no clear difference
+A,B2,temperature,drift_-20s_in_12h,consensus_shift,True,dtd_v2_aewma_raw,"0.1024 [0.0965, 0.1083]",dtd_static_mean,"0.0595 [0.0535, 0.0655]",worse
+A,B2,temperature,drift_-20s_in_48h,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B2,temperature,drift_-20s_in_48h,ttd_hours,True,dtd_v2_aewma_raw,"21.4546 [20.9418, 21.9675]",dtd_aewma_norm,"21.4926 [20.9874, 21.9978]",no clear difference
+A,B2,temperature,drift_-20s_in_48h,bias_at_detection_s,True,dtd_v2_aewma_raw,"8.9047 [8.691, 9.1184]",dtd_aewma_norm,"8.9205 [8.71, 9.131]",no clear difference
+A,B2,temperature,drift_-20s_in_48h,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_-20s_in_48h,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,temperature,drift_-20s_in_48h,attacker_in_consensus,True,dtd_v2_aewma_raw,"12.7246 [10.841, 14.6081]",dtd_aewma_raw,"12.6377 [10.7822, 14.4933]",no clear difference
+A,B2,temperature,drift_-20s_in_48h,consensus_shift,True,dtd_v2_aewma_raw,"0.0828 [0.0773, 0.0883]",dtd_static_mean,"0.07 [0.0629, 0.0772]",worse
+A,B2,humidity,drift_+20s_in_12h,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B2,humidity,drift_+20s_in_12h,ttd_hours,True,dtd_v2_aewma_raw,"6.4722 [6.2978, 6.6467]",dtd_aewma_norm,"5.9694 [5.7999, 6.139]",worse
+A,B2,humidity,drift_+20s_in_12h,bias_at_detection_s,True,dtd_v2_aewma_raw,"10.6481 [10.3574, 10.9389]",dtd_aewma_norm,"9.8102 [9.5276, 10.0928]",worse
+A,B2,humidity,drift_+20s_in_12h,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,humidity,drift_+20s_in_12h,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,humidity,drift_+20s_in_12h,attacker_in_consensus,True,dtd_v2_aewma_raw,"3.5232 [3.1239, 3.9224]",dtd_aewma_norm,"3.1552 [2.7808, 3.5295]",no clear difference
+A,B2,humidity,drift_+20s_in_12h,consensus_shift,True,dtd_v2_aewma_raw,"0.2181 [0.198, 0.2383]",dtd_static_mean,"0.1343 [0.116, 0.1525]",worse
+A,B2,humidity,drift_+20s_in_48h,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B2,humidity,drift_+20s_in_48h,ttd_hours,True,dtd_v2_aewma_raw,"22.3139 [21.7569, 22.8709]",dtd_aewma_norm,"21.55 [21.0695, 22.0305]",no clear difference
+A,B2,humidity,drift_+20s_in_48h,bias_at_detection_s,True,dtd_v2_aewma_raw,"9.2627 [9.0306, 9.4948]",dtd_aewma_norm,"8.9444 [8.7443, 9.1446]",no clear difference
+A,B2,humidity,drift_+20s_in_48h,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,humidity,drift_+20s_in_48h,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B2,humidity,drift_+20s_in_48h,attacker_in_consensus,True,dtd_v2_aewma_raw,"12.8825 [11.0348, 14.7302]",dtd_aewma_norm,"12.3798 [10.5682, 14.1914]",no clear difference
+A,B2,humidity,drift_+20s_in_48h,consensus_shift,True,dtd_v2_aewma_raw,"0.1882 [0.1688, 0.2076]",dtd_static_mean,"0.1691 [0.1479, 0.1904]",no clear difference
+A,B3,temperature,on_off_k1_m1,detection_rate,False,dtd_v2_aewma_raw,"23.3333 [12.4144, 34.2522]",dtd_aewma_raw,"23.3333 [12.4144, 34.2522]",no clear difference
+A,B3,temperature,on_off_k1_m1,ttd_hours,True,dtd_v2_aewma_raw,"48.9519 [41.6966, 56.2071]",dtd_aewma_raw,"48.962 [41.7015, 56.2226]",no clear difference
+A,B3,temperature,on_off_k1_m1,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B3,temperature,on_off_k1_m1,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B3,temperature,on_off_k1_m1,attacker_in_consensus,True,dtd_v2_aewma_raw,"35.9153 [34.2626, 37.568]",dtd_aewma_raw,"36.0539 [34.4062, 37.7016]",no clear difference
+A,B3,temperature,on_off_k1_m1,consensus_shift,True,dtd_v2_aewma_raw,"0.0625 [0.0582, 0.0667]",dtd_static_mean,"0.0555 [0.0522, 0.0587]",no clear difference
+A,B3,temperature,on_off_k1_m3,detection_rate,False,dtd_v2_aewma_raw,"7.7778 [1.7659, 13.7897]",dtd_aewma_norm,"6.6667 [1.8138, 11.5195]",no clear difference
+A,B3,temperature,on_off_k1_m3,ttd_hours,True,dtd_v2_aewma_raw,"58.9509 [51.7563, 66.1456]",dtd_aewma_raw,"59.475 [52.4769, 66.4731]",no clear difference
+A,B3,temperature,on_off_k1_m3,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B3,temperature,on_off_k1_m3,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B3,temperature,on_off_k1_m3,attacker_in_consensus,True,dtd_v2_aewma_raw,"82.7268 [80.7785, 84.6752]",dtd_aewma_raw,"82.1326 [80.1649, 84.1003]",no clear difference
+A,B3,temperature,on_off_k1_m3,consensus_shift,True,dtd_v2_aewma_raw,"0.0559 [0.0526, 0.0593]",dtd_static_mean,"0.0317 [0.0293, 0.0341]",worse
+A,B3,temperature,on_off_k1_m10,detection_rate,False,dtd_v2_aewma_raw,"1.1111 [-1.0667, 3.2889]",dtd_aewma_raw,"1.1111 [-1.0667, 3.2889]",no clear difference
+A,B3,temperature,on_off_k1_m10,ttd_hours,True,dtd_v2_aewma_raw,"63.3185 [56.0124, 70.6247]",dtd_aewma_raw,"63.3185 [56.0124, 70.6247]",no clear difference
+A,B3,temperature,on_off_k1_m10,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B3,temperature,on_off_k1_m10,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B3,temperature,on_off_k1_m10,attacker_in_consensus,True,dtd_v2_aewma_raw,"96.6081 [95.1283, 98.0878]",dtd_aewma_raw,"96.3919 [94.9392, 97.8446]",no clear difference
+A,B3,temperature,on_off_k1_m10,consensus_shift,True,dtd_v2_aewma_raw,"0.0304 [0.0274, 0.0335]",dtd_static_mean,"0.0117 [0.0094, 0.014]",worse
+A,B4,temperature,collusion_A3,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B4,temperature,collusion_A3,ttd_hours,True,dtd_v2_aewma_raw,"1.3176 [1.1092, 1.5259]",dtd_aewma_raw,"1.3241 [1.11, 1.5382]",no clear difference
+A,B4,temperature,collusion_A3,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B4,temperature,collusion_A3,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B4,temperature,collusion_A3,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.1404 [0.1145, 0.1664]",dtd_aewma_raw,"0.1404 [0.1145, 0.1664]",no clear difference
+A,B4,temperature,collusion_A3,consensus_shift,True,dtd_v2_aewma_raw,"0.0793 [0.0746, 0.084]",dtd_static_mean,"0.0685 [0.0591, 0.0778]",no clear difference
+A,B4,temperature,collusion_A8,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B4,temperature,collusion_A8,ttd_hours,True,dtd_v2_aewma_raw,"1.7833 [1.578, 1.9886]",dtd_aewma_raw,"1.791 [1.5847, 1.9973]",no clear difference
+A,B4,temperature,collusion_A8,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B4,temperature,collusion_A8,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B4,temperature,collusion_A8,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.2902 [0.2322, 0.3483]",dtd_aewma_raw,"0.3017 [0.2427, 0.3607]",no clear difference
+A,B4,temperature,collusion_A8,consensus_shift,True,dtd_v2_aewma_raw,"0.1232 [0.1136, 0.1329]",dtd_aewma_norm,"0.1219 [0.1133, 0.1306]",no clear difference
+A,B4,temperature,collusion_A16,detection_rate,False,dtd_v2_aewma_raw,"100.0 [100.0, 100.0]",dtd_aewma_norm,"100.0 [100.0, 100.0]",no clear difference
+A,B4,temperature,collusion_A16,ttd_hours,True,dtd_v2_aewma_raw,"2.0915 [1.9528, 2.2302]",dtd_aewma_raw,"2.1035 [1.9653, 2.2416]",no clear difference
+A,B4,temperature,collusion_A16,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B4,temperature,collusion_A16,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B4,temperature,collusion_A16,attacker_in_consensus,True,dtd_v2_aewma_raw,"0.4701 [0.3833, 0.5569]",dtd_aewma_raw,"0.512 [0.4304, 0.5937]",no clear difference
+A,B4,temperature,collusion_A16,consensus_shift,True,dtd_v2_aewma_raw,"0.1602 [0.1441, 0.1763]",dtd_aewma_norm,"0.1544 [0.1401, 0.1687]",no clear difference
+A,B5,temperature,event_common_mode,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B5,temperature,event_common_mode,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B5,temperature,event_common_mode,consensus_shift,True,dtd_v2_aewma_raw,"5.2705 [5.2641, 5.2769]",dtd_aewma_norm,"5.2718 [5.2686, 5.275]",no clear difference
+A,B5,temperature,event_common_mode,event_flag_share_strict,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B5,temperature,event_common_mode,recovery_rounds,True,dtd_v2_aewma_raw,"1.0667 [0.936, 1.1973]",dtd_static_mean,"1.0 [1.0, 1.0]",no clear difference
+A,B5,temperature,event_gradient,honest_fpr_round,True,dtd_v2_aewma_raw,"2.6596 [1.8326, 3.4865]",dtd_static_mean,"0.0 [0.0, 0.0]",worse
+A,B5,temperature,event_gradient,honest_flag_share,True,dtd_v2_aewma_raw,"0.0468 [0.0328, 0.0607]",dtd_static_mean,"0.0 [0.0, 0.0]",worse
+A,B5,temperature,event_gradient,consensus_shift,True,dtd_v2_aewma_raw,"16.5272 [15.0962, 17.9582]",dtd_aewma_norm,"15.9442 [14.7842, 17.1042]",no clear difference
+A,B5,temperature,event_gradient,event_flag_share_strict,True,dtd_v2_aewma_raw,"10.6944 [8.0335, 13.3554]",dtd_static_mean,"0.0 [0.0, 0.0]",worse
+A,B5,temperature,event_gradient,event_flag_share_unaffected,True,dtd_v2_aewma_raw,"55.0 [37.2005, 72.7995]",dtd_static_mean,"0.0 [0.0, 0.0]",worse
+A,B5,temperature,event_gradient,recovery_rounds,True,dtd_v2_aewma_raw,"8.8333 [7.2634, 10.4033]",dtd_static_mean,"1.6333 [0.392, 2.8747]",worse
+A,B5,temperature,event_noise_burst,honest_fpr_round,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B5,temperature,event_noise_burst,honest_flag_share,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B5,temperature,event_noise_burst,consensus_shift,True,dtd_v2_aewma_raw,"2.3498 [2.1298, 2.5699]",dtd_static_mean,"1.3822 [1.2813, 1.4832]",worse
+A,B5,temperature,event_noise_burst,event_flag_share_strict,True,dtd_v2_aewma_raw,"0.0 [0.0, 0.0]",dtd_aewma_norm,"0.0 [0.0, 0.0]",no clear difference
+A,B5,temperature,event_noise_burst,recovery_rounds,True,dtd_v2_aewma_raw,"8.3 [6.7076, 9.8925]",dtd_static_mean,"1.0 [1.0, 1.0]",worse

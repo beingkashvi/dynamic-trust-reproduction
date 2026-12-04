@@ -1,0 +1,321 @@
+
+== D4 Eq. 3: relative sensitivity under literal Eq. 1 and Eq. 2 with fixed K ==
+  t=1 literal -0.09084356 | Eq.3 magnitude 1.62312624 | time-average -0.09084356 | K=t*mu*K -0.80271901
+  t=10 literal -0.09084356 | Eq.3 magnitude 0.16231262 | time-average -0.00947860 | K=t*mu*K -0.14982462
+  t=100 literal -0.09084356 | Eq.3 magnitude 0.01623126 | time-average -0.00095193 | K=t*mu*K -0.01610025
+  t=1000 literal -0.09084356 | Eq.3 magnitude 0.00162313 | time-average -0.00009523 | K=t*mu*K -0.00162181
+  t=10000 literal -0.09084356 | Eq.3 magnitude 0.00016231 | time-average -0.00000952 | K=t*mu*K -0.00016230
+  exact literal value, the same for every t: exp(-Delta/K)-1 = -0.09084355712328696
+  round at which an honest node with weight t*mu crosses tau under fixed K = 491.90976579010055
+
+== Eq. 4: lower bound on static detection delay, fixed K ==
+  T=100 w_adv 5.8676 actual delay 8 Eq.4 lower bound 2 honest already flagged False
+  T=400 w_adv 23.4703 actual delay 2 Eq.4 lower bound 8 honest already flagged False
+
+== Static TtD against honest history, fixed K and K proportional to history ==
+  T=50 TtD with K=31.5 fixed 9 | with K=0.315*T 4
+  T=100 TtD with K=31.5 fixed 8 | with K=0.315*T 8
+  T=200 TtD with K=31.5 fixed 6 | with K=0.315*T 16
+  T=400 TtD with K=31.5 fixed 2 | with K=0.315*T 31
+
+== P1 Eq. 6: right-hand side and the trust model it assumes ==
+  alpha 0.8 Eq.6 RHS without epsilon 0.5309
+  alpha 0.76 Eq.6 RHS without epsilon 0.5987
+  alpha 0.386 Eq.6 RHS without epsilon 1.7517
+  alpha 0.036 Eq.6 RHS without epsilon 23.3039
+  threshold weight -K ln(tau) = 1.0903859709302444
+  delta below it = 1.0
+  trust floor exp(-delta/K), above tau = 0.4315654350340654
+  TtD with delta below threshold = None
+  Eq.6 implied trust after one round, S0*(1-alpha) = 0.57716
+  Eq.1 with Eq.9 trust after one round = 0.3638182891650967
+  Eq.1 limit as k grows (Eq.6 implies 0) = 0.08037851190666177
+
+== P2 Eq. 7: the existential constant is vacuous on a bounded range ==
+  gamma 1.0 bound with c=1.260 is 1.1977; a mechanism flagging everyone has FPR 1
+  gamma 2.0 bound with c=1.260 is 1.1413; a mechanism flagging everyone has FPR 1
+  gamma 3.0 bound with c=1.260 is 1.0900; a mechanism flagging everyone has FPR 1
+  gamma 4.0 bound with c=1.260 is 1.0430; a mechanism flagging everyone has FPR 1
+  gamma 5.0 bound with c=1.260 is 1.0000; a mechanism flagging everyone has FPR 1
+
+== P2 fixed c with unbounded gamma: two honest reports at +s and -s ==
+  s 1.0 alpha 0.400000 one-round weight 0.8000 flagged False
+  s 2.2 alpha 0.250000 one-round weight 1.1000 flagged True
+  s 10.0 alpha 0.072727 one-round weight 1.4545 flagged True
+  s 100.0 alpha 0.007921 one-round weight 1.5842 flagged True
+  s 10000.0 alpha 0.000080 one-round weight 1.5998 flagged True
+  limit of one-round weight 2*alpha_base/beta, above the threshold weight = 1.6
+
+== P3 Eq. 8: noise-free recovery holds; one later large honest deviation breaks a fixed R ==
+  noise-free constant-alpha recovery rounds = 4
+  one later honest report at distance 4: applied alpha = 0.2772369651644223
+  trust that round = 0.3766613647129805
+  distance from pre-event trust = 0.5636007109729626
+
+== T1 two-point counterexample, exact fractions, N=2, alpha_base=4/5, beta=1 ==
+  d takes 1 or 3 with probability 1/2; sigma = d/2; mean disagreement = 2
+  alpha when d=1 = 8/15
+  alpha when d=3 = 8/25
+  E[alpha*d] = 56/75
+  E[alpha] = 32/75
+  stationary E[w] = E[alpha*d]/E[alpha] = 7/4
+  exact recursion after 200 rounds = 1.75
+  direct enumeration of all 2^12 paths, E[w_12] = 1.747792379821955
+  recursion after 12 rounds = 1.747792379821955
+
+== T1 finite-horizon unrolling: weights sum to 1 minus the initial-state weight ==
+  sum of the data weights after 3 rounds = 47/50
+  initial-state weight omitted from Eq. 15 = 3/50
+
+== T1 no uniform alpha_min: third node at s*s, pair (0,1) constant disagreement 1 ==
+  round 1 alpha 5.437e-01 w 0.543698 product 0.456302
+  round 10 alpha 1.670e-02 w 0.802168 product 0.197832
+  round 1000 alpha 1.697e-06 w 0.831323 product 0.168677
+  round 200000 alpha 4.243e-11 w 0.831607 product 0.168393
+  tail of the summed alpha after round 200000 is at most = 8.510638297872341e-06
+
+== T1 valid case: constant alpha, E[w_t] - mu = (1-alpha)^t (w_0 - mu), exact ==
+  identity holds for t=1..20 = True
+
+== T1 'larger alpha, higher variance': stationary Var = alpha/(2-alpha) Var(d), constant alpha, independent d ==
+  alpha 1/4 factor 1/7
+  alpha 1/2 factor 1/3
+  alpha 3/4 factor 3/5
+  alpha 1 factor 1
+
+== R6b-2 identity by direct path enumeration: alpha independent of d, exact ==
+  E[w_t]-mu = (w0-mu) prod(1-E[alpha_s]) for t=1..6, three starts = True
+
+== R6b-2 degenerate start w0=mu: error is zero at every t, with a finite sum ==
+  sum of E[alpha_s], 200 rounds, below 1 = 0.6399712978775749
+  error is zero at every t = True
+
+== R6b-2 necessity: w0 != mu, all E[alpha_s] < 1, finite sum, no convergence ==
+  product equals (t+2)/(2(t+1)) for t=1..200 = True
+  error at t=200 with w0=5, mu=2 = 1.507462686567164
+  analytic limit of the error = 1.5
+
+== R6b-2 sufficiency: divergent sum ==
+  product at t=200 equals 1/201 = True
+  error at t=200 with w0=5, mu=2 = 0.014925373134328358
+
+== R6b-2 one round with E[alpha_s]=1: product zero with a finite sum ==
+  sum of E[alpha_s], 200 rounds, below 2 = 1.389971297877575
+  error after round 1 with w0=5, mu=2 = 0
+  error at t=200 = 0
+
+== T2(a) delta below the threshold weight is never detected; Eq. 16 is finite ==
+  threshold weight = 1.0903859709302444
+  alpha = 0.5714285714285715
+  Eq. 16 bound = 2
+  attacker flagged in 2000 rounds = None
+  attacker trust at round 2000 = 0.4315654350340654
+  trust floor exp(-delta/K) = 0.4315654350340654
+
+== T2(b) above the threshold: Eq. 16 understates TtD for constant alpha ==
+  delta, alpha = 1.1, 0.8
+  weights by round = [0.8800000000000001, 1.056, 1.0912000000000002, 1.09824]
+  threshold weight = 1.0903859709302444
+  Eq. 16 bound = 2
+  true TtD = 3
+  paper delta=3, N=20, |A|=3, sigma_t = 1.0712142642814273
+  normalized beta*=1 with sigma_normal=sigma_noise=0.052 (Table 3), alpha = 0.03703656668446378
+  Eq. 16 bound = 10
+  true TtD, noise-free = 12
+  raw beta=1, alpha = 0.3862468571196068
+  Eq. 16 bound = 1
+  true TtD, noise-free = 1
+
+== T2(c) proof step: increment is alpha*(delta - w), not at least alpha_min*delta ==
+  increments with alpha=0.5, delta=3 (proof claims each is at least 1.5) = [1.5, 0.75, 0.375, 0.1875, 0.09375]
+
+== T2(d) grid: constant alpha=alpha_min, w_pre=0: Eq. 16 is never above true TtD ==
+  cases = 39501
+  true TtD below Eq. 16 = 0
+  equal = 35759
+  true TtD above Eq. 16 (violations) = 3742
+
+== T2(e) volatility freeze: a second attacker inflates sigma_t ==
+  outlier 0.0 alpha 0.363636 attacker edge weight after 40 rounds 3.0000 attacker flagged at 1 outlier flagged at None consensus [0, 1, 2, 4]
+  outlier 10.0 alpha 0.163997 attacker edge weight after 40 rounds 2.9977 attacker flagged at 3 outlier flagged at 1 consensus [0, 1, 2]
+  outlier 100.0 alpha 0.019648 attacker edge weight after 40 rounds 1.6435 attacker flagged at 23 outlier flagged at 1 consensus [0, 1, 2]
+  outlier 10000.0 alpha 0.000200 attacker edge weight after 40 rounds 0.0239 attacker flagged at None outlier flagged at 1 consensus [0, 1, 2, 3]
+  static TtD of the same attacker, same reports = 10
+  attacker edge weight after 200000 rounds with the outlier growing as 10000*t*t = 0.000986746401619996
+  upper limit for every t: delta * sum alpha_t <= delta * alpha_base * pi^2 / (6 * beta * 4000) = 0.0009869604401089359
+  threshold weight = 1.0903859709302444
+
+== T2(f) attackers-only consensus set: honest majority, large delta, never flagged ==
+  reports before round 31 (3 honest, 2 attackers honest-like) = [-2.0, 0.0, 2.0, 0.0, 0.0]
+  reports from round 31 = [-2.0, 0.0, 2.0, 10.0, 10.0]
+  consensus set at round 30 = [1, 3, 4]
+  consensus set at round 31 = [3, 4]
+  largest attacker average weight, rounds 31-60 = 0.17660737604490115
+  degrees at round 60 = [4, 4, 4, 3, 3]
+  consensus set at round 60 = [3, 4]
+  attacker trust at round 60 = 1.0
+  attacker first flagged in any round = None
+  flagged at round 60 = [0, 1, 2]
+
+== T2(g) corrected conditional bound holds on a grid and on adversarial sequences ==
+  cases = 17936
+  violations = 0
+  cases where the bound is exact = 4484
+  cases where the withdrawn ceiling form differs from the strict bound = 0
+  violations of the withdrawn ceiling form under the strict predicate = 0
+
+== T2(h) denominator: delta <= epsilon_bar leaves the bound undefined or negative ==
+  Eq. 16 before ceil with delta 0.05, epsilon_bar 0.0587 = -156.66465099572477
+
+== T2(i) history length does not enter, when the pre-attack weight is stationary ==
+  TtD after 10, 100, 10000 honest rounds = [1, 1, 1]
+
+== R6b-1 exact arithmetic with w*=1: w0=0, alpha_min=1/2 ==
+  exact equality d'=2: withdrawn ceiling 1 corrected 2 actual strict flag 2
+  just above d'=2+1/1000: withdrawn ceiling 1 corrected 1 actual strict flag 1
+  just below d'=2-1/1000: withdrawn ceiling 2 corrected 2 actual strict flag 2
+  ordinary non-integer d'=3, alpha_min=1/10: withdrawn ceiling 5 corrected 5 actual strict flag 5
+
+== R6b-1 floats through the project model at Table 3 K and tau ==
+  w* = 1.0903859709302444
+  withdrawn ceiling bound = 1
+  corrected bound = 2
+  constant_alpha_ttd = 2
+  consensus after rounds 1 and 2 = [[0, 1, 2, 3], [0, 1, 2, 3]]
+  S after round 1 = 0.4
+  S after round 2 = 0.2529822128134704
+  S1 < tau = False
+  S2 < tau = True
+  first flag in the full model = 2
+  float just above: corrected, actual = [1, 1]
+  float ordinary d'=3, alpha_min=0.1: withdrawn, corrected, actual = [5, 5, 5]
+
+== R6b-1 exact-crossing family in rational arithmetic, strict predicate ==
+  cases = 1188
+  withdrawn ceiling is below the actual strict flag = 1188
+  corrected bound is below the actual strict flag = 0
+  corrected bound differs from the actual constant-alpha flag = 0
+  adversarial varying-alpha cases = 3564
+  adversarial violations of the corrected bound = 0
+  naive float floor(x)+1 differs from the exact corrected bound = 340
+
+== T3(a) zero comparator: N=3, no attacker, one honest report at distance 4, first round ==
+  sigma_t = 1.8856180831641267
+  alpha_t = 0.2772369651644223
+  AEWMA consensus = [0, 1]
+  AEWMA node 2 average weight = 1.1089478606576892
+  AEWMA node 2 trust, tau 0.4 = 0.39380911824576237
+  static node 2 average weight = 4.0
+  static node 2 trust = 0.8807476526076742
+  FPR AEWMA = 0.3333333333333333
+  FPR static = 0.0
+  Eq. 17 right side = 0.0
+
+== T3(b) positive comparator: same network, distance 40 ==
+  FPR AEWMA = 0.3333333333333333
+  FPR static = 0.3333333333333333
+  suppression factor = 0.05036215214189014
+  Eq. 17 right side = 0.01678738404729671
+
+== T3(c) Eq. 2 is not an EWMA with alpha=1 ==
+  EWMA with alpha=1 from w=5, d=2 = 2.0
+  Eq. 2 from w=5, d=2 = 7.0
+
+== T3(d) per-round effect on -ln S includes K, which the proof omits ==
+  gamma 1.0 alpha 0.7605 AEWMA effect / static effect per unit disagreement 20.130
+  gamma 5.0 alpha 0.6349 AEWMA effect / static effect per unit disagreement 16.807
+
+== T3(e) paper's own 5x numbers against the bound ==
+  Eq. 17 factor, raw beta=1, gamma=5 = 0.7936507936507936
+  observed ratio in Table 4, 0.06/6.9 = 0.008695652173913042
+  Eq. 17 right side in percent = 5.476190476190476
+  Eq. 5 reading: sqrt(gamma) factor at gamma=5 = 0.8958361701909932
+
+== T4(a) the paper's example ==
+  argument K*eps/(S*E0) = 0.004365370506236243
+  Eq. 18 before ceil = 3.3763664756228957
+  Eq. 18 = 4
+  exact first round within epsilon, alpha=alpha_base, no noise = 4
+
+== T4(b) conditional form: grid over E0, alpha, epsilon, K, S_pre ==
+  cases = 1728
+  violations of the conditional form = 0
+  cases where the exact round is earlier than the bound = 174
+
+== T4(c) alpha below alpha_base under Eq. 11: fixed consensus set, no noise, reports +-s ==
+  raw beta=1, sigma=0.052: alpha 0.7605 true rounds 4 Eq. 18 4
+  normalized beta*=1: alpha 0.4000 true rounds 11 Eq. 18 4
+  raw beta=1, sigma=0.5: alpha 0.5333 true rounds 8 Eq. 18 4
+  Eq. 18 with 4 rounds needs 1-alpha at most = 0.2570427017975699
+  that is beta*sigma at most = 0.07677790087745762
+
+== T4(d) consensus-set change: weights unchanged, set changes, trust jumps ==
+  trust of node 0 with C={0,1} = 0.9588536652494108
+  trust of node 0 with C={2} = 0.08037851190666177
+
+== T4(e) domain and boundary cases ==
+  E0 < 0 = math domain error
+  E0 = 0 = float division by zero
+  E0 = 0.001 gives a bound of = -1
+  alpha_base = 1 = math domain error
+  alpha_base = 0 = float division by zero
+  E0 = -0.5 in the model recovers in rounds, with Eq. 18 undefined = 3
+
+== T4(f) noise: an honest round after recovery leaves epsilon; see P3 and the Monte Carlo log ==
+  observed mean in the paper 4.7 is above the stated bound = True
+
+== Prop 1: every labelling with |H| > |A|, N <= 8, every attacker-attacker edge pattern ==
+  cases = 917
+  failures = 0
+  cases where H is not of maximum size = 0
+
+== Prop 1 boundary |H| = |A| = 2, attackers hold the lowest indices ==
+  greedy returns = [0, 1]
+
+== Prop 1 outside (i): honest disagree, see T2(f) ==
+  consensus with alpha=1 in one round = [3, 4]
+
+== Sec. 4.3 guarantees, every labelled graph up to N=7 with lowest-index ties ==
+  N=1 graphs 1 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 0
+  N=2 graphs 2 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 0
+  N=3 graphs 8 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 0
+  N=4 graphs 64 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 0
+  N=5 graphs 1024 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 0
+  N=6 graphs 32768 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 471
+  N=7 graphs 2097152 Caro-Wei failures 0 (D+2)/3 failures with edges 0, edgeless graph 1 not maximal 0 greedy below maximum 37825
+  first labelled graph where greedy is below maximum = {'n': 6, 'mask': 926, 'greedy': [0, 1], 'exact': 3}
+
+== Complexity: operation counts, exact ==
+  N=10 pairs 45 greedy ops, empty graph 300 complete graph 210 ops/N^2 3.000 2.100
+  N=20 pairs 190 greedy ops, empty graph 1200 complete graph 820 ops/N^2 3.000 2.050
+  N=50 pairs 1225 greedy ops, empty graph 7500 complete graph 5050 ops/N^2 3.000 2.020
+  N=100 pairs 4950 greedy ops, empty graph 30000 complete graph 20100 ops/N^2 3.000 2.010
+  N=200 pairs 19900 greedy ops, empty graph 120000 complete graph 80200 ops/N^2 3.000 2.005
+
+== Complexity: storage, Eq. 2 and Eq. 9 keep one number per edge ==
+  running sum, one stored number = 13.5
+  sum over a stored history of t numbers = 13.5
+  edges in the network at N=100, for either method = 4950
+  log10 of rounds for a uint256 18-decimal sum to overflow at disagreement 1e6 per round = 53.06367888997919
+
+== Stated arithmetic ==
+  half-life at alpha=0.8 = 0.430676558073393
+  alpha at gamma=1, beta*=1 = 0.4
+  alpha at gamma=7, beta*=1 = 0.1
+  multiple of sigma_noise for alpha<0.1 under raw beta=1, sigma_normal=0.052 = 134.6153846153846
+  30 runs x 140 rounds = 4200
+  190 x 12,350 gas = 2346500
+  one flag across 17 x 100 node-runs, percent = 0.058823529411764705
+  1/17, percent = 5.882352941176471
+  (8.5-1.7)/8.5 = 0.7999999999999999
+  (10.7-2.0)/10.7 = 0.8130841121495327
+  (6.9-0.06)/6.9 = 0.991304347826087
+  alpha as sigma -> 0 = 0.8
+  alpha at sigma=1e12 = 7.999999999992e-13
+  Eq. 13 penalty range at weight 0 and 700 = 0.0, 1.0
+
+== Noise-free exact TtD against official reproduction means (no fitting) ==
+  |A|=3 sigma 1.0712 alpha raw 0.3862 normalized 0.0370 | formula raw 1 normalized 12 static 8 | E6 official [1.0, 12.03, 8.04]
+  |A|=5 sigma 1.2990 alpha raw 0.3480 normalized 0.0308 | formula raw 2 normalized 14 static 8 | E6 official [1.78, 14.96, 8.04]
+  |A|=7 sigma 1.4309 alpha raw 0.3291 normalized 0.0281 | formula raw 2 normalized 16 static 8 | E6 official [2.0, 16.0, 8.03]
+  alpha at or above which one attack round is enough, from w=mu_d = 0.35076385833930795

@@ -1,0 +1,371 @@
+# Machine-readable twin of ASSUMPTION_REGISTER.md, frozen v1 (2026-11-05), after independent review R0.
+# Reference: Cluster Computing (2026) 29:725, DOI 10.1007/s10586-026-06529-4
+register_version: 1
+frozen: true
+frozen_on: "2026-11-05"
+base_commit: "080b5c68d643cd7b7a02bd542fff91b628c05bc5"
+reference_pdf_sha256: "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de"
+review: "R0 (PHASE0_INDEPENDENT_REVIEW.md): conditional approval to start Phase 1; no approval to run or interpret E1-E6 headline results before the Phase 2 review"
+no_outcome_statement: "No journal-setting E1-E6 simulation had been run, inspected or consulted when any choice was made or frozen."
+evidence_labels:
+  legacy: "from legacy runs under legacy settings; never journal evidence"
+  derived: "rough pre-run hand calculation"
+  journal: "from journal-setting runs (none yet)"
+status_values: ["APPROVED (PUBLISHED)", "APPROVED (ASSUMPTION)", "PROVISIONALLY APPROVED (ASSUMPTION)", "APPROVED (REPORTING RULE)", "RECORDED (NOT IDENTIFIABLE)"]
+run_labels: ["PRIMARY-BY-PROVENANCE", "TEXTUAL-ANCHOR", "CROSS-READING", "SENSITIVITY", "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION"]
+journal_profiles:
+  - {name: journal_raw_beta__variance_gamma, beta_mode: raw, gamma_mode: variance}
+  - {name: journal_raw_beta__std_gamma, beta_mode: raw, gamma_mode: std}
+  - {name: journal_normalized_beta__variance_gamma, beta_mode: normalized, gamma_mode: variance}
+  - {name: journal_normalized_beta__std_gamma, beta_mode: normalized, gamma_mode: std}
+textual_anchors:
+  E2: std
+  E4: std
+  E5: std
+  E3: variance
+non_paper_comparators:
+  - {method: static_time_averaged, K: 1.19, label: "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION"}
+published_constants:
+  N: 20
+  n_attackers: 3
+  alpha_base: 0.8
+  beta_value: 1.0
+  tau: 0.4
+  sigma_noise: 0.052
+  delta: 3.0
+  K_aewma: 1.19
+  K_static: 31.5
+  attack_start_round: 100
+  T: 140
+  runs_main: 100
+  runs_e3: 100
+  runs_e4_per_cell: 50
+  e4_cells: 100
+  runs_e5_per_size: 50
+  e5_sizes: [10, 20, 50, 100]
+  e6_attackers: [3, 5, 7]
+  e3_crash_rounds: [75, 85]
+  e3_gamma: 50
+  epsilon_recovery: 0.01
+assumption_defaults:
+  beta_mode: [raw, normalized]
+  gamma_mode: [variance, std]
+  calibration_source: independent
+  sigma_normal_rounds: 30
+  sigma_normal_statistic: median
+  calibration_seed: 900000
+  theta_policy: shared
+  theta_multiplier: 3.0
+  mis_solver: greedy
+  trust_average: literal
+  first_malicious_round: 100
+  attack_noise: none
+  truth_mean: 2000.0
+  truth_sd: 5.0
+  attacker_state: active
+  identity_policy: highest
+  initial_stake: 1.0
+  lambda_rule: inverse_k
+  slash_policy: repeat
+assumptions:
+  - id: A-01
+    topic: "beta raw (Eq. 11) vs beta* normalized (Eq. 12)"
+    frozen_choice: "two co-equal readings, both always run"
+    mandatory_alternatives: []
+    optional_alternatives: ["E4 sweep of beta or beta*"]
+    config_keys: [beta_mode, beta_value]
+    evidence: {legacy: "normalized sigma changed the legacy recovery verdict", derived: "E1 switch round: raw alpha ~0.39 (TtD ~1), normalized ~0.036 (~12 rounds); calm alpha raw ~0.76, normalized 0.40", journal: "none"}
+    review_r0: "APPROVE; log effective beta, sigma_normal and alpha per round"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-02
+    topic: "sigma_normal calibration"
+    frozen_choice: "median of per-round population SD over 30 rounds of an independent calm calibration run (seed 900000), once per N"
+    mandatory_alternatives: ["trial_prefix: causal trailing median over rounds 0..min(t, 29)"]
+    optional_alternatives: ["windows 10, 100, 1000", "mean instead of median"]
+    config_keys: [calibration_source, sigma_normal_rounds, sigma_normal_statistic, calibration_seed]
+    evidence: {legacy: "legacy used a mean over rounds 70-139", derived: "", journal: "none"}
+    review_r0: "APPROVE AS ASSUMPTION; predeclare both sources; validate no leakage"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-03
+    topic: "gamma on variance (Eq. 5) or SD (Sec. 7.1)"
+    frozen_choice: "two readings crossed with A-01; textual anchors E2/E4/E5 = std, E3 = variance"
+    mandatory_alternatives: ["cross-readings reported equally visibly"]
+    optional_alternatives: []
+    config_keys: [gamma_mode]
+    evidence: {legacy: "SD reading changed the legacy E2 verdict", derived: "Theorem 4 example E0 ~2.9 near SD x 50 with raw beta (~2.7); recorded, not used", journal: "none"}
+    review_r0: "APPROVE both; add section-specific textual anchors"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-04
+    topic: "conflict threshold theta (not published)"
+    frozen_choice: "theta = 3 x mu_d from the calibration run, shared by both methods, fixed"
+    mandatory_alternatives: ["multipliers 2, 5, 10", "k_scaled", "horizon_scaled"]
+    optional_alternatives: []
+    alternative_label: "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION"
+    config_keys: [theta_policy, theta_multiplier]
+    evidence: {legacy: "2/5/10 mu changed no legacy verdict", derived: "static graph nearly complete within a few rounds under shared theta", journal: "none"}
+    review_r0: "PROVISIONALLY APPROVE as assumption only; diagnostics mandatory; log density, MIS size and members, pre-event flags, honest trust"
+    status: "PROVISIONALLY APPROVED (ASSUMPTION)"
+  - id: A-05
+    topic: "greedy vs exact MIS"
+    frozen_choice: "greedy minimum degree, lowest index wins ties, order logged; exact = audit"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: [mis_solver]
+    evidence: {legacy: "greedy vs exact changed no legacy verdict", derived: "", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (PUBLISHED)"
+  - id: A-06
+    topic: "Eq. 1 self-term and empty consensus set"
+    frozen_choice: "literal |C_t|, w_ii = 0; empty C_t or no eligible input raises an error"
+    mandatory_alternatives: []
+    optional_alternatives: ["self-excluded denominator"]
+    config_keys: [trust_average]
+    evidence: {legacy: "no legacy verdict changed", derived: "", journal: "none"}
+    review_r0: "APPROVE; missing-report extension documented separately"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-07
+    topic: "Fig. 2 vs Algorithm 1 order"
+    frozen_choice: "Algorithm 1 order"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-08
+    topic: "mean vs median in sigma_t"
+    frozen_choice: "population SD about the mean; consensus = median of C_t"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (PUBLISHED)"
+  - id: A-09
+    topic: "round indexing and first malicious round"
+    frozen_choice: "rounds 0..139, first malicious round 100; report absolute index and inclusive TtD"
+    mandatory_alternatives: ["first_malicious_round = 101"]
+    optional_alternatives: ["rounds 1..140 with first malicious round 100"]
+    config_keys: [first_malicious_round]
+    evidence: {legacy: "", derived: "one honest round changes the static pre-switch weight by ~1%", journal: "none"}
+    review_r0: "APPROVE; include the 101 sensitivity"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-10
+    topic: "attack report"
+    frozen_choice: "exactly y_t + delta, all attackers +delta"
+    mandatory_alternatives: ["attack_noise = honest_noise"]
+    optional_alternatives: []
+    config_keys: [attack_noise]
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH SCOPE LABEL"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-11
+    topic: "ground truth"
+    frozen_choice: "synthetic surrogate y_t iid N(2000, 5); authentic-data gap stays open"
+    mandatory_alternatives: []
+    optional_alternatives: ["Gaussian random walk"]
+    config_keys: [truth_mean, truth_sd]
+    evidence: {legacy: "legacy D13 same argument", derived: "trust-based metrics invariant to y_t under additive noise", journal: "none"}
+    review_r0: "APPROVE WITH SCOPE LABEL; record a test; retain the data gap"
+    user_decisions: [J0-4, J1-5]
+    open_item: "no historical ETH/USD replication can be claimed"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-12
+    topic: "E2 volatility episode and FPR window"
+    frozen_choice: "rounds 100-139 as preregistered main assumption (PRIMARY-BY-PROVENANCE), not the paper's confirmed design"
+    mandatory_alternatives: ["window 75-85", "window 0-139"]
+    optional_alternatives: []
+    config_keys: [event_start, event_end, fpr_window_start, fpr_window_end]
+    evidence: {legacy: "", derived: "static honest w-bar ~17.6 at round 139 (SD x 5) vs slashing level 28.9; ~41 if the whole run is volatile", journal: "none"}
+    review_r0: "PROVISIONAL; mandatory factorial alternatives with exact denominators"
+    status: "PROVISIONALLY APPROVED (ASSUMPTION)"
+  - id: A-13
+    topic: "E2 attacker state"
+    frozen_choice: "active: 3 attack from round 100, 17 honest (PRIMARY-BY-PROVENANCE); the 17 denominator is inferred, not reported"
+    mandatory_alternatives: ["dormant: 3 designated never attack, 17 counted honest", "none: 20 honest"]
+    optional_alternatives: []
+    config_keys: [attacker_state]
+    evidence: {legacy: "legacy E2 used A = 0", derived: "", journal: "none"}
+    review_r0: "PROVISIONAL; not a resolved published detail (C3)"
+    status: "PROVISIONALLY APPROVED (ASSUMPTION)"
+  - id: A-14
+    topic: "FPR statistic"
+    frozen_choice: "distinct honest ever flagged per trial; numerators, denominators, end-of-window, node-round, pre-event flags, honest stake lost always shown"
+    mandatory_alternatives: ["end-of-window", "node-round", "pre-event false flags", "honest stake lost"]
+    optional_alternatives: ["conditional FPR", "pooled counts"]
+    config_keys: []
+    evidence: {legacy: "", derived: "0.06 +/- 0.59 equals one trial at 1/17; does not identify window or persistence", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-15
+    topic: "lambda, stake, repeated slashing, removal"
+    frozen_choice: "stake 1.0; lambda = 1/K_method; repeated on current stake; no removal"
+    mandatory_alternatives: []
+    optional_alternatives: ["lambda = 1", "lambda x0.5 / x2", "slash once", "removal (extension, not implemented)"]
+    config_keys: [initial_stake, lambda_rule, slash_policy]
+    evidence: {legacy: "lambda x0.5/x2 left legacy trust and flags unchanged", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH ASSUMPTION LABEL"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-16
+    topic: "initial state, seeds, RNG streams"
+    frozen_choice: "w = 0 before round 0; seeds 0..R-1; streams truth, honest_noise, attack_noise, identity from SeedSequence(seed); calibration seed 900000"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: [calibration_seed]
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH ASSUMPTION LABEL"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-17
+    topic: "static comparator"
+    frozen_choice: "cumulative Eq. 2, K = 31.5"
+    mandatory_alternatives: []
+    optional_alternatives: ["static_time_averaged with K = 1.19 (DIAGNOSTIC)"]
+    config_keys: [method]
+    evidence: {legacy: "shared K ~0.21 made literal static flag 95% of honest nodes (not applicable now)", derived: "calm static trust ~0.876 at round 75, ~0.838 at round 100", journal: "none"}
+    review_r0: "APPROVE WITH ASSUMPTION LABEL"
+    status: "APPROVED (PUBLISHED)"
+  - id: A-18
+    topic: "benign pre-event flags (reporting rule)"
+    frozen_choice: "always report pre-event honest flags, trust distribution, attacker pre-switch status, conditional FPR; flag degenerate methods"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (REPORTING RULE)"
+  - id: A-19
+    topic: "integer attackers in E5"
+    frozen_choice: "floor(0.15 N + 0.5): 2, 3, 8, 15"
+    mandatory_alternatives: []
+    optional_alternatives: ["floor: 1, 3, 7, 15", "N = 40, 60 (extension)"]
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH ASSUMPTION LABEL"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-20
+    topic: "environment and authors' artifact"
+    frozen_choice: "independent NumPy implementation; authors' code not consulted without approval"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH ASSUMPTION LABEL"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-21
+    topic: "edge cases"
+    frozen_choice: "numpy median; S = tau not slashed; underflow allowed; invalid configurations rejected"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH ASSUMPTION LABEL"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-22
+    topic: "statistics and aggregation unit"
+    frozen_choice: "unit = run; mean, sample SD, Student-t 95% CI; numerators and denominators shown"
+    mandatory_alternatives: ["per-attacker summaries"]
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "Table 4 CIs reproduce with t(99); n = 300 rounds to the same TtD intervals", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-23
+    topic: "attackers flagged before the switch"
+    frozen_choice: "five-way accounting (pre-attack flagged, flagged in last honest round, eligible, newly detected, censored) on the full attacker set; undefined fresh TtD never dropped or set to 1"
+    mandatory_alternatives: ["eligibility = not flagged in any pre-switch round"]
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE, STRENGTHEN DENOMINATORS"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-24
+    topic: "E3 horizon"
+    frozen_choice: "T = 140, plots over 0-119, static post-crash trust at 119 and 139"
+    mandatory_alternatives: []
+    optional_alternatives: ["T = 120"]
+    config_keys: []
+    evidence: {legacy: "", derived: "rounds 0-119 identical under T = 120", journal: "none"}
+    review_r0: "APPROVE WITH HARM METRICS"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-25
+    topic: "E3 crash window and gamma semantics"
+    frozen_choice: "rounds 75-85 inclusive, A = 0, 100 trials, anchor variance x 50, SD x 50 as cross-reading"
+    mandatory_alternatives: ["SD x 50 cross-reading"]
+    optional_alternatives: ["rounds 75-84", "attackers-present stress test (extension)"]
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH HARM METRICS; do not change the variance multiplier to match the figure"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-26
+    topic: "recovery definition and harm metrics"
+    frozen_choice: "per-run, mean-trajectory, per-node and sustained recovery; mandatory harm metrics (min trust and crossings during crash, honest nodes slashed, repeated penalties, total honest stake lost, persistence after recovery)"
+    mandatory_alternatives: []
+    optional_alternatives: ["reference = mean of rounds 65-74", "<= epsilon"]
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE WITH EXPLICIT HARM METRICS"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-27
+    topic: "static 'volatility normalization' (Sec. 7.4)"
+    frozen_choice: "Eq. 2 literal; nothing invented"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE as unexplained published statement"
+    status: "RECORDED (NOT IDENTIFIABLE)"
+  - id: A-28
+    topic: "attacker identities"
+    frozen_choice: "highest indices; MIS membership logged by ID"
+    mandatory_alternatives: ["random (seed-controlled)", "lowest (tie-break stress)"]
+    optional_alternatives: []
+    config_keys: [identity_policy]
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "PROVISIONALLY APPROVE; random and low-ID cases predeclared"
+    status: "PROVISIONALLY APPROVED (ASSUMPTION)"
+  - id: A-29
+    topic: "Proposition 1 verification (4,200-round claim)"
+    frozen_choice: "E1 primary design, seeds 0-29, 140 rounds, AEWMA, beta_mode raw (Sec. 7.2 alpha description); greedy vs exact size and membership per round"
+    mandatory_alternatives: []
+    optional_alternatives: ["normalized beta, static, other profiles as extra audits"]
+    config_keys: [mis_solver]
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "one clearly specified 30 x 140 scenario; others are extra audits"
+    flagged_for_review: "scenario specification (raw beta chosen by Sec. 7.2 wording)"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-30
+    topic: "E4 grid semantics"
+    frozen_choice: "each beta reading sweeps its own quantity 0.1..2.0 step 0.1 x gamma 1..5 (anchor std), 50 trials, E2 primary cell; detection latency per beta at gamma 1"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE; label beta vs beta* axes"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-31
+    topic: "E5 FPR protocol"
+    frozen_choice: "labelled E2 design at gamma 5 per N; denominators N - |A| or N; 50 trials; TtD from the E1 design"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-32
+    topic: "volatility applies to honest reports only"
+    frozen_choice: "gamma scales honest noise only"
+    mandatory_alternatives: []
+    optional_alternatives: []
+    config_keys: []
+    evidence: {legacy: "", derived: "", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (ASSUMPTION)"
+  - id: A-33
+    topic: "per-method K constants"
+    frozen_choice: "1.19 / 31.5 used directly, never recalibrated for primary results"
+    mandatory_alternatives: []
+    optional_alternatives: ["derived calibration of K (sensitivity)"]
+    config_keys: [K_aewma, K_static]
+    evidence: {legacy: "", derived: "calm AEWMA trust ~0.954 vs ~0.94; static ~0.876 at round 75 vs ~0.84", journal: "none"}
+    review_r0: "APPROVE"
+    status: "APPROVED (PUBLISHED)"

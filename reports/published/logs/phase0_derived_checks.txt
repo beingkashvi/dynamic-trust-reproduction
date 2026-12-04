@@ -1,0 +1,36 @@
+== paper arithmetic ==
+half-life at alpha 0.8: 0.430676558073393
+Theorem 4 example: ln ratio / ln(0.2) = 3.3763664756228957 ceil 4
+1 flag of 17 in 1 of 100 runs: mean 0.05882352941176471 sample sd 0.588235294117647
+same flag as node-round FPR over 40 rounds: mean 0.0014705882352941176 sd 0.014705882352941171
+CI n=100 for [8.5, 0.6] : 8.381 8.619
+CI n=100 for [1.7, 0.5] : 1.601 1.799
+CI n=100 for [6.9, 8.5] : 5.213 8.587
+CI n=100 for [0.06, 0.59] : -0.057 0.177
+CI n=300 for 1.7 +/- 0.5: 1.6431887335117408 1.7568112664882591
+1/85 per run, 50 runs, flags needed for 0.12%: 5.1
+normalized alpha below 0.1 when ratio > 7.0
+alpha at 5x per Sec 7.3 text, raw beta=1, sigma_base=0.052: 0.634920634920635
+improvements: 1 - 1.7/8.5 = 0.8 ; 1 - 0.06/6.9 = 0.991304347826087 ; 1 - 2.0/10.7 = 0.8130841121495327
+edges N=20, N=100: 190 4950 ; 190 x 12350 = 2346500
+== analytic expectations (approximate, before any run) ==
+E|x_i - x_j| honest, calm: 0.05867571668896666
+calm AEWMA trust, literal Eq.1, |C|=20 incl self: 0.9542381947175557 ; self-excluded: 0.951888545643149
+calm static trust after 75 rounds (|C|=20 incl self): 0.875711234836329
+calm static trust after 100 rounds (|C|=20 incl self): 0.837814544183386
+calm static trust after 140 rounds (|C|=20 incl self): 0.7805613685363412
+trust levels in the paper's figures imply mean per-round w-bar of:
+  AEWMA 0.94 -> 0.07363173042452416 ; static 0.84 at round 75 -> 0.07322842260080667
+detection when w-bar/K >= 0.916290731874155 ; static needs w-bar >= 28.863158054035882 ; AEWMA needs 1.0903859709302444
+sigma_t at first attack round (17 honest at 0, 3 at +3, noise ignored): 1.0712142642814273
+raw beta: alpha 0.3862468571196068 attacker w after 1 round 1.1947529768874334 w/K 1.003994098224734 -> trust 0.36641302500310635
+normalized beta (sigma_normal ~ 0.0504 ): alpha 0.03597543493123612 rounds until AEWMA attacker trust < tau: 12
+static attacker: pre-switch w 5.867571668896666 rounds of +3 until trust < tau: 8
+E2 std x5 : per-round |d| 0.2934 static honest w-bar at 139 (window 100-139) 17.6 trust 0.572 ; whole run volatile: 41.07 trust 0.271
+E2 var x5 : per-round |d| 0.1312 static honest w-bar at 139 (window 100-139) 11.12 trust 0.703 ; whole run volatile: 18.37 trust 0.558
+E3 std x50 raw beta: alpha in crash 0.2264 E0 after 11 rounds 2.704 AEWMA trust at crash end 0.11
+E3 std x50 normalized beta: alpha in crash 0.0156 E0 after 11 rounds 0.457 AEWMA trust at crash end 0.663
+E3 std x50 static w-bar at round 85 37.32 trust 0.325
+E3 var x50 raw beta: alpha in crash 0.5889 E0 after 11 rounds 0.356 AEWMA trust at crash end 0.718
+E3 var x50 normalized beta: alpha in crash 0.0987 E0 after 11 rounds 0.243 AEWMA trust at crash end 0.786
+E3 var x50 static w-bar at round 85 9.61 trust 0.748

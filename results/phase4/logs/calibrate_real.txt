@@ -1,0 +1,26 @@
+
+== temperature ==
+K 16.6842 theta 5.2736 sigma_calm 0.8961 s 1.7579 C
+trust threshold K ln(1/tau) 15.2876 = 8.7 s
+alpha in training: raw sigma median 0.422 normalized sigma at the median 0.4
+pair mean |x_i - x_j|: min 0.177 median 1.292 p95 2.542 max 4.516 correlation with distance 0.515
+5 most-disagreeing pairs:
+  sensors 21 50 mean |diff| 4.516 C = 2.57 s, distance 38.0 m
+  sensors 25 50 mean |diff| 3.998 C = 2.27 s, distance 44.7 m
+  sensors 23 50 mean |diff| 3.973 C = 2.26 s, distance 39.8 m
+  sensors 21 49 mean |diff| 3.952 C = 2.25 s, distance 37.0 m
+  sensors 22 50 mean |diff| 3.905 C = 2.22 s, distance 43.0 m
+
+== humidity ==
+K 36.7315 theta 11.6102 sigma_calm 2.1619 s 3.8701 %
+trust threshold K ln(1/tau) 33.6568 = 8.7 s
+alpha in training: raw sigma median 0.253 normalized sigma at the median 0.4
+pair mean |x_i - x_j|: min 0.386 median 2.958 p95 6.072 max 10.184 correlation with distance 0.461
+5 most-disagreeing pairs:
+  sensors 21 50 mean |diff| 10.184 % = 2.63 s, distance 38.0 m
+  sensors 23 50 mean |diff| 9.317 % = 2.41 s, distance 39.8 m
+  sensors 25 50 mean |diff| 9.31 % = 2.41 s, distance 44.7 m
+  sensors 22 50 mean |diff| 9.214 % = 2.38 s, distance 43.0 m
+  sensors 24 50 mean |diff| 9.025 % = 2.33 s, distance 47.0 m
+
+wrote calibration.csv, honest_pair_offsets.csv and honest_sensor_offsets.csv in /Users/kashvi/Desktop/dtd/results/phase4/summary

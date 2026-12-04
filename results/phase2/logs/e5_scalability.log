@@ -1,0 +1,13 @@
+E5 scalability K: 0.2089 theta: 0.066
+e5_scalability : 400 runs, 0 already in the raw CSV
+  progress 10 %  ( 40 of 400 , skipped 0 , elapsed s 1.7 )
+  progress 20 %  ( 80 of 400 , skipped 0 , elapsed s 3.3 )
+  progress 30 %  ( 120 of 400 , skipped 0 , elapsed s 7.2 )
+  progress 40 %  ( 160 of 400 , skipped 0 , elapsed s 13.3 )
+  progress 50 %  ( 200 of 400 , skipped 0 , elapsed s 19.8 )
+  progress 60 %  ( 240 of 400 , skipped 0 , elapsed s 77.7 )
+  progress 70 %  ( 280 of 400 , skipped 0 , elapsed s 138.9 )
+  progress 80 %  ( 320 of 400 , skipped 0 , elapsed s 357.1 )
+  progress 90 %  ( 360 of 400 , skipped 0 , elapsed s 734.8 )
+  progress 100 %  ( 400 of 400 , skipped 0 , elapsed s 1148.5 )
+e5_scalability finished in 1148.5 s

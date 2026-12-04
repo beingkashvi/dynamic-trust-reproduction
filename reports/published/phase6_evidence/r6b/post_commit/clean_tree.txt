@@ -1,0 +1,4 @@
+commit ad82a16669a0c23ff85631ae3324c9262a2ef8e8
+git status --short (empty means clean):
+end
+pytest after second check, still at ad82a16669a0c23ff85631ae3324c9262a2ef8e8

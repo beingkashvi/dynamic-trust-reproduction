@@ -1,0 +1,16 @@
+dtd_v2_static_mean window B target 0.9 : 812 runs, 0 already in /Users/kashvi/Desktop/dtd/results/benchmark/raw/dtd_v2_static_mean__B__t0.9.csv
+  progress 60 of 812 skipped 0 elapsed s 109.3
+  progress 120 of 812 skipped 0 elapsed s 234.5
+  progress 180 of 812 skipped 0 elapsed s 361.6
+  progress 240 of 812 skipped 0 elapsed s 501.5
+  progress 300 of 812 skipped 0 elapsed s 639.5
+  progress 360 of 812 skipped 0 elapsed s 783.3
+  progress 420 of 812 skipped 0 elapsed s 922.3
+  progress 480 of 812 skipped 0 elapsed s 1056.6
+  progress 540 of 812 skipped 0 elapsed s 1177.6
+  progress 600 of 812 skipped 0 elapsed s 1307.2
+  progress 660 of 812 skipped 0 elapsed s 1444.4
+  progress 720 of 812 skipped 0 elapsed s 1580.7
+  progress 780 of 812 skipped 0 elapsed s 1694.9
+dtd_v2_static_mean B 0.9 finished in 1749.1 s
+run_benchmark total time (s): 1749.4

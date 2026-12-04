@@ -1,0 +1,8 @@
+{
+ "cpu": "Apple M2",
+ "memory_bytes": "8589934592",
+ "method": "Post-hoc profile, not an official table. 5 registered seeds, E5 TtD design, 3 timed passes after one warm-up pass, single process. Timing wrappers add small overhead. Results are not stored or compared.",
+ "numpy": "2.5.4",
+ "platform": "macOS-26.5.2-x86_64-i386-64bit-Mach-O",
+ "python": "3.13.5"
+}

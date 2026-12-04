@@ -1,0 +1,47 @@
+{
+ "purpose": "Provenance of every input used by the journal reproduction (Phase 2). No external dataset is used.",
+ "external_data": {
+  "historical_eth_usd": "NOT USED. Sec. 7.1 names Chainlink and CoinGecko but gives no dates, cadence, feed construction or preprocessing. User decisions J0-4 and J1-5: synthetic surrogate; the authentic-data gap stays an open item; no historical-data replication can be claimed (A-11)."
+ },
+ "generator": {
+  "module": "dtd/journal_reports.py",
+  "module_sha256": "0225a29493b03250a33c42e2e9c690c4ede298592a465a5b9bf1b68195e4227b",
+  "numpy_version": "2.5.4",
+  "streams": "numpy.random.SeedSequence(trial_seed).spawn(4) -> truth, honest_noise, attack_noise, identity; each a numpy.random.default_rng",
+  "truth": "y_t ~ i.i.d. N(2000, 5) from the truth stream (surrogate; provenance: legacy D8, originally from the authors' code; disclosed in A-11)",
+  "honest_reports": "x_i,t = y_t + sigma_noise x factor_t x z_i,t, z ~ N(0, 1) from honest_noise, sigma_noise = 0.052 (Table 3); factor_t = gamma (std reading) or sqrt(gamma) (variance reading) inside the volatility schedule, 1 elsewhere",
+  "malicious_reports": "x_a,t = y_t + delta exactly (delta = 3.0, Table 3) from first_malicious_round; with attack_noise = honest_noise, plus sigma_noise x z from the attack_noise stream (sensitivity only); never scaled by gamma",
+  "identities": "highest (N-|A| .. N-1), lowest (0 .. |A|-1) or random (identity stream, sorted)",
+  "matched_inputs": "for a given seed and report-generating factors the report matrix is identical for every method, beta reading and theta policy; its SHA-256 (float64, C order) is stored in every run record as report_hash"
+ },
+ "calibration": {
+  "module": "dtd/journal_calibration.py",
+  "module_sha256": "74572aa2d8174c2246baa931e495b02ae5a4bb8237145654163b28122b653e8b",
+  "seed": 900000,
+  "design": "N honest nodes, 30 calm rounds, no attackers, no schedule; sigma_normal = median of per-round population SD; mu_d = mean |x_i - x_j| over all pairs and rounds; theta = theta_multiplier x mu_d",
+  "pinned_N20": {"sigma_normal": 0.05027744969074446, "mu_d": 0.05808581680810787, "theta": 0.1742574504243236}
+ },
+ "frozen_report_streams_seed0": {
+  "e1_design": "b1539e094b38662432918589214474c118f518de0da8132181bb0f35f0ef1363",
+  "e2_primary_std_gamma5": "ab594c1525f425539509018155f02348538f6206fef65ab6d89d64ede6d9deb1",
+  "e2_primary_variance_gamma5": "4478f69af75769d0be00a802869c3dc14c0eed109fb777e2bdd47dcaccd6f628",
+  "e2_none_0_139_std_gamma3": "01533174705c173a693047125813a8f3bf7134d684389c84db8502021f096866",
+  "e3_crash_variance_gamma50": "5e2c3102d13fc00c664cae588c51a69c8d6a801e7e6e54a4538b1675c59a066d",
+  "e3_crash_std_gamma50": "b1dcede689c859aeddbd89b0a83ad14ae689da6ff03ae99e903e48e3c94c3616",
+  "e5_N100": "5891df1715475a349f98acc3c1e3001870ba4de4783ad36acf9030c5a0c5f1f4",
+  "e6_A7_lowest_ids": "9a7aa714142df91abb353dd188d9fa6afdeb2b802bcbea89c45b17fe7ffc0696",
+  "enforced_by": "tests/published/test_journal_integration.py::test_frozen_report_streams"
+ },
+ "sample_report_files": {
+  "folder": "results/published/phase2_samples/",
+  "manifest": "results/published/phase2_samples/SAMPLES_MANIFEST.csv",
+  "csv_sha256": {
+   "e1_design_seed0_reports.csv": "2c43d8b2a0f11028fe9bcc30f356a0dee030139c033e3154dbba3b135ed85ddb",
+   "e2_primary_std_gamma5_seed0_reports.csv": "fe9d76ba03c67d9369da57fd80daae2e6851c0ccf3115e9ab0258b06a015f3bf",
+   "e2_primary_variance_gamma5_seed0_reports.csv": "07120cc223babe376a4bdf1f11d838ea3c7a73aee7f77ee180956cea5cbc1f46",
+   "e3_crash_variance_gamma50_seed0_reports.csv": "60c9606c6381e8be07f572815afd848cf27ef4eccbe14663b24c11f1ca18ff5d",
+   "e3_crash_std_gamma50_seed0_reports.csv": "57f8474ceb6d1ddd7510f350957d7fa37c1410831c5371bfe50708a3ed34127e"
+  },
+  "note": "inputs only (report matrices and truth); no engine output"
+ }
+}

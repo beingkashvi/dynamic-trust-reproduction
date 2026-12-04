@@ -1,0 +1,8 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:07:29Z
+command row counts and theorem carry-forward
+----
+comparison rows 110 expected 110 True
+claim matrix rows 65 math rows 34 phase6 rows 34
+phase6 theorem rows carried unchanged 34 of 34 True

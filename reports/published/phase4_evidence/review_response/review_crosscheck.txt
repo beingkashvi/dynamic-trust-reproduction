@@ -1,0 +1,20 @@
+Project cross-check of independent review R4. Uses the project's copies of the official tables and raw records.
+OK   R4 2: E3 manifest status and clean tree | review: ['A1', False, '1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450'] | project data: ['A1', False, '1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450']
+OK   R4 2: E4 manifest status and clean tree | review: ['A1', False, '1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450'] | project data: ['A1', False, '1d91c8f8dc8991e6a83b67ea5a3cbeeffdc94450']
+OK   R4 2: official CSVs matching manifests | review: 9 | project data: 9
+OK   R4 2: E3 and E4 cells and records | review: [50, 5000, 450, 22500] | project data: [50, 5000, 450, 22500]
+OK   R4 2: E3 labels | review: {'PRIMARY': 6, 'SENSITIVITY': 20, 'DIAGNOSTIC': 24} | project data: {'PRIMARY': 6, 'SENSITIVITY': 20, 'DIAGNOSTIC': 24}
+OK   R4 2: E4 labels | review: {'E4-GRID': 400, 'E4-DETECTION': 40, 'E4-STATIC': 10} | project data: {'E4-GRID': 400, 'E4-DETECTION': 40, 'E4-STATIC': 10}
+OK   R4 2: E3 and E4 paired FPR rows | review: [112, 1600] | project data: [112, 1600]
+OK   R4 4: E4 paired TtD rows, complete | review: [800, 800] | project data: [800, 800]
+OK   R4 4: E4 paired FPR undefined | review: 1600 | project data: 1600
+OK   R4 2: detection cells use post_switch, event fields empty | review: 40 | project data: 40
+OK   R4 4: 5x SD FPR and TtD table | review: [['0', '1.00'], ['2', '1.01'], ['12', '1.57'], ['38', '2.00'], ['68', '2.00'], ['100', '3.00'], ['76', '12.79'], ['0', '19.79'], ['0', '24.33']] | project data: [['0', '1.00'], ['2', '1.01'], ['12', '1.57'], ['38', '2.00'], ['68', '2.00'], ['100', '3.00'], ['76', '12.79'], ['0', '19.79'], ['0', '24.33']]
+OK   R4 4: pooled flags under SD raw / normalized, and run equivalents | review: [2975, 9146, 175, 538] | project data: [2975, 9146, 175.0, 538.0]
+OK   R4 4: variance grid pooled flags | review: 0 | project data: 0
+OK   R4 4: static reference degenerate runs, rounded singleton share | review: [['50', '50', '50', '50', '50', '50', '50', '50', '50', '50'], 94.77] | project data: [['50', '50', '50', '50', '50', '50', '50', '50', '50', '50'], 94.77]
+OK   R4 5.1: cells with a frozen FPR t-interval outside 0-100, E3 / E4 | review: [1, 9] | project data: [1, 9]
+OK   R4 5.1: exact interval, 1 of 50 | review: [0.05, 10.65] | project data: [0.05, 10.65]
+OK   R4 5.2: exact upper endpoint, 0 of 50 | review: 7.11 | project data: 7.11
+OK   R4 5.2: exact upper endpoint, 0 of 100 | review: 3.62 | project data: 3.62
+failures: 0

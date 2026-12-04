@@ -1,0 +1,199 @@
+2026-11-04T16:02:44Z
+git HEAD: ff20166efc277885b5651ff3d3949bb73fa347ce
+python: Python 3.13.5
+Darwin Kashvis-MacBook-Air.local 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:27:52 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8112 arm64
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+==================================== PASSES ====================================
+______________ test_e1_through_labelled_path_matches_phase2_rows _______________
+----------------------------- Captured stdout call -----------------------------
+E1 whitewashing K: 0.2089 theta: 0.066
+check / default / e1_whitewashing : 20 runs, 0 already in check_e1_whitewashing.csv
+  progress 10 %  ( 2 of 20 , skipped 0 , elapsed s 0.0 )
+  progress 20 %  ( 4 of 20 , skipped 0 , elapsed s 0.1 )
+  progress 30 %  ( 6 of 20 , skipped 0 , elapsed s 0.1 )
+  progress 40 %  ( 8 of 20 , skipped 0 , elapsed s 0.2 )
+  progress 50 %  ( 10 of 20 , skipped 0 , elapsed s 0.2 )
+  progress 60 %  ( 12 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 70 %  ( 14 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 80 %  ( 16 of 20 , skipped 0 , elapsed s 0.3 )
+  progress 90 %  ( 18 of 20 , skipped 0 , elapsed s 0.4 )
+  progress 100 %  ( 20 of 20 , skipped 0 , elapsed s 0.4 )
+check / default / e1_whitewashing finished in 0.4 s
+__________________ test_clean_and_resumed_runs_are_identical ___________________
+----------------------------- Captured stdout call -----------------------------
+clean e2 : 8 runs, 0 already done
+clean e2 finished: 8 new runs in 0.3 s
+resumed e2 : 4 runs, 0 already done
+resumed e2 finished: 4 new runs in 0.1 s
+resumed e2 : 8 runs, 4 already done
+resumed e2 finished: 4 new runs in 0.1 s
+resumed e2 : 8 runs, 8 already done
+resumed e2 finished: 0 new runs in 0.0 s
+_______________ test_rows_from_another_configuration_are_refused _______________
+----------------------------- Captured stdout call -----------------------------
+guarded e2 : 8 runs, 0 already done
+guarded e2 finished: 8 new runs in 0.3 s
+_______________________ test_duplicate_rows_are_refused ________________________
+----------------------------- Captured stdout call -----------------------------
+dup e2 : 8 runs, 0 already done
+dup e2 finished: 8 new runs in 0.3 s
+___________________ test_every_row_records_profile_and_hash ____________________
+----------------------------- Captured stdout call -----------------------------
+labels e2 : 8 runs, 0 already done
+labels e2 finished: 8 new runs in 0.3 s
+=========================== short test summary info ============================
+PASSED tests/test_algorithm_round.py::test_every_algorithm1_line_matches_hand_calculation
+PASSED tests/test_algorithm_round.py::test_trust_uses_new_weights_and_new_consensus_set_in_same_round
+PASSED tests/test_algorithm_round.py::test_flag_threshold_is_strict
+PASSED tests/test_algorithm_round.py::test_repeat_slashing_uses_current_stake
+PASSED tests/test_algorithm_round.py::test_median_of_even_consensus_set
+PASSED tests/test_algorithm_round.py::test_initial_weights_are_zero_and_first_round_is_round_zero
+PASSED tests/test_algorithm_round.py::test_population_std_examples
+PASSED tests/test_benchmark.py::test_wrappers_equal_run_engine_for_i0_and_i1_seeds_0_to_2[dtd_aewma_raw]
+PASSED tests/test_benchmark.py::test_wrappers_equal_run_engine_for_i0_and_i1_seeds_0_to_2[dtd_aewma_norm]
+PASSED tests/test_benchmark.py::test_wrappers_equal_run_engine_for_i0_and_i1_seeds_0_to_2[dtd_static_mean]
+PASSED tests/test_benchmark.py::test_prefix_cached_run_equals_full_run
+PASSED tests/test_benchmark.py::test_prefix_guard_rejects_early_changes
+PASSED tests/test_benchmark.py::test_methods_only_receive_one_round_at_a_time
+PASSED tests/test_benchmark.py::test_invalid_consensus_set_is_rejected
+PASSED tests/test_benchmark.py::test_attack_scorecard_metrics_on_hand_made_example
+PASSED tests/test_benchmark.py::test_event_scorecard_metrics_on_hand_made_example
+PASSED tests/test_benchmark.py::test_negative_sign_mirrors_the_attack
+PASSED tests/test_benchmark.py::test_median_only_is_registered_and_never_flags
+PASSED tests/test_benchmark_v2.py::test_v1_comparator_set_is_unchanged
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_aewma_raw]
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_aewma_norm]
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_static_mean]
+PASSED tests/test_benchmark_v2.py::test_v2_wrappers_equal_run_engine[dtd_v2_static_raw]
+PASSED tests/test_core.py::test_volatility_is_population_std
+PASSED tests/test_core.py::test_alpha
+PASSED tests/test_core.py::test_effective_sigma_modes
+PASSED tests/test_core.py::test_aewma_two_nodes
+PASSED tests/test_core.py::test_static_sums_and_modes
+PASSED tests/test_core.py::test_weights_symmetric_zero_diagonal
+PASSED tests/test_core.py::test_conflict_matrix
+PASSED tests/test_core.py::test_trust_values
+PASSED tests/test_core.py::test_average_weight_to_set
+PASSED tests/test_core.py::test_penalty
+PASSED tests/test_core.py::test_consensus_median
+PASSED tests/test_frozen.py::test_engine_mode_is_frozen
+PASSED tests/test_frozen.py::test_default_params_are_frozen
+PASSED tests/test_frozen.py::test_synthetic_calibration_is_frozen
+PASSED tests/test_frozen.py::test_window_calibrations_are_frozen
+PASSED tests/test_frozen.py::test_regression_runs_are_frozen
+PASSED tests/test_frozen_v2.py::test_profiles_are_frozen
+PASSED tests/test_frozen_v2.py::test_profile_calibrations_are_frozen
+PASSED tests/test_frozen_v2.py::test_v2_regression_runs_are_frozen
+PASSED tests/test_graph_spec.py::test_audit_counterexample_greedy_is_not_maximum
+PASSED tests/test_graph_spec.py::test_exact_matches_brute_force_on_random_graphs
+PASSED tests/test_graph_spec.py::test_exact_matches_brute_force_exhaustively_on_five_nodes
+PASSED tests/test_graph_spec.py::test_named_graphs
+PASSED tests/test_graph_spec.py::test_tie_break_is_lexicographically_smallest
+PASSED tests/test_graph_spec.py::test_threshold_equality_is_a_conflict_and_no_self_conflict
+PASSED tests/test_graph_spec.py::test_greedy_variants_agree_and_stay_approximations
+PASSED tests/test_graph_spec.py::test_weight_invariants_hold_every_round_in_both_engines
+PASSED tests/test_graph_spec.py::test_invariant_checker_rejects_bad_weights
+PASSED tests/test_graph_spec.py::test_selected_consensus_set_is_independent_in_current_graph
+PASSED tests/test_leakage.py::test_synthetic_calibration_ignores_attack_and_volatility_settings
+PASSED tests/test_leakage.py::test_calibration_seed_is_outside_every_evaluation_seed_range
+PASSED tests/test_leakage.py::test_iot_calibration_reads_only_the_training_window
+PASSED tests/test_metrics_contract.py::test_detection_in_first_attacked_round_is_one
+PASSED tests/test_metrics_contract.py::test_never_detected_is_censored_not_a_delay
+PASSED tests/test_metrics_contract.py::test_detection_on_last_round_and_flags_before_start_ignored
+PASSED tests/test_metrics_contract.py::test_detection_summary_separates_rate_and_conditional_delay
+PASSED tests/test_metrics_contract.py::test_fpr_definitions_and_denominators
+PASSED tests/test_metrics_contract.py::test_absent_node_rounds_leave_the_denominator
+PASSED tests/test_metrics_contract.py::test_empty_honest_set_and_one_false_flag
+PASSED tests/test_metrics_contract.py::test_node_recovery_against_own_reference
+PASSED tests/test_metrics_contract.py::test_node_recovery_hold_and_event_ending_on_last_round
+PASSED tests/test_metrics_contract.py::test_kaplan_meier_and_restricted_mean
+PASSED tests/test_metrics_contract.py::test_paired_difference_uses_matched_seeds
+PASSED tests/test_mis.py::test_path_graph
+PASSED tests/test_mis.py::test_complete_bipartite
+PASSED tests/test_mis.py::test_no_conflicts_and_complete_graph
+PASSED tests/test_mis.py::test_is_independent_set
+PASSED tests/test_mis.py::test_random_graphs_against_exact
+PASSED tests/test_phase2_equality.py::test_e1_through_labelled_path_matches_phase2_rows
+PASSED tests/test_phase3_switches.py::test_gamma_variance_mode_scales_std_by_sqrt_gamma
+PASSED tests/test_phase3_switches.py::test_gamma_variance_mode_does_not_scale_attackers
+PASSED tests/test_phase3_switches.py::test_trust_reference_set
+PASSED tests/test_phase3_switches.py::test_trust_reference_all_changes_only_trust
+PASSED tests/test_phase3_switches.py::test_K_by_method_is_used_and_kept_by_calibration
+PASSED tests/test_phase3_switches.py::test_fpr_rate_hand_example
+PASSED tests/test_phase3_switches.py::test_stake_lost_hand_example
+PASSED tests/test_phase3_switches.py::test_remove_slashed_survives_an_empty_network
+PASSED tests/test_phase4_engine.py::test_fast_and_reference_weights_identical_on_50_inputs
+PASSED tests/test_phase4_engine.py::test_fast_and_reference_mis_identical_on_50_inputs
+PASSED tests/test_phase4_engine.py::test_fast_and_reference_trust_averages_identical_on_50_inputs
+PASSED tests/test_phase4_engine.py::test_run_engine_matches_reference_simulation_seeds_0_to_4[aewma]
+PASSED tests/test_phase4_engine.py::test_run_engine_matches_reference_simulation_seeds_0_to_4[static]
+PASSED tests/test_phase4_engine.py::test_run_engine_matches_with_remove_slashed
+PASSED tests/test_phase4_engine.py::test_carry_forward_three_rounds_then_absent
+PASSED tests/test_phase4_engine.py::test_carry_forward_node_missing_from_start_is_absent
+PASSED tests/test_phase4_engine.py::test_absent_node_is_frozen_and_never_flagged[aewma]
+PASSED tests/test_phase4_engine.py::test_absent_node_is_frozen_and_never_flagged[static]
+PASSED tests/test_phase4_engine.py::test_absent_pairs_keep_their_weights
+PASSED tests/test_phase4_engine.py::test_static_mean_counts_only_shared_rounds
+PASSED tests/test_regression.py::test_calibrated_K
+PASSED tests/test_regression.py::test_static_ttd_seed_42
+PASSED tests/test_regression.py::test_aewma_ttd_seed_42
+PASSED tests/test_regression.py::test_aewma_attacker_17_trust_at_round_100
+PASSED tests/test_simulation.py::test_volatility_schedule
+PASSED tests/test_simulation.py::test_same_seed_identical_different_seed_differs
+PASSED tests/test_simulation.py::test_methods_see_identical_reports
+PASSED tests/test_simulation.py::test_calibration_mu
+PASSED tests/test_simulation.py::test_calibration_does_not_change_input
+PASSED tests/test_simulation.py::test_calm_run_flags_no_honest_node[aewma]
+PASSED tests/test_simulation.py::test_calm_run_flags_no_honest_node[static]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[42-aewma]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[42-static]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[43-aewma]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[43-static]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[44-aewma]
+PASSED tests/test_simulation.py::test_whitewashing_detected_without_false_flags[44-static]
+PASSED tests/test_theorem2_counterexample.py::test_theorem2_bound_fails_below_the_detection_floor
+PASSED tests/test_theorem2_counterexample.py::test_theorem2_bound_holds_above_the_floor
+PASSED tests/test_theory_checks.py::test_eq14_unrolled_expansion_equals_recursion
+PASSED tests/test_theory_checks.py::test_half_life_formula_matches_decay_trace
+PASSED tests/test_theory_checks.py::test_eq3_literal_eq2_change_does_not_shrink_with_history
+PASSED tests/test_theory_checks.py::test_theorem1_constant_alpha_converges_but_adaptive_mixture_does_not
+PASSED tests/test_theory_checks.py::test_eq5_variance_reading_multiplies_variance
+PASSED tests/test_theory_checks.py::test_property1_bound_uses_alpha_of_the_switch_round
+PASSED tests/test_theory_checks.py::test_complexity_state_is_one_float_per_ordered_pair
+PASSED tests/test_trust_spec.py::test_literal_eq1_member_uses_denominator_c
+PASSED tests/test_trust_spec.py::test_literal_singleton_and_empty_consensus_sets
+PASSED tests/test_trust_spec.py::test_literal_all_node_set_and_fast_reference_agree
+PASSED tests/test_trust_spec.py::test_large_weights_underflow_to_zero_trust_without_nan
+PASSED tests/test_trust_spec.py::test_engine_rejects_nonpositive_K
+PASSED tests/test_trust_spec.py::test_profiles_are_explicit_and_v1_defaults_unchanged
+PASSED tests/test_trust_spec.py::test_table3_values_in_every_profile
+PASSED tests/test_trust_spec.py::test_literal_static_uses_raw_sums_in_graph_and_trust
+PASSED tests/test_trust_spec.py::test_profile_runs_share_identical_exogenous_reports
+PASSED tests/test_trust_spec.py::test_attack_boundary_is_round_100
+PASSED tests/test_trust_spec.py::test_fast_and_reference_engines_agree_on_literal_profile
+PASSED tests/test_v2_runner.py::test_clean_and_resumed_runs_are_identical
+PASSED tests/test_v2_runner.py::test_rows_from_another_configuration_are_refused
+PASSED tests/test_v2_runner.py::test_duplicate_rows_are_refused
+PASSED tests/test_v2_runner.py::test_every_row_records_profile_and_hash
+PASSED tests/test_verdicts.py::test_describe_interval
+PASSED tests/test_verdicts.py::test_matches_when_paper_inside_interval
+PASSED tests/test_verdicts.py::test_same_direction
+PASSED tests/test_verdicts.py::test_contradicts
+PASSED tests/test_verdicts.py::test_no_clear_difference
+PASSED tests/test_verdicts.py::test_range_and_below_specs
+PASSED tests/test_verdicts.py::test_sign_verdict
+PASSED tests/test_verdicts_v2.py::test_numeric_verdicts
+PASSED tests/test_verdicts_v2.py::test_direction_and_trend_verdicts_use_paired_intervals
+PASSED tests/test_verdicts_v2.py::test_improvement_uses_only_matched_observations
+PASSED tests/test_verdicts_v2.py::test_n10_has_no_paper_fpr_target_and_n20_carries_it
+PASSED tests/test_verdicts_v2.py::test_claim_keys_carry_profile_and_estimand
+PASSED tests/test_verdicts_v2.py::test_censored_attacker_is_not_a_detection_delay
+PASSED tests/test_verdicts_v2.py::test_pooled_delay_parser
+PASSED tests/test_verdicts_v2.py::test_v1_summarizer_places_e5_fpr_targets_at_n20
+148 passed in 68.77s (0:01:08)
+real 69.43
+user 65.76
+sys 1.33
+exit code: 0

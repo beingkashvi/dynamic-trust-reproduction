@@ -1,0 +1,23 @@
+=== cumulative_ttd call sites: start <= target and delta > 0 ===
+equation4 T=100 start 5.867572 target 28.863158 delta 3.0 start<=target True ratio-to-integer distance 3.348e-01
+equation4 T=400 start 23.470287 target 28.863158 delta 3.0 start<=target True ratio-to-integer distance 2.024e-01
+history fixed T=50 start 2.933786 target 28.863158 start<=target True distance 3.569e-01
+history scaled T=50 start 2.933786 target 14.431579 start<=target True distance 1.674e-01
+history fixed T=100 start 5.867572 target 28.863158 start<=target True distance 3.348e-01
+history scaled T=100 start 5.867572 target 28.863158 start<=target True distance 3.348e-01
+history fixed T=200 start 11.735143 target 28.863158 start<=target True distance 2.907e-01
+history scaled T=200 start 11.735143 target 57.726316 start<=target True distance 3.304e-01
+history fixed T=400 start 23.470287 target 28.863158 start<=target True distance 2.024e-01
+history scaled T=400 start 23.470287 target 115.452632 start<=target True distance 3.392e-01
+ttd_table static start 5.867572 target 28.863158 start<=target True distance 3.348e-01
+=== Journal-formula ceilings (Eq. 16, Eq. 18): nearest distance of the raw value to an integer ===
+Eq. 16 grid: cases 39501, smallest distance to an integer 8.081e-07, cases within 1e-9 0
+Eq. 18 recovery grid: cases 1728, smallest distance to an integer 0.000e+00, cases within 1e-9 6
+Eq. 18 grid also checks trust at the bound directly, so a misrounded ceiling would show as a violation; it shows 0.
+Eq. 18 grid cases within 1e-9 of an integer, with direct check at the clamped bound:
+  E0 0.05 alpha 0.4 epsilon 0.01 K 5.0 S_pre 0.6 raw -1.0 bound 0 |S-S_pre| at bound 0.0059701 < epsilon True actual 0
+  E0 0.05 alpha 0.4 epsilon 0.05 K 0.5 S_pre 0.3 raw -1.0 bound 0 |S-S_pre| at bound 0.0285488 < epsilon True actual 0
+  E0 0.05 alpha 0.4 epsilon 0.1 K 0.5 S_pre 0.6 raw -1.0 bound 0 |S-S_pre| at bound 0.0570975 < epsilon True actual 0
+  E0 0.5 alpha 0.4 epsilon 0.05 K 5.0 S_pre 0.3 raw -1.0 bound 0 |S-S_pre| at bound 0.0285488 < epsilon True actual 0
+  E0 0.5 alpha 0.4 epsilon 0.1 K 5.0 S_pre 0.6 raw -1.0 bound 0 |S-S_pre| at bound 0.0570975 < epsilon True actual 0
+  E0 1.0 alpha 0.4 epsilon 0.1 K 5.0 S_pre 0.3 raw -1.0 bound 0 |S-S_pre| at bound 0.0543808 < epsilon True actual 0

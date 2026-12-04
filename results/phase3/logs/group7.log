@@ -1,0 +1,83 @@
+
+== A6 / static_raw == D2: literal Eq. 2 cumulative sums with the shared K
+   K: 0.2089  theta: 0.066  mu: 0.02201
+A6 / static_raw / e1_whitewashing : 100 runs, 0 already in A6_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 1.2 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 2.4 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 3.6 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 4.8 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 6.0 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 6.4 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 6.9 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 7.3 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 7.8 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 8.3 )
+A6 / static_raw / e1_whitewashing finished in 8.3 s
+A6 / static_raw / e2_fpr_volatility : 500 runs, 0 already in A6_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 6.1 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 8.3 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 14.1 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 16.3 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 21.7 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 23.9 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 29.4 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 31.7 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 36.9 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 39.2 )
+A6 / static_raw / e2_fpr_volatility finished in 39.2 s
+
+== A7 / heterogeneous == D14: per-node noise scale in [0.5, 2.0] (recalibrated K and theta)
+   K: 0.2762  theta: 0.0873  mu: 0.0291
+A7 / heterogeneous / e1_whitewashing : 100 runs, 0 already in A7_e1_whitewashing.csv
+  progress 10 %  ( 10 of 100 , skipped 0 , elapsed s 1.2 )
+  progress 20 %  ( 20 of 100 , skipped 0 , elapsed s 2.3 )
+  progress 30 %  ( 30 of 100 , skipped 0 , elapsed s 3.5 )
+  progress 40 %  ( 40 of 100 , skipped 0 , elapsed s 4.7 )
+  progress 50 %  ( 50 of 100 , skipped 0 , elapsed s 5.9 )
+  progress 60 %  ( 60 of 100 , skipped 0 , elapsed s 7.1 )
+  progress 70 %  ( 70 of 100 , skipped 0 , elapsed s 8.2 )
+  progress 80 %  ( 80 of 100 , skipped 0 , elapsed s 9.4 )
+  progress 90 %  ( 90 of 100 , skipped 0 , elapsed s 10.6 )
+  progress 100 %  ( 100 of 100 , skipped 0 , elapsed s 11.7 )
+A7 / heterogeneous / e1_whitewashing finished in 11.7 s
+A7 / heterogeneous / e2_fpr_volatility : 500 runs, 0 already in A7_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 6.1 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 12.4 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 17.9 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 22.9 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 27.2 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 32.1 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 36.3 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 41.3 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 45.5 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 50.6 )
+A7 / heterogeneous / e2_fpr_volatility finished in 50.6 s
+
+== A8 / remove_slashed == D11: flagged nodes removed from sigma, MIS and consensus
+   K: 0.2089  theta: 0.066  mu: 0.02201
+A8 / remove_slashed / e2_fpr_volatility : 500 runs, 0 already in A8_e2_fpr_volatility.csv
+  progress 10 %  ( 50 of 500 , skipped 0 , elapsed s 5.1 )
+  progress 20 %  ( 100 of 500 , skipped 0 , elapsed s 10.3 )
+  progress 30 %  ( 150 of 500 , skipped 0 , elapsed s 15.2 )
+  progress 40 %  ( 200 of 500 , skipped 0 , elapsed s 20.4 )
+  progress 50 %  ( 250 of 500 , skipped 0 , elapsed s 25.0 )
+  progress 60 %  ( 300 of 500 , skipped 0 , elapsed s 30.2 )
+  progress 70 %  ( 350 of 500 , skipped 0 , elapsed s 34.6 )
+  progress 80 %  ( 400 of 500 , skipped 0 , elapsed s 40.0 )
+  progress 90 %  ( 450 of 500 , skipped 0 , elapsed s 44.0 )
+  progress 100 %  ( 500 of 500 , skipped 0 , elapsed s 49.6 )
+A8 / remove_slashed / e2_fpr_volatility finished in 49.6 s
+A8 / remove_slashed / e3_flash_crash : 60 runs, 0 already in A8_e3_flash_crash.csv
+  progress 10 %  ( 6 of 60 , skipped 0 , elapsed s 0.4 )
+  progress 20 %  ( 12 of 60 , skipped 0 , elapsed s 0.8 )
+  progress 30 %  ( 18 of 60 , skipped 0 , elapsed s 1.2 )
+  progress 40 %  ( 24 of 60 , skipped 0 , elapsed s 1.6 )
+  progress 50 %  ( 30 of 60 , skipped 0 , elapsed s 2.0 )
+  progress 60 %  ( 36 of 60 , skipped 0 , elapsed s 2.4 )
+  progress 70 %  ( 42 of 60 , skipped 0 , elapsed s 2.8 )
+  progress 80 %  ( 48 of 60 , skipped 0 , elapsed s 3.2 )
+  progress 90 %  ( 54 of 60 , skipped 0 , elapsed s 3.6 )
+  progress 100 %  ( 60 of 60 , skipped 0 , elapsed s 4.1 )
+A8 / remove_slashed / e3_flash_crash finished in 4.1 s
+
+run_ablations total time (s): 163.5

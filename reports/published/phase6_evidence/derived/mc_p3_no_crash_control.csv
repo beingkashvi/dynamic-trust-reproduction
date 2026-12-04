@@ -1,0 +1,11 @@
+beta,rounds_later,within_0.01_pct,node_checks
+raw beta=1,1,54.325,16000
+raw beta=1,4,49.18125,16000
+raw beta=1,5,49.13125,16000
+raw beta=1,10,48.95,16000
+raw beta=1,20,48.0875,16000
+normalized beta*=1,1,82.60625,16000
+normalized beta*=1,4,64.66875,16000
+normalized beta*=1,5,63.33125,16000
+normalized beta*=1,10,62.25,16000
+normalized beta*=1,20,60.7,16000

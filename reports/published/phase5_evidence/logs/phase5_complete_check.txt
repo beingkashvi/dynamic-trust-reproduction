@@ -1,0 +1,12 @@
+current source hash 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+E5 cells 120 records 6000 traces 168
+E6 cells 27 records 2700 traces 18
+TOTAL cells 147 records 8700 expected 147 and 8700
+source_hash in records {'563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839': 8700}
+git_commit_at_run {'e5e63b24ae3e83a84b75b7bc7e5522835c3ac1ae': 8700}
+git_dirty_at_run {'False': 8700}
+temporary files 0
+experiments on disk ['E5', 'E6']
+top level of run folder ['logs', 'manifests', 'raw_trials', 'traces']
+problems 0
+raw snapshot files 9035 digest 9b12176324c44c0278a270d546b0ddda86c6a0176eda4de5bafcdd2b3359319e

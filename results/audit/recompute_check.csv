@@ -1,0 +1,16 @@
+check,recomputed,recomputed_ci,summary,n,agree
+paper_literal e1 {'method': 'static_mean'} detect_delay_mean,6.616667,6.56302 / 6.670313,6.616667,100,True
+"paper_prose_gamma e2 {'method': 'aewma', 'gamma': '5'} fpr_d12a",87.3,85.777834 / 88.822166,87.3,100,True
+paper_literal e3 {'method': 'aewma'} curve_recovery_rounds,3.766667,3.229419 / 4.303914,3.766667,30,True
+"paper_prose_gamma e5 {'method': 'aewma', 'N': '100'} fpr_d12a_5x",76.2,74.924232 / 77.475768,76.2,50,True
+"paper_literal e6 {'method': 'static_mean', 'n_attackers': '7'} detect_delay_mean",6.625714,6.587796 / 6.663633,6.625714,100,True
+"paper_literal e3 averaged-curve recovery, aewma (Fig. 5)",3,,3,30,True
+"Phase 2 E2 aewma vs v2 harness historical_v1 aewma (D12a, D12b per seed)",500,,0,500,True
+"Phase 2 E2 static vs v2 harness historical_v1 static_mean (D12a, D12b per seed)",500,,0,500,True
+Phase 2 E1 TtD vs v2 harness historical_v1 ttd_v1_convention (per seed),200,,0,200,True
+paper_literal paper_vs_ours verdicts re-derived from their documented rules,72,,0,72,True
+paper_prose_gamma paper_vs_ours verdicts re-derived from their documented rules,72,,0,72,True
+historical_v1 paper_vs_ours verdicts re-derived from their documented rules,72,,0,72,True
+"paper_literal raw schema: row counts, duplicates, NaN, methods, single config hash",0,,0,6,True
+"paper_prose_gamma raw schema: row counts, duplicates, NaN, methods, single config hash",0,,0,6,True
+"historical_v1 raw schema: row counts, duplicates, NaN, methods, single config hash",0,,0,6,True

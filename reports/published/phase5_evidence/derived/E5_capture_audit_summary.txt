@@ -1,0 +1,11 @@
+PROJECT-GENERATED / NOT INDEPENDENTLY REPLAYED. Round-by-round replay of registered E5 seeds with frozen code and parameters; each replay must equal its stored record.
+Runs with an honest flag in the primary window: 338
+  every honest-flag round has an attackers-only set: 338
+  all honest nodes flagged in the first flag round: 338
+  consensus error at first flag within 0.5 of +3: 338
+  some honest-flag round has a mixed set: 0
+  some honest-flag round has no attacker in the set: 0
+  some attackers-only round has no honest flag: 0
+Runs with an attacker in the set after the switch and no honest flag: 65
+  with an attackers-only round: 0
+  mixed-set rounds with an honest flag: 0

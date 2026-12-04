@@ -1,0 +1,17 @@
+method,quantity,points,log_log_slope_on_N
+aewma,seconds_per_run,6,1.006941136421413
+aewma,microseconds_per_round__edge_weight_update,6,0.5168681855200145
+aewma,microseconds_per_round__graph_thresholding,6,0.3119860218387614
+aewma,microseconds_per_round__greedy_MIS,6,1.1972055051009107
+aewma,microseconds_per_round__trust_averages,6,0.8450880912670123
+aewma,microseconds_per_round__slashing,6,0.709074659735683
+aewma,microseconds_per_round__consensus_value,6,0.30267030350814544
+aewma,microseconds_per_round__other,6,0.08907447270746846
+static,seconds_per_run,6,0.30089266858335995
+static,microseconds_per_round__edge_weight_update,6,0.49618588476979875
+static,microseconds_per_round__graph_thresholding,6,0.29727079108916715
+static,microseconds_per_round__greedy_MIS,6,0.49453825823674397
+static,microseconds_per_round__trust_averages,6,0.11231965772949916
+static,microseconds_per_round__slashing,6,0.6916467181606959
+static,microseconds_per_round__consensus_value,6,0.03547277782053821
+static,microseconds_per_round__other,6,0.05241377622928854

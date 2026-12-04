@@ -1,0 +1,20 @@
+engine N 10 aewma 0.0192
+engine N 10 static 0.0085
+engine N 20 aewma 0.0454
+engine N 20 static 0.009
+engine N 40 aewma 0.0542
+engine N 40 static 0.0104
+engine N 50 aewma 0.0713
+engine N 50 static 0.0112
+engine N 60 aewma 0.088
+engine N 60 static 0.0121
+engine N 100 aewma 0.1905
+engine N 100 static 0.0172
+budget E1 2.6 min
+budget A29 0.2 min
+budget E2 42.5 min
+budget E3 4.2 min
+budget E4 24.2 min
+budget E5 7.3 min
+budget E6 2.4 min
+total 83.5 min

@@ -1,0 +1,141 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:07:26Z
+command frozen paths and hashes
+----
+diff of frozen paths from gate commit 57215dd to HEAD (empty = none):
+---- end
+files changed from 57215dd to HEAD that already existed at 57215dd (modified or deleted):
+M	reports/published/DECISIONS.md
+---- end
+Read-only check of official tables and raw archives; standard library only; imports no project module
+PASS registry JSON bytes equal the frozen hash | reports/published/EXPERIMENT_REGISTRY.json 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS registry YAML bytes equal the frozen hash | reports/published/PRE_REGISTERED_EXPERIMENTS.yaml 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS published PDF bytes equal the frozen hash | dynamic_trust_final_paper.pdf 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS phase3 archive equals its recorded hash | 812064c9f5f93e552a31e4beff158d3fd74460938fbf30577e78a56d4b04fb07
+PASS phase4 archive equals its recorded hash | 2bb8ba18c18355058a8aa64df486dcaddd969a725a5459643c2233ffc19ed508
+PASS phase5 archive equals its recorded hash | 0c7e458325c225958c4f6d5fc4237172747947e92d4a4b1418a738546d54fdbe
+PASS E1 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS E1 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS E1 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS E1 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS E1 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS E1 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS E1 manifest equals the archived copy | 8d77391a4a76ed607960fd793ec133c99ab52daa3b2cd3da818804c8dbf9bd8a
+PASS E1 E1_cells.csv equals its manifest hash | 9580adc88346109afb4ff3ee781511a81f21a6875055a5ae8d5511c22b84b71b
+PASS E1 E1_cells.csv equals the archived copy | 9580adc88346109afb4ff3ee781511a81f21a6875055a5ae8d5511c22b84b71b
+PASS E1 E1_graph_degeneracy.csv equals its manifest hash | 038e46be38727942f55b2b6c98ab1131b23e3a5cb2186e3da36426797a740d2c
+PASS E1 E1_graph_degeneracy.csv equals the archived copy | 038e46be38727942f55b2b6c98ab1131b23e3a5cb2186e3da36426797a740d2c
+PASS E1 E1_paired_fpr.csv equals its manifest hash | 229d78060d6749909adb60392bc9aeeff35b3637c0b21660036ae59a3f309a2a
+PASS E1 E1_paired_fpr.csv equals the archived copy | 229d78060d6749909adb60392bc9aeeff35b3637c0b21660036ae59a3f309a2a
+PASS E1 E1_paired_ttd.csv equals its manifest hash | 39084198d26e28555209fb77c0ff4bad9edd64d62d3c4ea98569678eaf1c35c1
+PASS E1 E1_paired_ttd.csv equals the archived copy | 39084198d26e28555209fb77c0ff4bad9edd64d62d3c4ea98569678eaf1c35c1
+PASS E1 E1_scoring_windows.csv equals its manifest hash | 90b37c8a0b9d44a56d69b8be9ee50db743f11e1214ec87b890cdacea8570f742
+PASS E1 E1_scoring_windows.csv equals the archived copy | 90b37c8a0b9d44a56d69b8be9ee50db743f11e1214ec87b890cdacea8570f742
+PASS E1 run folder is read-only | journal_R2
+PASS E2 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS E2 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS E2 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS E2 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS E2 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS E2 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS E2 manifest equals the archived copy | 4870d04d398af3a36ddc08b9ed61d7a3bd164b5290d32dd5d84a1263f1272e97
+PASS E2 E2_cells.csv equals its manifest hash | 9f2b63153d42f64c8c8bb8c38f669487c791f73471ef2c4677883a844d96c930
+PASS E2 E2_cells.csv equals the archived copy | 9f2b63153d42f64c8c8bb8c38f669487c791f73471ef2c4677883a844d96c930
+PASS E2 E2_graph_degeneracy.csv equals its manifest hash | 27d354856df143f79db3ee04c7b7189d0c13bd169d146269717af85c54755e8a
+PASS E2 E2_graph_degeneracy.csv equals the archived copy | 27d354856df143f79db3ee04c7b7189d0c13bd169d146269717af85c54755e8a
+PASS E2 E2_paired_fpr.csv equals its manifest hash | 7f282910cb8c2e63ce9aa09198b858923760b6c5a6b0a71cd8b498dbff3cd78f
+PASS E2 E2_paired_fpr.csv equals the archived copy | 7f282910cb8c2e63ce9aa09198b858923760b6c5a6b0a71cd8b498dbff3cd78f
+PASS E2 E2_paired_ttd.csv equals its manifest hash | 8e646e5440eae0c1a82a188200a35124f75081cf269772760cb4ef3b6dd397c7
+PASS E2 E2_paired_ttd.csv equals the archived copy | 8e646e5440eae0c1a82a188200a35124f75081cf269772760cb4ef3b6dd397c7
+PASS E2 E2_scoring_windows.csv equals its manifest hash | 5143675fccd2ebc3803c81eb2321c94199159049f9e7efa05c68b9a5b9e2e81a
+PASS E2 E2_scoring_windows.csv equals the archived copy | 5143675fccd2ebc3803c81eb2321c94199159049f9e7efa05c68b9a5b9e2e81a
+PASS E2 run folder is read-only | journal_R2
+PASS A29 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS A29 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS A29 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS A29 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS A29 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS A29 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS A29 manifest equals the archived copy | a441f8dab8846de6012980913ab4141afc9aacef48c8122f0a52837672d373cd
+PASS A29 A29_cells.csv equals its manifest hash | 93b414a99b9feb5aa92bf1172d82c022064a47d97fa02d98fc150bfbe1987465
+PASS A29 A29_cells.csv equals the archived copy | 93b414a99b9feb5aa92bf1172d82c022064a47d97fa02d98fc150bfbe1987465
+PASS A29 A29_graph_degeneracy.csv equals its manifest hash | bf41fae2b5049caa8db858b0eaef40f0e0df61724866f3364c110f16f241484f
+PASS A29 A29_graph_degeneracy.csv equals the archived copy | bf41fae2b5049caa8db858b0eaef40f0e0df61724866f3364c110f16f241484f
+PASS A29 A29_scoring_windows.csv equals its manifest hash | 5129990ffb74dd624375af43cfba63ad1ff9f4315201fa27f160674d7c900263
+PASS A29 A29_scoring_windows.csv equals the archived copy | 5129990ffb74dd624375af43cfba63ad1ff9f4315201fa27f160674d7c900263
+PASS A29 run folder is read-only | journal_R2
+PASS E3 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS E3 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS E3 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS E3 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS E3 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS E3 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS E3 manifest equals the archived copy | 61734403d77fdb6b5fac341fa46daa30e50dc2f00c1655732b43ab4d5454194d
+PASS E3 E3_cells.csv equals its manifest hash | d14d80ba1f3fbbe87892a0d91007ef65ddd181775da8c4b8a47650da31547ee7
+PASS E3 E3_cells.csv equals the archived copy | d14d80ba1f3fbbe87892a0d91007ef65ddd181775da8c4b8a47650da31547ee7
+PASS E3 E3_graph_degeneracy.csv equals its manifest hash | 11b53729af5e6d35ab61c3f9437b4f5dfb95213d63396ae4680efd7e44979620
+PASS E3 E3_graph_degeneracy.csv equals the archived copy | 11b53729af5e6d35ab61c3f9437b4f5dfb95213d63396ae4680efd7e44979620
+PASS E3 E3_paired_fpr.csv equals its manifest hash | 4bc2b22ce9bf795ee6aa181c5ce0e5678eb23fe4166829ef5b977441eb4df0ae
+PASS E3 E3_paired_fpr.csv equals the archived copy | 4bc2b22ce9bf795ee6aa181c5ce0e5678eb23fe4166829ef5b977441eb4df0ae
+PASS E3 E3_scoring_windows.csv equals its manifest hash | 8b5de5e5bba901d022fa12d7d5dbd29fc18232a20a7108d08531bae9b770eafa
+PASS E3 E3_scoring_windows.csv equals the archived copy | 8b5de5e5bba901d022fa12d7d5dbd29fc18232a20a7108d08531bae9b770eafa
+PASS E3 run folder is read-only | journal_R2_phase4
+PASS E4 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS E4 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS E4 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS E4 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS E4 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS E4 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS E4 manifest equals the archived copy | 7f2452b0b1af4ec9d4a1d2d40855019de28bd1b2bcf7ab84fdf9a7ecd0e49193
+PASS E4 E4_cells.csv equals its manifest hash | 648ab5e25e68ab017baaf8466515327335f016093ceaa2cf391fe9d1ac2b8df9
+PASS E4 E4_cells.csv equals the archived copy | 648ab5e25e68ab017baaf8466515327335f016093ceaa2cf391fe9d1ac2b8df9
+PASS E4 E4_graph_degeneracy.csv equals its manifest hash | 502de757de32fa3c269bcc1f67e339aa8d31a607ea2512c3e28b94f179a62145
+PASS E4 E4_graph_degeneracy.csv equals the archived copy | 502de757de32fa3c269bcc1f67e339aa8d31a607ea2512c3e28b94f179a62145
+PASS E4 E4_paired_fpr.csv equals its manifest hash | 597f036520d4f708cb717de7e725b079f47d6a45149fdd34d876bcaa332a66c7
+PASS E4 E4_paired_fpr.csv equals the archived copy | 597f036520d4f708cb717de7e725b079f47d6a45149fdd34d876bcaa332a66c7
+PASS E4 E4_paired_ttd.csv equals its manifest hash | 12fcb4b6a354d7b4df0aa932dd922bf17354fa2c46295159221a88d9ac00288f
+PASS E4 E4_paired_ttd.csv equals the archived copy | 12fcb4b6a354d7b4df0aa932dd922bf17354fa2c46295159221a88d9ac00288f
+PASS E4 E4_scoring_windows.csv equals its manifest hash | 05e6794aba90b71080c65513fb137d6c08f31aa27baa7634ef42be78bc9c6600
+PASS E4 E4_scoring_windows.csv equals the archived copy | 05e6794aba90b71080c65513fb137d6c08f31aa27baa7634ef42be78bc9c6600
+PASS E4 run folder is read-only | journal_R2_phase4
+PASS E5 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS E5 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS E5 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS E5 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS E5 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS E5 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS E5 manifest equals the archived copy | c089af2f38ebd955be40dda4b38625851a2faadf809baaaa5a8d9ebf49b93e0a
+PASS E5 E5_cells.csv equals its manifest hash | 3a43f50cf5092f5f0b1a5b0fbcfb8f39526eb2e2a52302877e6b8eb5bb287be4
+PASS E5 E5_cells.csv equals the archived copy | 3a43f50cf5092f5f0b1a5b0fbcfb8f39526eb2e2a52302877e6b8eb5bb287be4
+PASS E5 E5_graph_degeneracy.csv equals its manifest hash | f51d6f19cca2f6d71f263e4839fd002c61c2294a8de2a0103d58ed9fbef45b04
+PASS E5 E5_graph_degeneracy.csv equals the archived copy | f51d6f19cca2f6d71f263e4839fd002c61c2294a8de2a0103d58ed9fbef45b04
+PASS E5 E5_paired_fpr.csv equals its manifest hash | b3a63a99739a2ec8d171b24b2f9c320b8d70b4059c1313c183f6cbc1399c7d3f
+PASS E5 E5_paired_fpr.csv equals the archived copy | b3a63a99739a2ec8d171b24b2f9c320b8d70b4059c1313c183f6cbc1399c7d3f
+PASS E5 E5_paired_ttd.csv equals its manifest hash | 94e29aafc6e631bea9db3e13775c3dfe4a3cde07c2ffa4be9db331df81b3dced
+PASS E5 E5_paired_ttd.csv equals the archived copy | 94e29aafc6e631bea9db3e13775c3dfe4a3cde07c2ffa4be9db331df81b3dced
+PASS E5 E5_scoring_windows.csv equals its manifest hash | 275b1da636c2295284b9832c20b87e6245c9394a754ffbb9ef56fe37b254444a
+PASS E5 E5_scoring_windows.csv equals the archived copy | 275b1da636c2295284b9832c20b87e6245c9394a754ffbb9ef56fe37b254444a
+PASS E5 run folder is read-only | journal_R2_phase5
+PASS E6 manifest raw_source_hash is frozen | 563027245b710312643f2d2278eaa12e88c11e3d23261efaf99c52863b6f9839
+PASS E6 manifest analysis_hash is frozen | ba3f93a4a343a5a3fe3649bbc0cc462c841d126cdc0f9641fd5f184082388254
+PASS E6 manifest registry_sha256 is frozen | 0dfd6adb50289575f564ce35b2a8b46ecac998144e6261735ef9a1b36da21d0c
+PASS E6 manifest registry_yaml_sha256 is frozen | 2b7ebe057001cc95046c63f4452bbe8229ca63378f8d12378bbc09f385aa04bc
+PASS E6 manifest pdf_sha256 is frozen | 7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de
+PASS E6 manifest status | OFFICIAL — VALIDATED COMPLETE
+PASS E6 manifest equals the archived copy | 9926d1774e44d7bbfdedb8763f027da198278c36221e06d3cd4bb1f936f808fb
+PASS E6 E6_cells.csv equals its manifest hash | 1948bf4a31ba0631b6a79719b491ee281ace635dd8a3d9536d3faeffaa93e8e4
+PASS E6 E6_cells.csv equals the archived copy | 1948bf4a31ba0631b6a79719b491ee281ace635dd8a3d9536d3faeffaa93e8e4
+PASS E6 E6_graph_degeneracy.csv equals its manifest hash | bc130263d2e726c8853c055393e87255808d9dc65c03d45b07d67eb13b396136
+PASS E6 E6_graph_degeneracy.csv equals the archived copy | bc130263d2e726c8853c055393e87255808d9dc65c03d45b07d67eb13b396136
+PASS E6 E6_paired_fpr.csv equals its manifest hash | 60852ff27f9d305a342a40388c1ef4cab69141519000ce18c9bc487c05318094
+PASS E6 E6_paired_fpr.csv equals the archived copy | 60852ff27f9d305a342a40388c1ef4cab69141519000ce18c9bc487c05318094
+PASS E6 E6_paired_ttd.csv equals its manifest hash | a556dfb9395215e2d9f7e7639939f0da14db2fce262ce3e11edb54ff503315c8
+PASS E6 E6_paired_ttd.csv equals the archived copy | a556dfb9395215e2d9f7e7639939f0da14db2fce262ce3e11edb54ff503315c8
+PASS E6 E6_scoring_windows.csv equals its manifest hash | 12c6f0ad141f77272832188c2b1e3e511ea25566b165528a04d8d670b7a8be43
+PASS E6 E6_scoring_windows.csv equals the archived copy | 12c6f0ad141f77272832188c2b1e3e511ea25566b165528a04d8d670b7a8be43
+PASS E6 run folder is read-only | journal_R2_phase5
+PASS official tables checked | 32
+PASS manifests checked | 7
+checks passed 128 failed 0
+official/archive check exit 0

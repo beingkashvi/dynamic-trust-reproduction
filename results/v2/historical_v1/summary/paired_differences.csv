@@ -1,0 +1,21 @@
+profile,experiment,config,metric,difference,n,mean,ci_low,ci_high
+historical_v1,e1,,ttd_v1_convention,aewma minus static_raw,100,0.0,0.0,0.0
+historical_v1,e1,,ttd_v1_convention,aewma minus static_mean,100,-5.6167,-5.6703,-5.563
+historical_v1,e1,,fpr_d12c,aewma minus static_raw,100,-100.0,-100.0,-100.0
+historical_v1,e1,,fpr_d12c,aewma minus static_mean,100,0.0,0.0,0.0
+historical_v1,e1,,fpr_d12c_pre,aewma minus static_raw,100,-91.2994,-91.4916,-91.1073
+historical_v1,e1,,fpr_d12c_pre,aewma minus static_mean,100,0.0,0.0,0.0
+historical_v1,e2,gamma=5,fpr_d12a,aewma minus static_raw,100,-14.85,-16.5125,-13.1875
+historical_v1,e2,gamma=5,fpr_d12a,aewma minus static_mean,100,85.15,83.4875,86.8125
+historical_v1,e2,gamma=5,fpr_d12c,aewma minus static_raw,100,-95.18,-95.3612,-94.9988
+historical_v1,e2,gamma=5,fpr_d12c,aewma minus static_mean,100,4.82,4.6388,5.0012
+historical_v1,e2,gamma=3,fpr_d12c,aewma minus static_raw,100,-99.9463,-99.9623,-99.9302
+historical_v1,e2,gamma=3,fpr_d12c,aewma minus static_mean,100,0.0537,0.0377,0.0698
+historical_v1,e3,,trust_end,aewma minus static_raw,30,0.8977,0.8929,0.9026
+historical_v1,e3,,trust_end,aewma minus static_mean,30,0.3294,0.3167,0.342
+historical_v1,e3,,stake_lost_honest,aewma minus static_raw,30,0.0,0.0,0.0
+historical_v1,e3,,stake_lost_honest,aewma minus static_mean,30,83.5595,77.9695,89.1495
+historical_v1,e3,,fpr_d12c_crash,aewma minus static_raw,30,-4.5303,-5.0275,-4.0331
+historical_v1,e3,,fpr_d12c_crash,aewma minus static_mean,30,92.7121,91.7063,93.718
+historical_v1,e6,n_attackers=7,ttd_v1_convention,aewma minus static_raw,100,0.0,0.0,0.0
+historical_v1,e6,n_attackers=7,ttd_v1_convention,aewma minus static_mean,100,-5.6257,-5.6636,-5.5878

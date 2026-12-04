@@ -1,0 +1,4 @@
+profile,method,runs,pre_crash_mean,min_during_crash,value_at_end,recovery_rounds
+paper_prose_gamma,aewma,30,0.905172,0.067818,0.90243,4
+paper_prose_gamma,static_raw,30,0.050587,0.05,0.05,1
+paper_prose_gamma,static_mean,30,0.902967,0.490945,0.587558,not recovered

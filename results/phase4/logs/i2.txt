@@ -1,0 +1,8 @@
+i2 : 180 runs, 0 already in /Users/kashvi/Desktop/dtd/results/phase4/raw/i2_drift.csv
+  progress 30 of 180 skipped 0 elapsed s 20.8
+  progress 60 of 180 skipped 0 elapsed s 42.1
+  progress 90 of 180 skipped 0 elapsed s 60.0
+  progress 120 of 180 skipped 0 elapsed s 82.2
+  progress 150 of 180 skipped 0 elapsed s 105.0
+  progress 180 of 180 skipped 0 elapsed s 123.9
+i2 finished in 123.9 s

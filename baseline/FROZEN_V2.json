@@ -1,0 +1,661 @@
+{
+  "name": "baseline-v2",
+  "description": "Dynamic Trust Decay with the paper_literal profile: exact MIS, literal Eq. 1 and Eq. 2; baseline-v1 is unchanged and remains citable",
+  "variants": [
+    {
+      "method": "aewma",
+      "sigma_mode": "raw",
+      "mis_solver": "exact",
+      "trust_average": "literal",
+      "spec_profile": "paper_literal",
+      "name": "dtd_v2_aewma_raw"
+    },
+    {
+      "method": "aewma",
+      "sigma_mode": "normalized",
+      "mis_solver": "exact",
+      "trust_average": "literal",
+      "spec_profile": "paper_literal",
+      "name": "dtd_v2_aewma_norm"
+    },
+    {
+      "method": "static",
+      "sigma_mode": "raw",
+      "static_mode": "mean",
+      "mis_solver": "exact",
+      "trust_average": "literal",
+      "spec_profile": "paper_literal",
+      "name": "dtd_v2_static_mean"
+    },
+    {
+      "method": "static",
+      "sigma_mode": "raw",
+      "static_mode": "raw",
+      "mis_solver": "exact",
+      "trust_average": "literal",
+      "spec_profile": "paper_literal",
+      "name": "dtd_v2_static_raw"
+    }
+  ],
+  "profiles": {
+    "historical_v1": {
+      "description": "baseline-v1 exactly: greedy MIS (D3), self-excluded averaging with all-node fallback (D5), static time-averaged weights (D2 mean), gamma multiplies the std (D7 prose), raw sigma (D6)",
+      "params": {
+        "N": 20,
+        "n_attackers": 3,
+        "alpha_base": 0.8,
+        "beta": 1.0,
+        "tau": 0.4,
+        "T_switch": 100,
+        "T": 140,
+        "sigma_noise": 0.02,
+        "delta": 3.0,
+        "ground_truth_mean": 2000.0,
+        "ground_truth_std": 5.0,
+        "trust_target": 0.9,
+        "theta_multiplier": 3.0,
+        "static_mode": "mean",
+        "sigma_mode": "raw",
+        "sigma_calm": null,
+        "remove_slashed": false,
+        "heterogeneous_noise": false,
+        "initial_stake": 1.0,
+        "K": null,
+        "theta": null,
+        "lambda_penalty": null,
+        "calibration_seed": 1000,
+        "gamma_mode": "std",
+        "trust_reference": "consensus",
+        "K_by_method": null,
+        "carry_forward_rounds": 3,
+        "spec_profile": "historical_v1",
+        "mis_solver": "greedy",
+        "trust_average": "self_excluded",
+        "check_invariants": false
+      }
+    },
+    "paper_literal": {
+      "description": "equations as written: exact maximum independent set (Def. 2), Eq. 1 with denominator |C_t| and w_ii = 0, Eq. 2 raw cumulative sums for static, Eq. 5 gamma multiplies the variance, Eq. 10 raw population sigma, no removal (Algorithm 1)",
+      "params": {
+        "N": 20,
+        "n_attackers": 3,
+        "alpha_base": 0.8,
+        "beta": 1.0,
+        "tau": 0.4,
+        "T_switch": 100,
+        "T": 140,
+        "sigma_noise": 0.02,
+        "delta": 3.0,
+        "ground_truth_mean": 2000.0,
+        "ground_truth_std": 5.0,
+        "trust_target": 0.9,
+        "theta_multiplier": 3.0,
+        "static_mode": "raw",
+        "sigma_mode": "raw",
+        "sigma_calm": null,
+        "remove_slashed": false,
+        "heterogeneous_noise": false,
+        "initial_stake": 1.0,
+        "K": null,
+        "theta": null,
+        "lambda_penalty": null,
+        "calibration_seed": 1000,
+        "gamma_mode": "variance",
+        "trust_reference": "consensus",
+        "K_by_method": null,
+        "carry_forward_rounds": 3,
+        "spec_profile": "paper_literal",
+        "mis_solver": "exact",
+        "trust_average": "literal",
+        "check_invariants": false
+      }
+    },
+    "paper_prose_gamma": {
+      "description": "paper_literal except gamma multiplies the standard deviation, as the prose of Sec. 7.1 says (the only element where the paper itself gives two readings)",
+      "params": {
+        "N": 20,
+        "n_attackers": 3,
+        "alpha_base": 0.8,
+        "beta": 1.0,
+        "tau": 0.4,
+        "T_switch": 100,
+        "T": 140,
+        "sigma_noise": 0.02,
+        "delta": 3.0,
+        "ground_truth_mean": 2000.0,
+        "ground_truth_std": 5.0,
+        "trust_target": 0.9,
+        "theta_multiplier": 3.0,
+        "static_mode": "raw",
+        "sigma_mode": "raw",
+        "sigma_calm": null,
+        "remove_slashed": false,
+        "heterogeneous_noise": false,
+        "initial_stake": 1.0,
+        "K": null,
+        "theta": null,
+        "lambda_penalty": null,
+        "calibration_seed": 1000,
+        "gamma_mode": "std",
+        "trust_reference": "consensus",
+        "K_by_method": null,
+        "carry_forward_rounds": 3,
+        "spec_profile": "paper_prose_gamma",
+        "mis_solver": "exact",
+        "trust_average": "literal",
+        "check_invariants": false
+      }
+    }
+  },
+  "assumptions_not_from_paper": [
+    "K: not given by the paper; calibrated so calm honest trust is 0.9 (D1)",
+    "theta: not given; 3 x mu from the same calm run (D4)",
+    "lambda: not given; 1 / K (D10)",
+    "initial stake: not given; 1.0",
+    "delta, sigma_noise, ground truth: not given; 3.0, 0.02, N(2000, 5) (D8)",
+    "MIS tie-break: not given; lexicographically smallest node list among maximum sets",
+    "rounds start at 0; attack from round T_switch = 100 (D9)"
+  ],
+  "decisions_v1": {
+    "D1": "one shared K = mu / (-ln trust_target), mu = mean honest AEWMA weight in a calm (training) window",
+    "D2": "static baseline uses time-averaged weights (mean mode)",
+    "D3": "greedy minimum-degree MIS, ties to lowest id",
+    "D4": "theta = 3 mu, fixed",
+    "D5": "trust average over C_t without self; fallback all other nodes",
+    "D6": "sigma raw by default; normalized = sigma / sigma_calm",
+    "D7": "volatility gamma scales the honest std (synthetic only)",
+    "D8": "synthetic delta 3.0, sigma_noise 0.02, ground truth 2000 + N(0, 5)",
+    "D9": "TtD = first flagged round - start + 1; never = T - start + 1",
+    "D10": "lambda = 1 / K",
+    "D11": "slashed nodes keep reporting (remove_slashed False)",
+    "D12": "FPR definitions a/b/c; IoT headline D12c",
+    "D13": "synthetic ground truth for Phases 1-3",
+    "D14": "homogeneous synthetic noise",
+    "D15": "explicit per-run seeds, numpy Generator",
+    "P1-1": "initial weights 0",
+    "P1-3": "synthetic draw order: noise scales, then per round y_t then N normals",
+    "P1-5": "calibration computes alpha from raw sigma",
+    "P1-6": "stake slashed every flagged round",
+    "P1-7": "remove_slashed: excluded from sigma, MIS, consensus from next round; trust still computed",
+    "P3-3": "empty network: sigma 0, empty C_t, consensus NaN",
+    "P4-1": "missing data: carry forward 3 rounds, then absent (frozen weights, trust, stake; never flagged)",
+    "P4-2": "real-data calibration on training days 1-2; sigma_calm = median sigma_t; s = mu",
+    "P4-3": "reference r_t = median of clean reported readings",
+    "P4-4": "static mean over co-present rounds",
+    "P4-5": "run_simulation draws reports then calls run_engine",
+    "P4-6": "fast engine (bit-identical to the loop reference)",
+    "P4-7": "humidity cleaning [0, 100] %, same window and sensors as temperature",
+    "P4-8": "5-minute clock-aligned rounds; window tie-breaks",
+    "P4-10": "IoT metric windows and denominators",
+    "P4-11": "seed rule: attackers then start in evaluation days 2-4",
+    "P5-3": "Window B: same rule at 80% presence, starting at least 1 day after Window A"
+  },
+  "decisions_v2": {
+    "P6-1": "spec_profile selects one interpretation; historical_v1 = baseline-v1, paper_literal = equations as written, paper_prose_gamma = paper_literal with gamma on the std",
+    "P6-2": "Definition 2: exact maximum independent set (branch and bound, clique-cover bound), ties to the lexicographically smallest node list; greedy kept as an approximation for historical_v1",
+    "P6-3": "Eq. 1 literal: average over C_t with denominator |C_t| and w_ii = 0; empty C_t leaves trust undefined (held, never flagged)",
+    "P6-4": "Eq. 2 literal: raw cumulative sums for both the conflict graph and trust (track A); time-averaged sums kept as track B, labelled not literal",
+    "P6-5": "Eq. 5 literal: gamma multiplies the variance in paper_literal; the std reading is the paper_prose_gamma profile",
+    "P6-6": "metrics: detection recorded with censoring (never-detected is not a delay); D12c primary; FPR denominators use present node-rounds; per-node recovery against the node's own pre-event trust",
+    "P6-7": "verdicts: numeric level, direction (paired by seed) and trend are separate; differing FPR estimands are 'not directly comparable'",
+    "P6-8": "baseline-v2 is a new versioned baseline; baseline-v1 and FROZEN.json are not modified"
+  },
+  "exact_mis_budget_calls": 2000000,
+  "synthetic_calibration": {
+    "paper_literal": {
+      "mu": 0.022006272379815377,
+      "K": 0.20886640732932604,
+      "theta": 0.06601881713944613,
+      "lambda_penalty": 4.787749321619103,
+      "sigma_calm": 0.018820084157218645
+    },
+    "paper_prose_gamma": {
+      "mu": 0.022006272379815377,
+      "K": 0.20886640732932604,
+      "theta": 0.06601881713944613,
+      "lambda_penalty": 4.787749321619103,
+      "sigma_calm": 0.018820084157218645
+    }
+  },
+  "windows": {
+    "A": {
+      "variables": {
+        "temperature": {
+          "file": "data/prepared/temperature.npz",
+          "file_sha256": "2418c52eb8e2592fe3f087ca2fa6dc1145b98b08b808c6ba257c04ce8597ffa3",
+          "array_sha256": {
+            "available": "377bc6d3db78ea04ef9b97ef1df4894e39f1e867dd763eb4fbb39d288ddd0036",
+            "positions": "b3123a3a07bc4b0648d3e2db10c9d320fa8e356961f753e4af09479e38877e75",
+            "reports": "d7579330c270ccdc0ee818b5d74c554956c8a8f4a938157a81af031a38f25ba1",
+            "round_minutes": "f13ee6ed54ea2aae9fc49a9faeb5da6e8ddef0e12ed5d30d35a624ae813e0485",
+            "rounds_per_day": "4196f20b32d12bc3331ca33815b1d24b71914a6217f1b3b284ff761600ea8437",
+            "sensor_ids": "5a336ed16ef25e0bc748d63347e431533ec87fe15a21570de8a0c09ddbdc3db1",
+            "timestamps": "91e86c566e6f1eec583ba7ba712a1c9f8da1a183d5bcb4be38b019aa2616c887",
+            "training_rounds": "dd847f4344db8e6a0a433f7554e98b2e438a9866f8d73c68b0a6d5d7cc6b0c2c"
+          },
+          "missing_share_percent": 1.9200562169312207,
+          "calibration": {
+            "mu": 1.7578568817508122,
+            "K": 16.684209172435242,
+            "theta": 5.273570645252437,
+            "lambda_penalty": 0.059936913381075714,
+            "sigma_calm": 0.896097151540549,
+            "s": 1.7578568817508122
+          }
+        },
+        "humidity": {
+          "file": "data/prepared/humidity.npz",
+          "file_sha256": "17d6ecc9dd0cb59e23edeb53d6ff0ae81de5ea7d90429d8fe816c185b72ef613",
+          "array_sha256": {
+            "available": "2987d8f6a7509ebbae9795f4c360583281d3e6c70585c964d09be049c0901a7c",
+            "positions": "b3123a3a07bc4b0648d3e2db10c9d320fa8e356961f753e4af09479e38877e75",
+            "reports": "acda1a637a2e2c507e217ce11da4e1ca7a3a9663b49855b04af388678475e65d",
+            "round_minutes": "f13ee6ed54ea2aae9fc49a9faeb5da6e8ddef0e12ed5d30d35a624ae813e0485",
+            "rounds_per_day": "4196f20b32d12bc3331ca33815b1d24b71914a6217f1b3b284ff761600ea8437",
+            "sensor_ids": "5a336ed16ef25e0bc748d63347e431533ec87fe15a21570de8a0c09ddbdc3db1",
+            "timestamps": "91e86c566e6f1eec583ba7ba712a1c9f8da1a183d5bcb4be38b019aa2616c887",
+            "training_rounds": "dd847f4344db8e6a0a433f7554e98b2e438a9866f8d73c68b0a6d5d7cc6b0c2c"
+          },
+          "missing_share_percent": 1.924189814814814,
+          "calibration": {
+            "mu": 3.8700518678661666,
+            "K": 36.731519807996456,
+            "theta": 11.6101556035985,
+            "lambda_penalty": 0.02722457456776128,
+            "sigma_calm": 2.161939472074107,
+            "s": 3.8700518678661666
+          }
+        }
+      },
+      "start": "2004-02-29 08:50:00",
+      "end_last_round": "2004-03-07 08:45:00",
+      "sensors": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "rounds": 2016,
+      "training_rounds": 576
+    },
+    "B": {
+      "variables": {
+        "temperature": {
+          "file": "data/prepared/temperature_B.npz",
+          "file_sha256": "22cbbe5fc6ac1f0d1e0347f33d1d85042a4e8dc05d9cb429ba5ef1919ac6c358",
+          "array_sha256": {
+            "available": "9deceb7cf2c3367b87c211e2b544e5a16b4302cfffc54cc7f5ef1e3bc1e19a55",
+            "positions": "67a2219c484d86241a3f886aa32421cc13a545f4795f77be81453142ecdf1076",
+            "reports": "8981e36599c1badc37e6a80a39229bf7583029b4c3d651c585d7eeadea5a48c5",
+            "round_minutes": "f13ee6ed54ea2aae9fc49a9faeb5da6e8ddef0e12ed5d30d35a624ae813e0485",
+            "rounds_per_day": "4196f20b32d12bc3331ca33815b1d24b71914a6217f1b3b284ff761600ea8437",
+            "sensor_ids": "ca76c7f36963f2dc060a18011ecbbe692ba105413a18c21e5ef08bcef96f1736",
+            "timestamps": "99f88893ef173dccbf16e35cb38f28712adaefb0dbcf643bae00760496d20105",
+            "training_rounds": "dd847f4344db8e6a0a433f7554e98b2e438a9866f8d73c68b0a6d5d7cc6b0c2c"
+          },
+          "missing_share_percent": 15.201465201465203,
+          "calibration": {
+            "mu": 1.4103079978343607,
+            "K": 13.38554570494456,
+            "theta": 4.230923993503082,
+            "lambda_penalty": 0.0747074510104287,
+            "sigma_calm": 0.6152946753416564,
+            "s": 1.4103079978343607
+          }
+        },
+        "humidity": {
+          "file": "data/prepared/humidity_B.npz",
+          "file_sha256": "f0b0c4cd151a7e12adefa26dabccd68da1ce05a85df6073122d5ab3502fd58d9",
+          "array_sha256": {
+            "available": "3cd5a6fa28e97b6d328acb7e9825699ae2f4b8f8f49decb3bd5989df4eb77a10",
+            "positions": "67a2219c484d86241a3f886aa32421cc13a545f4795f77be81453142ecdf1076",
+            "reports": "f326b0100c5bac064d69b340459383fa465f40e343f13a48a3d6fc97e865e606",
+            "round_minutes": "f13ee6ed54ea2aae9fc49a9faeb5da6e8ddef0e12ed5d30d35a624ae813e0485",
+            "rounds_per_day": "4196f20b32d12bc3331ca33815b1d24b71914a6217f1b3b284ff761600ea8437",
+            "sensor_ids": "ca76c7f36963f2dc060a18011ecbbe692ba105413a18c21e5ef08bcef96f1736",
+            "timestamps": "99f88893ef173dccbf16e35cb38f28712adaefb0dbcf643bae00760496d20105",
+            "training_rounds": "dd847f4344db8e6a0a433f7554e98b2e438a9866f8d73c68b0a6d5d7cc6b0c2c"
+          },
+          "missing_share_percent": 15.21418396418397,
+          "calibration": {
+            "mu": 3.6282516088554093,
+            "K": 34.436539971374934,
+            "theta": 10.884754826566228,
+            "lambda_penalty": 0.02903892205289036,
+            "sigma_calm": 2.0526338646864053,
+            "s": 3.6282516088554093
+          }
+        }
+      },
+      "start": "2004-03-08 08:50:00",
+      "end_last_round": "2004-03-15 08:45:00",
+      "sensors": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        10,
+        11,
+        16,
+        17,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        51,
+        52
+      ],
+      "rounds": 2016,
+      "training_rounds": 576
+    }
+  },
+  "environment": {
+    "engine_fast": true,
+    "python": "3.13.5",
+    "numpy": "2.5.4",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0",
+    "git_commit_when_written": "ff20166efc277885b5651ff3d3949bb73fa347ce"
+  },
+  "regression_checks": {
+    "paper_literal_seed42_aewma": {
+      "trust_sum": 2425.858254899974,
+      "trust_min": 5.249355177534482e-07,
+      "flag_count": 120,
+      "stake_sum_end": 17.0,
+      "alpha_sum": 93.94467159103326,
+      "sigma_sum": 44.77243233348314,
+      "mis_size_sum": 2625,
+      "consensus_mean": 1999.7022177523427,
+      "delays_negative_if_censored": [
+        1,
+        1,
+        1
+      ],
+      "mis_certified_all": true
+    },
+    "paper_literal_seed42_static_raw": {
+      "trust_sum": 320.5037301687121,
+      "trust_min": 3.6953546202329263e-256,
+      "flag_count": 2496,
+      "stake_sum_end": 1.0,
+      "alpha_sum": 93.94467159103326,
+      "sigma_sum": 44.77243233348314,
+      "mis_size_sum": 199,
+      "consensus_mean": 1999.7037658265763,
+      "delays_negative_if_censored": [
+        1,
+        1,
+        1
+      ],
+      "mis_certified_all": true
+    },
+    "paper_literal_seed42_static_mean": {
+      "trust_sum": 2445.366393007488,
+      "trust_min": 0.015183677828629926,
+      "flag_count": 103,
+      "stake_sum_end": 17.0,
+      "alpha_sum": 93.94467159103326,
+      "sigma_sum": 44.77243233348314,
+      "mis_size_sum": 2683,
+      "consensus_mean": 1999.7021948784566,
+      "delays_negative_if_censored": [
+        7,
+        7,
+        6
+      ],
+      "mis_certified_all": true
+    },
+    "paper_prose_gamma_seed42_aewma": {
+      "trust_sum": 2425.858254899974,
+      "trust_min": 5.249355177534482e-07,
+      "flag_count": 120,
+      "stake_sum_end": 17.0,
+      "alpha_sum": 93.94467159103326,
+      "sigma_sum": 44.77243233348314,
+      "mis_size_sum": 2625,
+      "consensus_mean": 1999.7022177523427,
+      "delays_negative_if_censored": [
+        1,
+        1,
+        1
+      ],
+      "mis_certified_all": true
+    },
+    "paper_prose_gamma_seed42_static_raw": {
+      "trust_sum": 320.5037301687121,
+      "trust_min": 3.6953546202329263e-256,
+      "flag_count": 2496,
+      "stake_sum_end": 1.0,
+      "alpha_sum": 93.94467159103326,
+      "sigma_sum": 44.77243233348314,
+      "mis_size_sum": 199,
+      "consensus_mean": 1999.7037658265763,
+      "delays_negative_if_censored": [
+        1,
+        1,
+        1
+      ],
+      "mis_certified_all": true
+    },
+    "paper_prose_gamma_seed42_static_mean": {
+      "trust_sum": 2445.366393007488,
+      "trust_min": 0.015183677828629926,
+      "flag_count": 103,
+      "stake_sum_end": 17.0,
+      "alpha_sum": 93.94467159103326,
+      "sigma_sum": 44.77243233348314,
+      "mis_size_sum": 2683,
+      "consensus_mean": 1999.7021948784566,
+      "delays_negative_if_censored": [
+        7,
+        7,
+        6
+      ],
+      "mis_certified_all": true
+    },
+    "i0_temperature_dtd_v2_aewma_raw": {
+      "trust_sum": 89269.26533480691,
+      "trust_min": 0.4532050818682826,
+      "flag_count": 0,
+      "stake_sum_end": 48.0,
+      "alpha_sum": 773.3175102794861,
+      "sigma_sum": 2868.205683971828,
+      "mis_size_sum": 88180,
+      "consensus_mean": 21.294703298611076,
+      "mis_certified_all": true
+    },
+    "i0_temperature_dtd_v2_aewma_norm": {
+      "trust_sum": 89267.22884860406,
+      "trust_min": 0.4534997462054312,
+      "flag_count": 0,
+      "stake_sum_end": 48.0,
+      "alpha_sum": 733.5559773889386,
+      "sigma_sum": 2868.205683971828,
+      "mis_size_sum": 88212,
+      "consensus_mean": 21.29613611111107,
+      "mis_certified_all": true
+    },
+    "i0_temperature_dtd_v2_static_mean": {
+      "trust_sum": 88447.16272762309,
+      "trust_min": 0.815967354686189,
+      "flag_count": 0,
+      "stake_sum_end": 48.0,
+      "alpha_sum": 773.3175102794861,
+      "sigma_sum": 2868.205683971828,
+      "mis_size_sum": 95416,
+      "consensus_mean": 21.381056076388873,
+      "mis_certified_all": true
+    },
+    "i0_temperature_dtd_v2_static_raw": {
+      "trust_sum": 3111.927636400549,
+      "trust_min": 2.1760327994582566e-135,
+      "flag_count": 92705,
+      "stake_sum_end": 5.871920549982083e-125,
+      "alpha_sum": 773.3175102794861,
+      "sigma_sum": 2868.205683971828,
+      "mis_size_sum": 2386,
+      "consensus_mean": 21.622720138888912,
+      "mis_certified_all": true
+    },
+    "i1_bias20s_seed0_dtd_v2_aewma_raw": {
+      "trust_sum": 86473.6093924313,
+      "trust_min": 0.07092961299361306,
+      "flag_count": 3273,
+      "stake_sum_end": 45.0,
+      "alpha_sum": 437.9014042150103,
+      "sigma_sum": 10927.6939722144,
+      "mis_size_sum": 85347,
+      "consensus_mean": 21.287759201388905,
+      "first_flag_rounds": [
+        902,
+        905,
+        905
+      ]
+    },
+    "i1_bias20s_seed0_dtd_v2_static_mean": {
+      "trust_sum": 87013.01289223251,
+      "trust_min": 0.2855723921046557,
+      "flag_count": 1428,
+      "stake_sum_end": 45.0,
+      "alpha_sum": 437.9014042150103,
+      "sigma_sum": 10927.6939722144,
+      "mis_size_sum": 92362,
+      "consensus_mean": 21.390337152777807,
+      "first_flag_rounds": [
+        1471,
+        1554,
+        1595
+      ]
+    },
+    "i1_bias20s_seed1_dtd_v2_aewma_raw": {
+      "trust_sum": 86766.24046797755,
+      "trust_min": 0.05638186417561511,
+      "flag_count": 3066,
+      "stake_sum_end": 45.0,
+      "alpha_sum": 446.88049782739483,
+      "sigma_sum": 10726.475094761974,
+      "mis_size_sum": 85856,
+      "consensus_mean": 21.26790156249999,
+      "first_flag_rounds": [
+        993,
+        994,
+        994
+      ]
+    },
+    "i1_bias20s_seed1_dtd_v2_static_mean": {
+      "trust_sum": 87250.58211552253,
+      "trust_min": 0.29511149576638984,
+      "flag_count": 1255,
+      "stake_sum_end": 45.0,
+      "alpha_sum": 446.88049782739483,
+      "sigma_sum": 10726.475094761974,
+      "mis_size_sum": 92484,
+      "consensus_mean": 21.35574305555557,
+      "first_flag_rounds": [
+        1524,
+        1608,
+        1661
+      ]
+    },
+    "i1_bias20s_seed2_dtd_v2_aewma_raw": {
+      "trust_sum": 88192.41680087708,
+      "trust_min": 0.11280008609841566,
+      "flag_count": 1329,
+      "stake_sum_end": 45.0,
+      "alpha_sum": 613.48344994437,
+      "sigma_sum": 6272.378829851654,
+      "mis_size_sum": 86997,
+      "consensus_mean": 21.30194756944441,
+      "first_flag_rounds": [
+        1573,
+        1573,
+        1573
+      ]
+    },
+    "i1_bias20s_seed2_dtd_v2_static_mean": {
+      "trust_sum": 88161.49092926038,
+      "trust_min": 0.5761237592340189,
+      "flag_count": 0,
+      "stake_sum_end": 48.0,
+      "alpha_sum": 613.48344994437,
+      "sigma_sum": 6272.378829851654,
+      "mis_size_sum": 94331,
+      "consensus_mean": 21.388594444444447,
+      "first_flag_rounds": [
+        -1,
+        -1,
+        -1
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+experiment,variable,config,method,fpr_d12c_training,sensors_flag_rate_over_10,sensors_ever_flagged,fpr_d12c,fpr_d12a,honest_stake_lost,consensus_error,alpha_mean,sigma_mean,mis_mean,absent_share,seconds
+i0,temperature,no_attack,aewma_raw,0.0,0,0,0.0,0.0,0.0,0.140428,0.377962,1.508148,43.084028,1.061921,0.554625
+i0,temperature,no_attack,aewma_norm,0.0,0,0,0.0,0.0,0.0,0.144878,0.358537,1.508148,43.117361,1.061921,0.55262
+i0,temperature,no_attack,static,0.0,0,0,0.0,0.0,0.0,0.019598,0.377962,1.508148,47.234028,1.061921,0.444197
+i0,humidity,no_attack,aewma_raw,0.0,0,0,0.0,0.0,0.0,0.235771,0.237627,2.866756,44.490972,1.061921,0.533679
+i0,humidity,no_attack,aewma_norm,0.0,0,0,0.0,0.0,0.0,0.24572,0.373557,2.866756,44.35,1.061921,0.529527
+i0,humidity,no_attack,static,0.0,0,0,0.0,0.0,0.0,0.029092,0.237627,2.866756,47.490278,1.061921,0.430634

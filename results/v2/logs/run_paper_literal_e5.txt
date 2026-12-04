@@ -1,0 +1,6 @@
+paper_literal K: 0.208866 theta: 0.066019 lambda: 4.787749
+profile: paper_literal - equations as written: exact maximum independent set (Def. 2), Eq. 1 with denominator |C_t| and w_ii = 0, Eq. 2 raw cumulative sums for static, Eq. 5 gamma multiplies the variance, Eq. 10 raw population sigma, no removal (Algorithm 1)
+config hash: e4325fb112d56749
+paper_literal e5 : 900 runs, 0 already done
+paper_literal e5 finished: 900 new runs in 354.2 s
+run_v2 total time (s): 356.0

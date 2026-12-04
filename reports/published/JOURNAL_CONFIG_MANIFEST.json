@@ -1,0 +1,279 @@
+{
+ "assumed": {
+  "attack_noise": {
+   "assumption": "A-10",
+   "value": "none"
+  },
+  "attacker_state": {
+   "assumption": "A-13",
+   "value": "active"
+  },
+  "beta_mode": {
+   "assumption": "A-01 (two co-equal readings; set by the profile)",
+   "value": "raw"
+  },
+  "calibration_seed": {
+   "assumption": "A-02, A-16",
+   "value": 900000
+  },
+  "calibration_source": {
+   "assumption": "A-02",
+   "value": "independent"
+  },
+  "gamma_mode": {
+   "assumption": "A-03 (two readings; set by the profile)",
+   "value": "variance"
+  },
+  "identity_policy": {
+   "assumption": "A-28",
+   "value": "highest"
+  },
+  "initial_stake": {
+   "assumption": "A-15",
+   "value": 1.0
+  },
+  "lambda_rule": {
+   "assumption": "A-15",
+   "value": "inverse_k"
+  },
+  "mis_solver": {
+   "assumption": "A-05 (greedy is PUBLISHED, Sec. 4.3)",
+   "value": "greedy"
+  },
+  "sigma_normal_rounds": {
+   "assumption": "A-02",
+   "value": 30
+  },
+  "sigma_normal_statistic": {
+   "assumption": "A-02 (median is PUBLISHED, Sec. 4.1.1)",
+   "value": "median"
+  },
+  "slash_policy": {
+   "assumption": "A-15",
+   "value": "repeat"
+  },
+  "theta_multiplier": {
+   "assumption": "A-04",
+   "value": 3.0
+  },
+  "theta_policy": {
+   "assumption": "A-04",
+   "value": "shared"
+  },
+  "trust_average": {
+   "assumption": "A-06 (formula PUBLISHED, Eq. 1)",
+   "value": "literal"
+  },
+  "truth_mean": {
+   "assumption": "A-11 (synthetic surrogate)",
+   "value": 2000.0
+  },
+  "truth_sd": {
+   "assumption": "A-11 (synthetic surrogate)",
+   "value": 5.0
+  }
+ },
+ "calibrations": {
+  "N=10": {
+   "calibration_report_hash": "7116e87a794a3d4ff854b718801c8e409f3a5bebe93700d3c202acbd68bc1ac9",
+   "edges": 45,
+   "mu_d": 0.057031922907032684,
+   "n_attackers_half_up": 2,
+   "sigma_normal": 0.04733898333188506,
+   "theta": 0.17109576872109805
+  },
+  "N=100": {
+   "calibration_report_hash": "58483d72e1b6cf0929b23c8875253b12b1f8bac2e5f8666598c2d700f2c6798e",
+   "edges": 4950,
+   "mu_d": 0.05822483388220445,
+   "n_attackers_half_up": 15,
+   "sigma_normal": 0.050531688668986545,
+   "theta": 0.17467450164661336
+  },
+  "N=20": {
+   "calibration_report_hash": "dfcd450e7e6c5424b05f2a4028aa2a64e4355b3911cee5136b2907c011e0c563",
+   "edges": 190,
+   "mu_d": 0.05808581680810787,
+   "n_attackers_half_up": 3,
+   "sigma_normal": 0.05027744969074446,
+   "theta": 0.1742574504243236
+  },
+  "N=50": {
+   "calibration_report_hash": "89a2873194c6f1d43069b71c71d97a4d503a0b34bec5ec8a55821fd445520847",
+   "edges": 1225,
+   "mu_d": 0.05895291185685148,
+   "n_attackers_half_up": 8,
+   "sigma_normal": 0.05186676758072897,
+   "theta": 0.17685873557055445
+  }
+ },
+ "code_version": "journal-1.0",
+ "config_hashes_N20": {
+  "journal_normalized_beta__std_gamma": "bc62ff467a1dcbb4",
+  "journal_normalized_beta__variance_gamma": "c7339ba341786d0a",
+  "journal_raw_beta__std_gamma": "ea5555cc82bf2b46",
+  "journal_raw_beta__variance_gamma": "31a65078d5669cfc"
+ },
+ "enums": {
+  "attack_noise": [
+   "none",
+   "honest_noise"
+  ],
+  "attacker_state": [
+   "active",
+   "dormant",
+   "none"
+  ],
+  "beta_mode": [
+   "raw",
+   "normalized"
+  ],
+  "calibration_source": [
+   "independent",
+   "trial_prefix"
+  ],
+  "gamma_mode": [
+   "variance",
+   "std"
+  ],
+  "identity_policy": [
+   "highest",
+   "random",
+   "lowest"
+  ],
+  "lambda_rule": [
+   "inverse_k",
+   "unit"
+  ],
+  "mis_solver": [
+   "greedy",
+   "exact"
+  ],
+  "sigma_normal_statistic": [
+   "median",
+   "mean"
+  ],
+  "slash_policy": [
+   "repeat",
+   "once"
+  ],
+  "theta_policy": [
+   "shared",
+   "k_scaled",
+   "horizon_scaled"
+  ],
+  "trust_average": [
+   "literal",
+   "self_excluded"
+  ]
+ },
+ "environment": {
+  "numpy": "2.5.4",
+  "platform": "macOS-26.5.2-x86_64-i386-64bit-Mach-O",
+  "python": "3.13.5"
+ },
+ "methods": {
+  "aewma": {
+   "K_key": "K_aewma",
+   "label": "AEWMA, Eq. 9 (PUBLISHED)"
+  },
+  "static": {
+   "K_key": "K_static",
+   "label": "Static cumulative, Eq. 2 (PUBLISHED comparator)"
+  },
+  "static_time_averaged": {
+   "K_key": "K_aewma",
+   "label": "DIAGNOSTIC - NOT THE PAPER'S DEFINED CONFIGURATION: time-averaged static with K_aewma (A-17)"
+  }
+ },
+ "pdf_sha256": "7d9b05be7edc2aacfc26b7a6fec787ba08b634296cbdf96b77532c7182a0c7de",
+ "profiles": {
+  "journal_normalized_beta__std_gamma": {
+   "beta_mode": "normalized",
+   "gamma_mode": "std"
+  },
+  "journal_normalized_beta__variance_gamma": {
+   "beta_mode": "normalized",
+   "gamma_mode": "variance"
+  },
+  "journal_raw_beta__std_gamma": {
+   "beta_mode": "raw",
+   "gamma_mode": "std"
+  },
+  "journal_raw_beta__variance_gamma": {
+   "beta_mode": "raw",
+   "gamma_mode": "variance"
+  }
+ },
+ "published": {
+  "K_aewma": {
+   "source": "Table 3, p. 11",
+   "value": 1.19
+  },
+  "K_static": {
+   "source": "Table 3, p. 11",
+   "value": 31.5
+  },
+  "N": {
+   "source": "Table 3, p. 11",
+   "value": 20
+  },
+  "T": {
+   "source": "Table 3, p. 11",
+   "value": 140
+  },
+  "alpha_base": {
+   "source": "Table 3, p. 11",
+   "value": 0.8
+  },
+  "beta_value": {
+   "source": "Table 3, p. 11 (beta) and Eq. 12, p. 7 (beta*); which one is set by beta_mode (A-01)",
+   "value": 1.0
+  },
+  "delta": {
+   "source": "Table 3, p. 11",
+   "value": 3.0
+  },
+  "first_malicious_round": {
+   "source": "Table 3, p. 11 (attack start round 100); 0-based round index per A-09",
+   "value": 100
+  },
+  "n_attackers": {
+   "source": "Table 3, p. 11",
+   "value": 3
+  },
+  "sigma_noise": {
+   "source": "Table 3, p. 11",
+   "value": 0.052
+  },
+  "tau": {
+   "source": "Table 3, p. 11",
+   "value": 0.4
+  }
+ },
+ "published_runs": {
+  "e3": {
+   "source": "Sec. 7.3, p. 12 and Fig. 5",
+   "value": 100
+  },
+  "e4_per_cell": {
+   "source": "Sec. 7.4, p. 13",
+   "value": 50
+  },
+  "e5_per_size": {
+   "source": "Sec. 7.4, p. 14",
+   "value": 50
+  },
+  "main": {
+   "source": "Table 3, p. 11",
+   "value": 100
+  }
+ },
+ "register_version": "frozen v1 (FREEZE_LOG.md F1)",
+ "textual_anchors": {
+  "E2": "std",
+  "E3": "variance",
+  "E4": "std",
+  "E5": "std"
+ }
+}

@@ -1,0 +1,76 @@
+E1 whitewashing K: 0.2089 theta: 0.066
+e1_whitewashing : 200 runs, 200 already in the raw CSV
+e1_whitewashing finished in 0.0 s
+
+E2 FPR vs volatility K: 0.2089 theta: 0.066
+e2_fpr_volatility : 1000 runs, 1000 already in the raw CSV
+e2_fpr_volatility finished in 0.0 s
+
+E3 flash crash K: 0.2089 theta: 0.066
+e3_flash_crash : 60 runs, 60 already in the raw CSV
+e3_flash_crash finished in 0.0 s
+
+E4 beta sensitivity K: 0.2089 theta: 0.066
+e4_beta_sensitivity : 6000 runs, 6000 already in the raw CSV
+e4_beta_sensitivity finished in 0.0 s
+
+E5 scalability K: 0.2089 theta: 0.066
+e5_scalability : 400 runs, 400 already in the raw CSV
+e5_scalability finished in 0.0 s
+
+E6 coordinated attack K: 0.2089 theta: 0.066
+e6_coordinated : 600 runs, 600 already in the raw CSV
+e6_coordinated finished in 0.0 s
+
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e1_whitewashing_summary.csv ( 2 configurations )
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e2_fpr_volatility_summary.csv ( 10 configurations )
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e3_flash_crash_summary.csv ( 2 configurations )
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e4_beta_sensitivity_summary.csv ( 120 configurations )
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e5_scalability_summary.csv ( 8 configurations )
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e6_coordinated_summary.csv ( 6 configurations )
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/e3_flash_crash_averaged_curve.csv
+wrote /Users/kashvi/Desktop/dtd/results/phase2/summary/paper_vs_ours.csv ( 30 claims )
+
+Paper vs ours:
+  TtD, static | paper 9.0 | ours 6.617 [ 6.563 , 6.67 ] | same direction
+  TtD, AEWMA | paper 1.7 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD improvement of AEWMA over static (%) | paper 81.0 | ours 84.861 [ 84.736 , 84.985 ] | same direction
+  FPR at 1x, aewma, D12a ever flagged (%) | paper 0.0 | ours 0.0 [ 0.0 , 0.0 ] | matches
+  FPR at 1x, static, D12a ever flagged (%) | paper 0.0 | ours 0.0 [ 0.0 , 0.0 ] | matches
+  FPR at 1x, aewma, D12b flagged at end (%) | paper 0.0 | ours 0.0 [ 0.0 , 0.0 ] | matches
+  FPR at 1x, static, D12b flagged at end (%) | paper 0.0 | ours 0.0 [ 0.0 , 0.0 ] | matches
+  FPR at 5x, aewma, D12a ever flagged (%) | paper 0.4 | ours 85.15 [ 83.487 , 86.813 ] | contradicts
+  FPR at 5x, static, D12a ever flagged (%) | paper 7.1 | ours 0.0 [ 0.0 , 0.0 ] | contradicts
+  FPR at 5x, aewma, D12b flagged at end (%) | paper 0.4 | ours 4.4 [ 3.374 , 5.426 ] | contradicts
+  FPR at 5x, static, D12b flagged at end (%) | paper 7.1 | ours 0.0 [ 0.0 , 0.0 ] | contradicts
+  Pre-crash mean honest trust, aewma | paper 0.92 | ours 0.901 [ 0.899 , 0.902 ] | differs (level claim)
+  Pre-crash mean honest trust, static | paper 0.92 | ours 0.898 [ 0.898 , 0.899 ] | differs (level claim)
+  AEWMA recovery rounds after flash crash | paper 3-5 | ours 5.2 [ 4.699 , 5.701 ] | matches
+  Static mean honest trust at round 119 | paper 0.78 | ours 0.568 [ 0.558 , 0.579 ] | same direction
+  beta = 1.0 is a safe zone: AEWMA FPR at 5x (D12a, %) | paper 0.4 | ours 85.9 [ 83.648 , 88.152 ] | contradicts
+  Higher beta lowers FPR at 5x: beta 2.0 vs 0.1 (D12a, %) | paper lower at high beta | ours 77.5 [ 74.547 , 80.453 ] | same direction
+  Higher beta slows detection: TtD at beta 2.0 vs 0.1 | paper slower at high beta | ours 1.0 [ 1.0 , 1.0 ] | no clear difference
+  TtD AEWMA at N = 10 | paper 1.7-2.1 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD AEWMA at N = 20 | paper 1.7-2.1 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD AEWMA at N = 50 | paper 1.7-2.1 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD AEWMA at N = 100 | paper 1.7-2.1 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  FPR at 5x, AEWMA, N = 10 (D12a, %) | paper 0.4 | ours 92.6 [ 90.304 , 94.896 ] | contradicts
+  FPR at 5x, static, N = 10 (D12a, %) | paper 7.1 | ours 0.0 [ 0.0 , 0.0 ] | contradicts
+  FPR at 5x, AEWMA, N = 100 (D12a, %) | paper 0.8 | ours 72.56 [ 71.233 , 73.887 ] | contradicts
+  FPR at 5x, static, N = 100 (D12a, %) | paper 11.3 | ours 0.0 [ 0.0 , 0.0 ] | contradicts
+  TtD AEWMA at |A| = 3 | paper 1.7 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD AEWMA at |A| = 5 | paper 2.3 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD AEWMA at |A| = 7 | paper 3.1 | ours 1.0 [ 1.0 , 1.0 ] | same direction
+  TtD static at |A| = 7 | paper 9.2 | ours 6.626 [ 6.588 , 6.664 ] | same direction
+
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig3_whitewashing.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig4_fpr_vs_volatility.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig4b_mis_size.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig5_flash_crash.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig6_beta_heatmap_fpr_ever.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig6_beta_heatmap_fpr_end.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig6b_beta_vs_ttd.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig_e5_scalability.png
+wrote /Users/kashvi/Desktop/dtd/results/phase2/figures/fig_e6_coordinated.png
+
+run_all total time (s): 1.7

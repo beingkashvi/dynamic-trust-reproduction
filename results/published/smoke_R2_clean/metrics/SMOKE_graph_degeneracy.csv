@@ -1,0 +1,7 @@
+experiment,cell_id,run_label,method,beta_mode,gamma_mode,attacker_state,identity_policy,theta_policy,theta_multiplier,event_start,event_end,gamma,trials_found,baseline_graph_degenerate_runs,baseline_graph_degenerate_defined_runs,frac_rounds_complete_graph_mean,frac_rounds_singleton_mis_mean,singleton_ids_runs,node0_designated_runs,singleton_attacker_rounds_mean,attacker_in_mis_rounds_post_switch_mean,baseline_honest_ever_flagged_total,total_preflag_any_count,total_preflag_last_count
+SMOKE,SMOKE-e429ef245c,SMOKE - NON-HEADLINE,aewma,raw,not_applicable,none,highest,shared,3.0,,,,10,0,10,0.0,0.0,,0,0.0,0.0,0,,
+SMOKE,SMOKE-9baa21461f,SMOKE - NON-HEADLINE,aewma,normalized,not_applicable,none,highest,shared,3.0,,,,10,0,10,0.0,0.0,,0,0.0,0.0,0,,
+SMOKE,SMOKE-c09826846c,SMOKE - NON-HEADLINE,static,not_applicable,not_applicable,none,highest,shared,3.0,,,,10,10,10,0.9464285714285714,0.9464285714285714,0:10,0,0.0,0.0,0,,
+SMOKE,SMOKE-0243dd2d66,SMOKE - NON-HEADLINE,aewma,raw,not_applicable,none,highest,shared,3.0,,,,4,0,4,0.0,0.0,,0,0.0,0.0,0,,
+SMOKE,SMOKE-71729b67d5,SMOKE - NON-HEADLINE,static,not_applicable,not_applicable,none,highest,shared,3.0,,,,4,4,4,0.9267857142857142,0.9267857142857142,0:4,0,0.0,0.0,0,,
+SMOKE,SMOKE-01c566c061,SMOKE - NON-HEADLINE,aewma,raw,not_applicable,none,highest,shared,3.0,,,,3,0,3,0.0,0.0,,0,0.0,0.0,0,,

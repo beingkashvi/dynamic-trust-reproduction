@@ -1,0 +1,99 @@
+Independent aggregation of the official journal reproduction records (Phase 8)
+Reads raw seed records directly; statistics from final_published/stats.py; does not import the project's summarizer.
+journal_R2 E1: cells 31, records 3100, paired TtD rows 18, paired FPR rows 72, scoring-window rows 124
+journal_R2 E2: cells 490, records 49000, paired TtD rows 180, paired FPR rows 1200, scoring-window rows 2580
+journal_R2 A29: cells 3, records 90, paired TtD rows 0, paired FPR rows 0, scoring-window rows 12
+journal_R2_phase4 E3: cells 50, records 5000, paired TtD rows 0, paired FPR rows 112, scoring-window rows 250
+journal_R2_phase4 E4: cells 450, records 22500, paired TtD rows 400, paired FPR rows 1600, scoring-window rows 2620
+journal_R2_phase5 E5: cells 120, records 6000, paired TtD rows 48, paired FPR rows 320, scoring-window rows 576
+journal_R2_phase5 E6: cells 27, records 2700, paired TtD rows 18, paired FPR rows 72, scoring-window rows 108
+total cells 1171, total records 88390
+official files hash-checked against manifests: 32
+cross-experiment repeated configurations: 86 cell pairs, seeds equal 4530, seeds different 0
+  E1:E1-f9670c8db5 = A29:A29-1c4b9f4633 on 30 seeds
+  E1:E1-f9670c8db5 = E4:E4-a86d42f3fa on 50 seeds
+  E1:E1-f9670c8db5 = E5:E5-02588ec9ec on 50 seeds
+  E1:E1-f9670c8db5 = E6:E6-c1e9e5419d on 100 seeds
+  A29:A29-1c4b9f4633 = E4:E4-a86d42f3fa on 30 seeds
+  A29:A29-1c4b9f4633 = E5:E5-02588ec9ec on 30 seeds
+  A29:A29-1c4b9f4633 = E6:E6-c1e9e5419d on 30 seeds
+  E4:E4-a86d42f3fa = E5:E5-02588ec9ec on 50 seeds
+  E4:E4-a86d42f3fa = E6:E6-c1e9e5419d on 50 seeds
+  E5:E5-02588ec9ec = E6:E6-c1e9e5419d on 50 seeds
+  E1:E1-cc818a5b33 = A29:A29-1fa9252dc5 on 30 seeds
+  E1:E1-cc818a5b33 = E4:E4-459ccc5c41 on 50 seeds
+  E1:E1-cc818a5b33 = E5:E5-1a69092a06 on 50 seeds
+  E1:E1-cc818a5b33 = E6:E6-4d2c7d79f2 on 100 seeds
+  A29:A29-1fa9252dc5 = E4:E4-459ccc5c41 on 30 seeds
+  A29:A29-1fa9252dc5 = E5:E5-1a69092a06 on 30 seeds
+  A29:A29-1fa9252dc5 = E6:E6-4d2c7d79f2 on 30 seeds
+  E4:E4-459ccc5c41 = E5:E5-1a69092a06 on 50 seeds
+  E4:E4-459ccc5c41 = E6:E6-4d2c7d79f2 on 50 seeds
+  E5:E5-1a69092a06 = E6:E6-4d2c7d79f2 on 50 seeds
+  E1:E1-bc74d50328 = A29:A29-14641afa4d on 30 seeds
+  E1:E1-bc74d50328 = E5:E5-c9bd3d4d5e on 50 seeds
+  E1:E1-bc74d50328 = E6:E6-20c2903d22 on 100 seeds
+  A29:A29-14641afa4d = E5:E5-c9bd3d4d5e on 30 seeds
+  A29:A29-14641afa4d = E6:E6-20c2903d22 on 30 seeds
+  E5:E5-c9bd3d4d5e = E6:E6-20c2903d22 on 50 seeds
+  E1:E1-a616b8e12f = E6:E6-5d0fb87bee on 100 seeds
+  E1:E1-66565a03f4 = E6:E6-772bc51a23 on 100 seeds
+  E1:E1-c7e785ed6a = E6:E6-2bea00bee9 on 100 seeds
+  E1:E1-3a30ea057a = E6:E6-1bbca782df on 100 seeds
+  E1:E1-02fe310f1b = E6:E6-d87dda8507 on 100 seeds
+  E1:E1-050841bc91 = E6:E6-57bd24809c on 100 seeds
+  E2:E2-6cc8fc19ea = E4:E4-d10a10d034 on 50 seeds
+  E2:E2-9afb9a344e = E4:E4-8b5811bd90 on 50 seeds
+  E2:E2-8376d13495 = E4:E4-93247a8b04 on 50 seeds
+  E2:E2-a90520572d = E4:E4-db1aaeed16 on 50 seeds
+  E2:E2-3b3ea09403 = E4:E4-9c6559c9a7 on 50 seeds
+  E2:E2-79c4ce47ad = E4:E4-9750fe2abc on 50 seeds
+  E2:E2-b6f33dc850 = E4:E4-d6438f8aa9 on 50 seeds
+  E2:E2-7508c3f232 = E4:E4-3c8ebefd76 on 50 seeds
+  E2:E2-84f0903626 = E4:E4-aee9dc4630 on 50 seeds
+  E2:E2-7051579fa8 = E4:E4-2636369d86 on 50 seeds
+  E2:E2-87ad2d6d1c = E4:E4-387280744a on 50 seeds
+  E2:E2-0a3a7c1af4 = E4:E4-9e5b7d67fa on 50 seeds
+  E2:E2-13c48a453c = E4:E4-11a762232d on 50 seeds
+  E2:E2-0237615682 = E4:E4-be6dcad45d on 50 seeds
+  E2:E2-1142648d10 = E4:E4-aefe24d501 on 50 seeds
+  E2:E2-45dba8ad65 = E4:E4-c50e256460 on 50 seeds
+  E2:E2-ba92282c6a = E4:E4-85de0b8612 on 50 seeds
+  E2:E2-b3990536df = E4:E4-1e45092b48 on 50 seeds
+  E2:E2-6fa88fc46f = E4:E4-4821a2940b on 50 seeds
+  E2:E2-af53dc3d1b = E4:E4-5982197a39 on 50 seeds
+  E2:E2-1c61e386af = E4:E4-8db7461b83 on 50 seeds
+  E2:E2-84acf454b4 = E4:E4-5d78085121 on 50 seeds
+  E2:E2-396fe591d2 = E4:E4-87ebf3d2ca on 50 seeds
+  E2:E2-40cd8b0e9f = E4:E4-e8acfc1798 on 50 seeds
+  E2:E2-7544aed3c1 = E4:E4-a079f14d3d on 50 seeds
+  E2:E2-7544aed3c1 = E5:E5-f660393051 on 50 seeds
+  E4:E4-a079f14d3d = E5:E5-f660393051 on 50 seeds
+  E2:E2-cd3df901f9 = E4:E4-6e87390846 on 50 seeds
+  E2:E2-cd3df901f9 = E5:E5-59c1ad793a on 50 seeds
+  E4:E4-6e87390846 = E5:E5-59c1ad793a on 50 seeds
+  E2:E2-016e1a9391 = E4:E4-e6f1b0cd9c on 50 seeds
+  E2:E2-016e1a9391 = E5:E5-f932eb2d78 on 50 seeds
+  E4:E4-e6f1b0cd9c = E5:E5-f932eb2d78 on 50 seeds
+  E2:E2-7d9ed6015e = E4:E4-6add2ee32d on 50 seeds
+  E2:E2-7d9ed6015e = E5:E5-7a8016b66d on 50 seeds
+  E4:E4-6add2ee32d = E5:E5-7a8016b66d on 50 seeds
+  E2:E2-f4a5b4ab42 = E4:E4-16590b8cee on 50 seeds
+  E2:E2-f4a5b4ab42 = E5:E5-39e8775bde on 50 seeds
+  E4:E4-16590b8cee = E5:E5-39e8775bde on 50 seeds
+  E2:E2-f728639e03 = E4:E4-08614d55e3 on 50 seeds
+  E2:E2-f728639e03 = E5:E5-7f1cae206a on 50 seeds
+  E4:E4-08614d55e3 = E5:E5-7f1cae206a on 50 seeds
+  E2:E2-787123d424 = E5:E5-26598f7ca4 on 50 seeds
+  E2:E2-b6f14cce07 = E5:E5-2db5026660 on 50 seeds
+  E2:E2-ff3ea2ec54 = E5:E5-ccfd44a3d6 on 50 seeds
+  E2:E2-868c0ed6a2 = E5:E5-0486c89858 on 50 seeds
+  E2:E2-83fb352bea = E5:E5-f46f7d0392 on 50 seeds
+  E2:E2-5d2f41ed1c = E5:E5-96c8ec2ea5 on 50 seeds
+  E2:E2-45283719d7 = E5:E5-ebef0300d3 on 50 seeds
+  E2:E2-4984073915 = E5:E5-7a25df40ce on 50 seeds
+  E2:E2-1d4b20927b = E5:E5-7efdda1a62 on 50 seeds
+  E2:E2-beef52b927 = E5:E5-ef9bd510de on 50 seeds
+  E2:E2-affa654cd4 = E5:E5-1123e704ee on 50 seeds
+  E2:E2-2b07aa5892 = E5:E5-b9f28549af on 50 seeds
+checks passed 86550, failed 0

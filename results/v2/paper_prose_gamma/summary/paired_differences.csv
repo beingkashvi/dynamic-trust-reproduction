@@ -1,0 +1,21 @@
+profile,experiment,config,metric,difference,n,mean,ci_low,ci_high
+paper_prose_gamma,e1,,ttd_v1_convention,aewma minus static_raw,100,0.0,0.0,0.0
+paper_prose_gamma,e1,,ttd_v1_convention,aewma minus static_mean,100,-5.6167,-5.6703,-5.563
+paper_prose_gamma,e1,,fpr_d12c,aewma minus static_raw,100,-94.1176,-94.1176,-94.1176
+paper_prose_gamma,e1,,fpr_d12c,aewma minus static_mean,100,0.0,0.0,0.0
+paper_prose_gamma,e1,,fpr_d12c_pre,aewma minus static_raw,100,-85.9218,-86.1024,-85.7411
+paper_prose_gamma,e1,,fpr_d12c_pre,aewma minus static_mean,100,0.0,0.0,0.0
+paper_prose_gamma,e2,gamma=5,fpr_d12a,aewma minus static_raw,100,-7.7,-9.2222,-6.1778
+paper_prose_gamma,e2,gamma=5,fpr_d12a,aewma minus static_mean,100,87.3,85.7778,88.8222
+paper_prose_gamma,e2,gamma=5,fpr_d12c,aewma minus static_raw,100,-89.7087,-89.8839,-89.5336
+paper_prose_gamma,e2,gamma=5,fpr_d12c,aewma minus static_mean,100,5.2912,5.1161,5.4664
+paper_prose_gamma,e2,gamma=3,fpr_d12c,aewma minus static_raw,100,-94.9412,-94.9601,-94.9224
+paper_prose_gamma,e2,gamma=3,fpr_d12c,aewma minus static_mean,100,0.0587,0.0399,0.0776
+paper_prose_gamma,e3,,trust_end,aewma minus static_raw,30,0.8524,0.8478,0.8571
+paper_prose_gamma,e3,,trust_end,aewma minus static_mean,30,0.3149,0.3035,0.3262
+paper_prose_gamma,e3,,stake_lost_honest,aewma minus static_raw,30,2.9438,2.1209,3.7667
+paper_prose_gamma,e3,,stake_lost_honest,aewma minus static_mean,30,82.5709,77.1214,88.0205
+paper_prose_gamma,e3,,fpr_d12c_crash,aewma minus static_raw,30,-3.5758,-4.0313,-3.1202
+paper_prose_gamma,e3,,fpr_d12c_crash,aewma minus static_mean,30,88.697,87.7851,89.6089
+paper_prose_gamma,e6,n_attackers=7,ttd_v1_convention,aewma minus static_raw,100,0.0,0.0,0.0
+paper_prose_gamma,e6,n_attackers=7,ttd_v1_convention,aewma minus static_mean,100,-5.6257,-5.6636,-5.5878

@@ -1,0 +1,9 @@
+HEAD 6379196b085af170ec39b5b45fa629586df232b0
+branch published-reproduction
+date 2026-11-07T16:09:56Z
+command final status
+----
+---- end of status
+6379196 Phase 8: commit final reproduction package for independent provenance review
+57215dd Record Phase 7 as out of scope; approve phase8 only with a final-stage gate
+5b75b49 Phase 6: formal closure after final independent approval

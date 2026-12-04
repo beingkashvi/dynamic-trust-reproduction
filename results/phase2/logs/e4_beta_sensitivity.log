@@ -1,0 +1,13 @@
+E4 beta sensitivity K: 0.2089 theta: 0.066
+e4_beta_sensitivity : 6000 runs, 0 already in the raw CSV
+  progress 10 %  ( 600 of 6000 , skipped 0 , elapsed s 49.0 )
+  progress 20 %  ( 1200 of 6000 , skipped 0 , elapsed s 96.6 )
+  progress 30 %  ( 1800 of 6000 , skipped 0 , elapsed s 142.4 )
+  progress 40 %  ( 2400 of 6000 , skipped 0 , elapsed s 188.3 )
+  progress 50 %  ( 3000 of 6000 , skipped 0 , elapsed s 233.9 )
+  progress 60 %  ( 3600 of 6000 , skipped 0 , elapsed s 279.9 )
+  progress 70 %  ( 4200 of 6000 , skipped 0 , elapsed s 324.7 )
+  progress 80 %  ( 4800 of 6000 , skipped 0 , elapsed s 369.8 )
+  progress 90 %  ( 5400 of 6000 , skipped 0 , elapsed s 416.0 )
+  progress 100 %  ( 6000 of 6000 , skipped 0 , elapsed s 463.4 )
+e4_beta_sensitivity finished in 463.4 s
